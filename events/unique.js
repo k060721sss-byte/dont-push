@@ -15,4 +15,21 @@ addEvents("unique", [
       "지금까지 누른 횟수: " + save.count + "\n…기억하고 있었어.",
       "이 버튼은 원래 회사 엘리베이터 버튼이었어.\n아무한테도 말하지 마.",
     ])) },
+
+  // 레어처럼 룰렛이 돌다가 결과 대신 바로 점프스케어. disguise = 룰렛을 흉내 낼 등급
+  { id: "peek",    emoji: "👁️", name: "문틈 사이",       desc: "레어인 줄 알았지?",
+    detail: "레어인 줄 알았다. 평범한 레어인 줄 알았다. 하지만 그것은 처음부터 문틈에서 당신을 보고 있었다. 심장이 아직 붙어 있다면 축하한다. 당신은 유니크를 견뎌낸 몇 안 되는 생존자다.",
+    disguise: { grade: "rare", wait: 1100 },  // wait: 룰렛 도는 시간(밀리초), 다른 유니크와 같게
+    run: ({ isNew }) =>
+      jumpscare(SCARE_IMG.src, 1800)
+        .then(() => {
+          stamp("유니크", "var(--unique)");
+          const ev = EVENTS.find((e) => e.id === "peek");
+          showResult(ev, isNew, false);
+          sfx.grade("unique");
+        }) },
 ]);
+
+// 점프스케어 사진은 미리 불러둠 (튀어나올 때 바로 보이도록)
+const SCARE_IMG = new Image();
+SCARE_IMG.src = "assets/scare.png";

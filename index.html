@@ -105,7 +105,7 @@
 
   .btn-wrap { display: grid; place-items: center; padding: 34px 0 36px; }
   .housing {
-    --hs: min(52vw, 210px);
+    --hs: min(67.6vw, 273px);
     position: relative;
     width: var(--hs); aspect-ratio: 1; border-radius: 50%;
     background: #2a2a2a; border: 3px solid var(--ink);
@@ -125,7 +125,7 @@
   #btn.charging { animation: charge .09s steps(2) infinite; }
   @keyframes charge { 0% { rotate: -4deg; } 100% { rotate: 4deg; } }
   #btn {
-    --size: min(42vw, 170px);
+    --size: min(54.6vw, 221px);
     width: var(--size); height: var(--size); border-radius: 50%;
     border: 3px solid var(--ink); cursor: pointer; position: relative;
     background: var(--red);
@@ -335,6 +335,87 @@
     font-family: var(--display); font-size: 16px; line-height: 1.05;
   }
   #legend .box-btn { margin: 6px 0 18px; }
+
+  /* 전설: 지진 → 땅이 갈라짐 → 거대한 황금 버튼 */
+  body.tremor { animation: tremor .07s steps(2) infinite; }
+  @keyframes tremor { 0% { translate: 1.5px -1px; } 100% { translate: -1.5px 1px; } }
+  body.quake { animation: quake .5s steps(10) 1; }
+  @keyframes quake {
+    0% { translate: 0 0; } 10% { translate: -22px 14px; } 20% { translate: 18px -20px; } 30% { translate: -16px 10px; }
+    40% { translate: 14px 12px; } 50% { translate: -10px -8px; } 60% { translate: 8px 6px; } 70% { translate: -5px 4px; }
+    80% { translate: 3px -3px; } 100% { translate: 0 0; }
+  }
+  .abyss {
+    position: fixed; inset: 0; z-index: 21; pointer-events: none;
+    background: radial-gradient(ellipse 22% 70% at 50% 55%, #fff6c8 0%, #f6c22b 25%, #8a5a00 55%, #140f05 85%);
+  }
+  .abyss .beam {
+    position: absolute; left: 50%; top: -10%; width: 14vw; height: 120%; translate: -50% 0;
+    background: linear-gradient(90deg, transparent, #fff6c8cc 35%, #ffffff 50%, #fff6c8cc 65%, transparent);
+    filter: blur(6px); scale: 0 1; transition: scale .5s ease-out;
+  }
+  .abyss .beam.on { scale: 1 1; }
+  .half {
+    position: fixed; inset: 0; z-index: 22; pointer-events: none; overflow: hidden;
+    background-color: var(--half-bg, var(--paper));
+    background-image: linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px);
+    background-size: 24px 24px;
+    transition: translate .55s cubic-bezier(.2,.9,.3,1), rotate .55s cubic-bezier(.2,.9,.3,1);
+  }
+  .half.closing { transition: translate .35s cubic-bezier(.7,0,.9,.5), rotate .35s; }
+  .crack { position: fixed; inset: 0; z-index: 23; pointer-events: none; overflow: visible; }
+  .crack path { fill: none; stroke-linejoin: miter; stroke-linecap: square; }
+  .crack .glow { stroke: #f6c22b; stroke-width: 10; filter: blur(4px); opacity: 0; transition: opacity .3s; }
+  .crack.lit .glow { opacity: 1; }
+  .crack.pulse .glow { animation: crackPulse .5s ease-in-out infinite alternate; }
+  @keyframes crackPulse { from { opacity: .25; stroke-width: 6; } to { opacity: 1; stroke-width: 18; } }
+  .jitter { animation: tremor .06s steps(2) infinite; }
+  .gold-name {
+    position: fixed; left: 50%; z-index: 25; pointer-events: none; translate: -50% 0;
+    top: calc(50% + min(78vw, 62vh, 460px) / 2 + 18px);
+    font-family: var(--display); font-size: clamp(22px, 6vw, 36px); color: #3a2600; white-space: nowrap;
+    background: #f6c22b; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 4px 18px;
+    animation: nameIn .35s cubic-bezier(.3,1.8,.5,1) both;
+  }
+  @keyframes nameIn { from { scale: 3; opacity: 0; rotate: -8deg; } to { scale: 1; opacity: 1; rotate: -3deg; } }
+  .gold-say {
+    position: fixed; left: 50%; z-index: 25; pointer-events: none; translate: -50% 0;
+    bottom: calc(50% + min(78vw, 62vh, 460px) / 2 + 22px);
+    font-family: var(--display); font-size: clamp(18px, 5vw, 28px); white-space: nowrap;
+    background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 8px 16px;
+  }
+  .gold-say::after {
+    content: ""; position: absolute; left: 50%; bottom: -14px; translate: -50% 0;
+    border: 8px solid transparent; border-top: 8px solid var(--ink);
+  }
+  .crack .line { stroke: #1a1a1a; stroke-width: 4; }
+  .gold-btn {
+    --gs: min(78vw, 62vh, 460px);
+    position: fixed; left: 50%; top: 50%; z-index: 24; pointer-events: none;
+    width: var(--gs); height: var(--gs); margin: calc(var(--gs) / -2) 0 0 calc(var(--gs) / -2);
+    border-radius: 50%; border: 5px solid var(--ink);
+    display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle at 35% 28%, #fff6c8 0 8%, #ffd84a 22%, #f6c22b 45%, #c98a00 75%, #8a5a00 100%);
+    box-shadow: inset 0 -18px 0 #8a5a00, 0 14px 0 var(--ink), 0 0 80px 30px #f6c22baa;
+    color: #3a2600; font-family: var(--display); font-size: calc(var(--gs) * .13); line-height: 1.15;
+    text-shadow: 0 2px 0 #fff6c8;
+    translate: 0 85vh; scale: .35;
+  }
+  .gold-btn::before {
+    content: ""; position: absolute; inset: -40%; z-index: -1; border-radius: 50%;
+    background: repeating-conic-gradient(#f6c22b55 0 10deg, transparent 10deg 20deg);
+    animation: spinRays 6s linear infinite;
+    -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%); mask: radial-gradient(circle, #000 35%, transparent 70%);
+  }
+  @keyframes spinRays { to { rotate: 360deg; } }
+  .gold-btn.peek { transition: translate 1.6s ease-in-out, scale 1.6s ease-in-out; translate: 0 42vh; scale: .7; }
+  .gold-btn.rise { transition: translate .45s cubic-bezier(.2,1.6,.4,1), scale .45s cubic-bezier(.2,1.6,.4,1); translate: 0 0; scale: 1; }
+  .gold-btn.leave { transition: scale .35s ease-in, opacity .35s; scale: 0; opacity: 0; }
+
+  /* 점프스케어: 사진이 화면에 꽉 차게 딱 뜸 */
+  .scare { position: fixed; inset: 0; z-index: 200; background: #000; pointer-events: none; }
+  .scare img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dim-out { position: fixed; inset: 0; z-index: 44; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.8s ease-in; }
 </style>
 </head>
 <body>

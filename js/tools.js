@@ -108,3 +108,24 @@ function typeText(text) {
     if (i >= text.length) { clearInterval(t); setTimeout(() => el.remove(), 2200); }
   }, 45);
 }
+
+// 서서히 화면이 어두워짐 (점프스케어 전 분위기용). 반환값을 호출하면 원래대로
+function dimOut(level = .75) {
+  const el = document.createElement("div");
+  el.className = "dim-out"; document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.style.opacity = level));
+  return () => el.remove();
+}
+
+// 화면 꽉 차게 사진이 딱 뜸 + 비명. ms 동안 보이고 사라짐 (끝나면 resolve)
+function jumpscare(src, ms = 1100) {
+  return new Promise((done) => {
+    const el = document.createElement("div");
+    el.className = "scare";
+    el.innerHTML = `<img src="${src}" alt="">`;
+    document.body.appendChild(el);
+    sfx.scream();
+    later(() => { el.remove(); done(); }, ms);
+  });
+}
+

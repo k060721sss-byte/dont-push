@@ -17,7 +17,11 @@ function ac() {
   if (!actx) {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
-    actx = new C(); master = actx.createGain(); master.gain.value = .6; master.connect(actx.destination);
+    actx = new C(); master = actx.createGain(); master.gain.value = .6;
+    // 리미터: 큰 소리가 겹쳐도 찢어지지 않게 꼭대기만 눌러줌
+    const lim = actx.createDynamicsCompressor();
+    lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .25;
+    master.connect(lim).connect(actx.destination); master.lim = lim;
   }
   if (actx.state === "suspended") actx.resume();
   return actx;
@@ -43,6 +47,141 @@ function noise(dur, { vol = .2, at = 0, hp = 1000 } = {}) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   s.connect(f).connect(g).connect(master); s.start(t);
 }
+// 걸러진 잡음: type = lowpass/highpass/bandpass, to = 끝 주파수(쓸고 지나가는 소리)
+function noiseF(dur, { type = "lowpass", freq = 500, to = 0, vol = .3, at = 0 } = {}) {
+  if (muted) return; const a = ac(); if (!a) return;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + at;
+  s.buffer = buf; f.type = type; f.frequency.setValueAtTime(freq, t);
+  if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t);
+}
+/* ---- 영화 같은 소리용: 큰 공간 울림(리버브) + 헬퍼 ---- */
+let verb;
+function reverb() {             // 2.8초 동안 잦아드는 잔향을 직접 만들어 씀 (파일 없음)
+  const a = ac(); if (!a) return null;
+  if (verb) return verb;
+  const len = Math.ceil(a.sampleRate * 2.8), ir = a.createBuffer(2, len, a.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  const conv = a.createConvolver(); conv.buffer = ir;
+  const wet = a.createGain(); wet.gain.value = .45;
+  conv.connect(wet).connect(master);
+  return (verb = conv);
+}
+// 노드 하나를 원음(master) + 잔향(reverb)에 같이 연결
+function toRoom(node, wet = 1) {
+  node.connect(master);
+  const r = reverb(); if (!r) return;
+  const g = ac().createGain(); g.gain.value = wet; node.connect(g).connect(r);
+}
+// 걸러진 잡음 버퍼 소스 (반환: 끝 노드)
+function noiseSrc(dur, t) {
+  const a = ac(), buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(); s.buffer = buf; s.start(t); return s;
+}
+
+const cine = {
+  // 전원이 꺼지듯 뚝 떨어지는 소리
+  powerDown() {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(30, t + 1.1);
+    f.type = "lowpass"; f.frequency.setValueAtTime(2500, t); f.frequency.exponentialRampToValueAtTime(120, t + 1.1);
+    g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2);
+    o.connect(f).connect(g); toRoom(g, .6); o.start(t); o.stop(t + 1.25);
+  },
+  // 쿵…쿵 심장 박동
+  heartbeat(at = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    [0, .28].forEach((d, i) => {
+      const t = a.currentTime + at + d, o = a.createOscillator(), g = a.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(i ? 52 : 60, t); o.frequency.exponentialRampToValueAtTime(32, t + .25);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(i ? .55 : .75, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+      o.connect(g); toRoom(g, .4); o.start(t); o.stop(t + .32);
+    });
+  },
+  // 공습 사이렌: 오르내리는 두 겹 음 + 멀리서 들리는 울림. 반환값.stop()으로 끔(음이 떨어지며 꺼짐)
+  siren() {
+    if (muted) return { stop() {} }; const a = ac(); if (!a) return { stop() {} };
+    const t = a.currentTime, period = 2.6, total = 12;
+    const out = a.createGain(), f = a.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 1800;
+    out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.16, t + 1.5);
+    f.connect(out); toRoom(out, 1.2);
+    const oscs = [[1, "sawtooth"], [1.5, "square"], [1.004, "sawtooth"]].map(([m, type]) => {
+      const o = a.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(300 * m, t);
+      for (let k = 0; k * period < total; k++) {                  // 천천히 올라갔다가 내려옴
+        o.frequency.exponentialRampToValueAtTime(820 * m, t + k * period + period * .55);
+        o.frequency.exponentialRampToValueAtTime(420 * m, t + (k + 1) * period);
+      }
+      const g = a.createGain(); g.gain.value = type === "square" ? .25 : .5;
+      o.connect(g).connect(f); o.start(t); o.stop(t + total);
+      return o;
+    });
+    return {
+      stop() {
+        const n = a.currentTime;
+        oscs.forEach((o) => { o.frequency.cancelScheduledValues(n); o.frequency.setValueAtTime(o.frequency.value, n); o.frequency.exponentialRampToValueAtTime(60, n + .7); o.stop(n + .8); });
+        out.gain.cancelScheduledValues(n); out.gain.setValueAtTime(out.gain.value, n); out.gain.exponentialRampToValueAtTime(.0001, n + .75);
+      },
+    };
+  },
+  // 깊은 땅울림: 초저음 + 천천히 출렁이는 저역 잡음, 점점 커짐
+  rumble(dur, vol = .8) {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const n = noiseSrc(dur, t), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+    f.type = "lowpass"; f.frequency.value = 140;
+    lfo.frequency.value = 3.5; lg.gain.value = vol * .35; lfo.connect(lg).connect(g.gain); lfo.start(t); lfo.stop(t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .8); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    n.connect(f).connect(g); toRoom(g, .5);
+    const sub = a.createOscillator(), sg = a.createGain();
+    sub.type = "sine"; sub.frequency.setValueAtTime(34, t); sub.frequency.linearRampToValueAtTime(42, t + dur);
+    sg.gain.setValueAtTime(.0001, t); sg.gain.exponentialRampToValueAtTime(vol * .6, t + dur * .8); sg.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    sub.connect(sg).connect(master); sub.start(t); sub.stop(t + dur);
+  },
+  // 영화 예고편식 "브아앙" 충격음: 저음 금관 화음 + 초저음 낙하 + 타격 잡음, 큰 잔향
+  braam(power = 1) {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime, dur = 1.6 + power * .6;
+    const f = a.createBiquadFilter(), g = a.createGain();
+    f.type = "lowpass"; f.Q.value = 4;
+    f.frequency.setValueAtTime(150, t); f.frequency.exponentialRampToValueAtTime(700 + power * 500, t + .12); f.frequency.exponentialRampToValueAtTime(140, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2 * power, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    f.connect(g); toRoom(g, .9);
+    [55, 82.4, 110].forEach((fr) => [-7, 0, 7].forEach((cents) => {
+      const o = a.createOscillator(); o.type = "sawtooth"; o.frequency.value = fr; o.detune.value = cents;
+      o.connect(f); o.start(t); o.stop(t + dur);
+    }));
+    const sub = a.createOscillator(), sg = a.createGain();
+    sub.type = "sine"; sub.frequency.setValueAtTime(70, t); sub.frequency.exponentialRampToValueAtTime(28, t + 1.2);
+    sg.gain.setValueAtTime(.5 * Math.min(power, 1.2), t); sg.gain.exponentialRampToValueAtTime(.0001, t + 1.3);
+    sub.connect(sg).connect(master); sub.start(t); sub.stop(t + 1.35);
+    const n = noiseSrc(.5, t), nf = a.createBiquadFilter(), ng = a.createGain();
+    nf.type = "lowpass"; nf.frequency.setValueAtTime(3000, t); nf.frequency.exponentialRampToValueAtTime(200, t + .5);
+    ng.gain.setValueAtTime(.4 * power, t); ng.gain.exponentialRampToValueAtTime(.0001, t + .5);
+    n.connect(nf).connect(ng); toRoom(ng, .7);
+  },
+  // 바위가 쩍 갈라지는 소리: 날카로운 파열음 여러 개 + 낮은 신음
+  crack(power = 1) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const k = Math.round(5 + power * 5);
+    for (let i = 0; i < k; i++) {
+      const t = a.currentTime + i * .045 + Math.random() * .03, n = noiseSrc(.06, t), f = a.createBiquadFilter(), g = a.createGain();
+      f.type = "bandpass"; f.frequency.value = rand(1500, 4500); f.Q.value = 2;
+      g.gain.setValueAtTime(.8, t); g.gain.exponentialRampToValueAtTime(.0001, t + .06);
+      n.connect(f).connect(g); toRoom(g, .5);
+    }
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(45, t + .7);
+    g.gain.setValueAtTime(.12 * power, t); g.gain.exponentialRampToValueAtTime(.0001, t + .7);
+    o.connect(g); toRoom(g, .6); o.start(t); o.stop(t + .72);
+  },
+};
+
 const arp = (notes, step, o = {}) => notes.forEach((n, i) => tone(n, step * 1.6, { ...o, at: (o.at || 0) + i * step }));
 const chord = (notes, dur, o = {}) => notes.forEach((n) => tone(n, dur, o));
 
@@ -60,10 +199,57 @@ const sfx = {
     if (g === "mythic") { tone(55, 1.6, { type: "sawtooth", vol: .14, slide: 2 }); arp([1047, 988, 1319, 1568, 2093], .09, { type: "square", vol: .07, at: .2 }); chord([466, 587, 698, 932], 1.8, { type: "triangle", vol: .08, at: .7, hold: true }); }
   },
   milestone() { arp([784, 988, 1175, 1568], .08, { type: "square", vol: .1 }); tone(1568, .5, { type: "triangle", vol: .1, at: .32 }); },
+  // 전설 지진 연출용
+  split() { noiseF(.6, { type: "bandpass", freq: 300, vol: .6, to: 120 }); tone(55, .6, { type: "sawtooth", vol: .15, slide: .6 }); },
+  rise() { noiseF(.75, { type: "bandpass", freq: 300, vol: .45, to: 4000 }); tone(220, .75, { type: "triangle", vol: .12, slide: 4 }); },
+  // 장엄한 합창 느낌: 천천히 차오르는 화음 + 떨림
+  choir(dur = 3) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const t = a.currentTime;
+    [220, 277.2, 329.6, 440, 554.4, 659.3].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), v = a.createOscillator(), vg = a.createGain();
+      o.type = i < 3 ? "triangle" : "sine"; o.frequency.value = f;
+      v.frequency.value = 5 + i * .3; vg.gain.value = f * .012; v.connect(vg).connect(o.frequency);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.06, t + dur * .6);
+      g.gain.setValueAtTime(.06, t + dur * .85);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05); v.start(t); v.stop(t + dur + .05);
+    });
+  },
+  // "…네가 나를 깨웠구나" — assets/legend-voice.mp3가 있으면 그 파일, 없으면 브라우저 음성(낮고 느리게)
+  wake() {
+    if (muted) return;
+    const line = "네가… 나를… 깨웠구나.";
+    const tts = () => {
+      try {
+        const u = new SpeechSynthesisUtterance(line);
+        u.lang = "ko-KR"; u.pitch = 0.1; u.rate = 0.7; u.volume = 1;
+        const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("ko"));
+        if (v) u.voice = v;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) {}
+    };
+    if (LEGEND_VOICE.ok === false) return tts();
+    LEGEND_VOICE.currentTime = 0;
+    LEGEND_VOICE.play().catch(tts);
+  },
   legendIntro(sec) { tone(110, sec, { type: "sawtooth", vol: .1, slide: 8, hold: true }); tone(165, sec, { type: "triangle", vol: .08, slide: 8, hold: true }); },
   mythicIntro() { tone(880, .9, { type: "sawtooth", vol: .09, slide: .06 }); noise(.9, { vol: .12, hp: 300 }); },
+  // 점프스케어용 비명: 실제 녹음 파일 (assets/scream.wav, CC0 — OpenGameArt "Girly Scream" by Ferk)
+  scream() {
+    if (muted) return;
+    try { SCREAM.currentTime = 0; SCREAM.volume = 1; SCREAM.play().catch(() => {}); } catch (e) {}
+  },
   crtOff() { tone(5000, .5, { type: "sine", vol: .05, slide: .15 }); noise(.08, { vol: .3, hp: 800 }); },
 };
+// 전설 대사 녹음 파일 (없으면 브라우저 음성으로 대체)
+const LEGEND_VOICE = new Audio("assets/legend-voice.mp3");
+LEGEND_VOICE.preload = "auto";
+LEGEND_VOICE.onerror = () => { LEGEND_VOICE.ok = false; };
+try { speechSynthesis.getVoices(); } catch (e) {}   // 음성 목록 미리 불러두기
+const SCREAM = new Audio("assets/scream.wav"); // 미리 불러둠 (바로 재생되도록)
+SCREAM.preload = "auto";
 const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
 const soundBtn = $("#soundBtn");
@@ -110,22 +296,137 @@ function ledSpin(ms) {
    ========================================================= */
 function flash() { const f = document.createElement("div"); f.className = "flash"; document.body.appendChild(f); later(() => f.remove(), 900); }
 
-// 전설: 화면이 어두워지고 금빛 광선 + 버튼이 떨며 충전 → 하얀 섬광
+// 전설 (약 15초, 건너뛰기 없음)
+//  1막 불길한 조짐: LED가 하나씩 꺼짐 → 버튼 글씨가 바뀜 → 나사가 튕겨 나감 → 우르릉
+//  2막 대지진: 쾅 · 쾅 · 쾅 (금이 점점 커짐) → 1초 정적 → 쩍! 화면이 갈라짐
+//  3막 강림: 틈에서 황금 버튼이 천천히 → 확! 착지 → "최초의 버튼" → "…네가 나를 깨웠구나"
+// 결과 공개(전설 도장·폭죽)는 대사 뒤에 resolve 하면서 일어남. 정리는 알아서 함
 function legendIntro() {
   return new Promise((res) => {
-    const r = btn.getBoundingClientRect(), rays = $("#backdrop .rays");
-    rays.style.left = (r.left + r.width / 2) + "px"; rays.style.top = (r.top + r.height / 2) + "px";
-    $("#backdrop").classList.add("on");
+    const stage = $("#stage"), panelEl = $(".panel");
+    const W = innerWidth, H = innerHeight;
+    const layers = [], at = (ms, fn) => later(fn, ms);
+    const add = (el) => { document.body.appendChild(el); layers.push(el); return el; };
+    const div = (cls, html = "") => { const d = add(document.createElement("div")); d.className = cls; d.innerHTML = html; return d; };
+    const quake = () => { document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); };
+    const jitters = [...document.querySelectorAll("#topbar > *")];
+    const screws = [...panelEl.querySelectorAll(".screw")];
+
+    // 균열 모양: 가운데에서 위·아래로 뻗는 지그재그 (화면 비율 %)
+    const pts = [];
+    for (let k = 0; k <= 12; k++) pts.push([50 + (k === 0 || k === 12 ? rand(-4, 4) : rand(-9, 9)), k / 12 * 100]);
+    const px = ([x, y]) => `${x / 100 * W},${y / 100 * H}`;
+    const poly = (side) => side === "L"
+      ? ["0% 0%", ...pts.map(([x, y]) => `${x}% ${y}%`), "0% 100%"].join(",")
+      : [...pts.map(([x, y]) => `${x}% ${y}%`), "100% 100%", "100% 0%"].join(",");
+    let svg, cracks = [];
+    const growCrack = (frac, ms) => cracks.forEach((p) => {
+      const len = p.getTotalLength();
+      p.animate([{ strokeDashoffset: p._off ?? len }, { strokeDashoffset: len * (1 - frac) }], { duration: ms, easing: "ease-out", fill: "forwards" });
+      p._off = len * (1 - frac);
+    });
+    const debris = (n) => { for (let k = 0; k < n; k++) { const [x, y] = pts[Math.floor(rand(2, 11))]; burst(x / 100 * W, y / 100 * H, ["#1a1a1a", "#7d7a73", "#b9b3a5", "#f6c22b"], 14, [2, 7], 5, [30, 60]); } };
+
+    /* ---------- 1막: 불길한 조짐 ---------- */
     ledsAll("var(--legend)");
-    btn.style.setProperty("--gc", "#f6c22b"); btn.classList.add("glow", "charging");
-    setHint("…뭔가 온다");
-    sfx.legendIntro(1.8); buzz([40, 80, 40, 80, 40, 80, 300]);
-    later(shake, 900); later(shake, 1400);
-    later(() => {
-      btn.classList.remove("charging", "glow");
-      $("#backdrop").classList.remove("on");
-      flash(); res();
-    }, 1900);
+    setHint("");
+    cine.powerDown();
+    leds.forEach((l, k) => at(k * 65, () => l.classList.remove("on")));            // LED가 하나씩 꺼짐
+    at(1100, () => { btn.innerHTML = "……"; cine.heartbeat(); });
+    at(1600, () => { btn.innerHTML = "깨어<br>났다"; cine.heartbeat(); cine.heartbeat(.75); cine.rumble(1.6, .45); });
+    let siren;
+    at(2100, () => {                                                                 // 주변이 떨리기 시작
+      siren = cine.siren();                                                          // 사이렌 (땅이 갈라지기 직전 정적에서 꺼짐)
+      jitters.forEach((el) => el.classList.add("jitter"));
+      document.body.classList.add("tremor");
+      screws.forEach((sc, k) => at(k * 230, () => {                                 // 나사가 튕겨 나감
+        sc.animate([{ translate: "0 0", rotate: "0deg" }, { translate: `${rand(-160, 160)}px ${rand(-220, -80)}px`, rotate: `${rand(-720, 720)}deg`, opacity: 0 }],
+          { duration: 600, easing: "cubic-bezier(.2,.8,.4,1)", fill: "forwards" });
+        tone(rand(1800, 2600), .05, { type: "square", vol: .08 });
+      }));
+    });
+    at(3000, () => { setHint("…땅이 울린다"); cine.rumble(3.4, .9); buzz([20, 20, 20, 20, 20, 20, 20, 20, 20, 20]); });
+
+    /* ---------- 2막: 대지진 ---------- */
+    at(3900, () => {                                                                 // 쾅!
+      setHint("");
+      document.body.classList.remove("tremor");
+      quake(); cine.braam(.8); buzz([150]);
+      svg = add(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+      svg.setAttribute("class", "crack"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const up = "M" + pts.slice(0, 7).reverse().map(px).join(" L");               // 가운데 → 위
+      const down = "M" + pts.slice(6).map(px).join(" L");                          // 가운데 → 아래
+      svg.innerHTML = `<path class="glow" d="${up}"/><path class="glow" d="${down}"/><path class="line" d="${up}"/><path class="line" d="${down}"/>`;
+      cracks = [...svg.querySelectorAll("path")];
+      cracks.forEach((p) => { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; });
+      growCrack(.2, 200); cine.crack(.6); debris(1);
+    });
+    at(4800, () => { quake(); cine.braam(1); flash(); buzz([200]); growCrack(.6, 250); cine.crack(.9); svg.classList.add("lit"); debris(3); });   // 쾅!!
+    at(5700, () => {                                                                                                                  // 쾅!!!
+      quake(); cine.braam(1.3); flash(); buzz([300]); growCrack(1, 250); cine.crack(1.3); debris(6);
+      const br = [3, 5, 8, 10].map((k) => { const [x, y] = pts[k], dir = pick([-1, 1]);
+        return `M${px(pts[k])} l${dir * rand(30, 80)},${rand(15, 45)} l${dir * rand(15, 40)},${rand(-10, 25)}`; }).join(" ");
+      const b = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      b.setAttribute("class", "line"); b.setAttribute("d", br); svg.appendChild(b);
+    });
+    at(6300, () => { siren && siren.stop(); svg.classList.add("pulse"); jitters.forEach((el) => el.classList.remove("jitter")); });   // 1.4초 정적, 균열만 맥박
+
+    let halves, abyss;
+    at(7700, () => {                                                                 // 쩍!
+      svg.classList.remove("pulse");
+      abyss = div("abyss", `<div class="beam"></div>`);
+      const bg = getComputedStyle(document.body).backgroundColor;
+      halves = ["L", "R"].map((side) => {
+        const h = div("half");
+        h.style.setProperty("--half-bg", bg);
+        h.style.clipPath = `polygon(${poly(side)})`;
+        const copy = stage.cloneNode(true);   // id를 지우면 #stage·#btn 스타일이 빠지므로 그대로 둠 (원본이 문서에서 먼저라 $()는 원본을 찾음)
+        copy.setAttribute("aria-hidden", "true");
+        h.appendChild(copy);
+        return h;
+      });
+      stage.style.visibility = "hidden"; svg.style.visibility = "hidden";
+      quake(); sfx.split(); cine.braam(1.5); cine.crack(1.5); buzz([400]);
+      void document.body.offsetWidth;   // 시작 위치를 먼저 그리게 한 뒤 움직임
+      halves[0].style.translate = "-22vw 0"; halves[0].style.rotate = "-2deg";
+      halves[1].style.translate = "22vw 0";  halves[1].style.rotate = "2deg";
+      abyss.querySelector(".beam").classList.add("on");
+    });
+
+    /* ---------- 3막: 강림 ---------- */
+    let g;
+    at(8400, () => {                                                                 // 천천히 올라옴 + 합창
+      g = div("gold-btn", "누르지<br>마시오");
+      sfx.choir(4.2); cine.rumble(1.6, .6);
+      void g.offsetWidth; g.classList.add("peek");
+    });
+    at(10000, () => {                                                                // 확! 착지
+      g.classList.add("rise"); sfx.rise();
+      at(450, () => {
+        quake(); cine.braam(1.2); buzz([300]);
+        burst(W / 2, H / 2, ["#f6c22b", "#fff6c8", "#d49a00", "#1a1a1a"], 140, [4, 13], 6, [50, 100]);
+      });
+    });
+    at(10800, () => { div("gold-name", "최초의 버튼"); sfx.press(); });
+    at(11400, () => { div("gold-say", "…네가 나를 깨웠구나"); sfx.wake(); });
+    at(15300, () => {                                                                // 음성(3.7초)이 끝나면 결과 공개: 전설 도장·폭죽·인증서
+      layers.filter((el) => /gold-(say|name)/.test(el.className)).forEach((el) => el.remove());
+      res();
+    });
+
+    /* ---------- 정리: 황금 버튼이 사라지고 화면이 닫힘 ---------- */
+    at(16600, () => {
+      g.classList.add("leave");
+      halves.forEach((h) => { h.classList.add("closing"); h.style.translate = "0 0"; h.style.rotate = "0deg"; });
+      at(330, () => { cine.braam(.7); shake(); });
+      at(450, () => {
+        layers.forEach((el) => el.remove());
+        stage.style.visibility = "";
+        screws.forEach((sc) => sc.getAnimations().forEach((an) => an.cancel()));
+        btn.innerHTML = "누르지<br>마시오";
+        document.body.classList.remove("quake", "tremor");
+      });
+    });
   });
 }
 
@@ -194,7 +495,7 @@ function legendary() {
   emojiRain("👑", 15);
   setTimeout(() => showCert({
     grade: "legend", title: "당신은<br>1,000명 중 1명", seal: "전설<br>인증",
-  }), 1400);
+  }), 2100);
 }
 
 function mythic() {
@@ -331,20 +632,27 @@ btn.addEventListener("click", () => {
   const grade = rollGrade();
   const ev = pick(EVENTS.filter((e) => e.grade === grade));
 
+  // disguise: 룰렛을 다른 등급처럼 돌려서 속이는 이벤트 (진짜 결과는 run 안에서 공개)
+  const shown = ev.disguise ? ev.disguise.grade : grade;
+
   const reveal = () => {
     const isNew = !save.found[ev.id];
     save.found[ev.id] = true;
     persist();
-    ev.run();
-    revealFx(grade);
-    const nearMiss = !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE;
-    showResult(ev, isNew, nearMiss);
+    const running = ev.run({ isNew });
+    // 위장 이벤트는 룰렛만 그 등급처럼 돌고, 결과 공개는 run이 직접 함
+    if (!ev.disguise) {
+      revealFx(grade);
+      showResult(ev, isNew, !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE);
+    }
     renderDex();
-    busy = false;
-    checkMilestone(grade);
+    // run이 Promise를 돌려주면 끝날 때까지 버튼 잠금
+    if (running && running.then) running.finally(() => { busy = false; checkMilestone(grade); });
+    else { busy = false; checkMilestone(grade); }
   };
 
-  const wait = SUSPENSE[grade];
+  const wait = (ev.disguise && ev.disguise.wait) || SUSPENSE[shown];
+  busy = true;
   if (!wait) return reveal();
   busy = true;
   setHint("두구두구…");
