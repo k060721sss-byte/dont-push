@@ -1,0 +1,247 @@
+// 효과음: 마스터·리미터, 합성음(tone·noise·cine·sfx), 전설용 음원 파일, 소리 켜기/끄기 버튼, 진동(buzz)
+// 필요: tools.js($)  ·  다음에 불러오는 sounds.js가 sfx 일부를 파일 재생으로 바꿔 끼움
+
+/* =========================================================
+   🔊 효과음 (파일 없이 브라우저가 직접 합성)
+   ========================================================= */
+const SOUND_KEY = "mystery-button-sound";
+let muted = false;
+try { muted = localStorage.getItem(SOUND_KEY) === "off"; } catch (e) {}
+let actx, master;
+function ac() {
+  if (!actx) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    actx = new C(); master = actx.createGain(); master.gain.value = .6;
+    // 리미터: 큰 소리가 겹쳐도 찢어지지 않게 꼭대기만 눌러줌
+    const lim = actx.createDynamicsCompressor();
+    lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .25;
+    master.connect(lim).connect(actx.destination); master.lim = lim;
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+// 음 하나: freq(Hz), dur(초). slide = 끝 주파수 배율, hold = 끝까지 크게 유지
+function tone(freq, dur, { type = "square", vol = .1, at = 0, slide = 0, hold = false } = {}) {
+  if (muted) return; const a = ac(); if (!a) return;
+  const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .008);
+  if (hold) g.gain.setValueAtTime(vol, t + Math.max(.01, dur - .08));
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, { vol = .2, at = 0, hp = 1000 } = {}) {
+  if (muted) return; const a = ac(); if (!a) return;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + at;
+  s.buffer = buf; f.type = "highpass"; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t);
+}
+// 걸러진 잡음: type = lowpass/highpass/bandpass, to = 끝 주파수(쓸고 지나가는 소리)
+function noiseF(dur, { type = "lowpass", freq = 500, to = 0, vol = .3, at = 0 } = {}) {
+  if (muted) return; const a = ac(); if (!a) return;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + at;
+  s.buffer = buf; f.type = type; f.frequency.setValueAtTime(freq, t);
+  if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t);
+}
+/* ---- 영화 같은 소리용: 큰 공간 울림(리버브) + 헬퍼 ---- */
+let verb;
+function reverb() {             // 2.8초 동안 잦아드는 잔향을 직접 만들어 씀 (파일 없음)
+  const a = ac(); if (!a) return null;
+  if (verb) return verb;
+  const len = Math.ceil(a.sampleRate * 2.8), ir = a.createBuffer(2, len, a.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  const conv = a.createConvolver(); conv.buffer = ir;
+  const wet = a.createGain(); wet.gain.value = .45;
+  conv.connect(wet).connect(master);
+  return (verb = conv);
+}
+// 노드 하나를 원음(master) + 잔향(reverb)에 같이 연결
+function toRoom(node, wet = 1) {
+  node.connect(master);
+  const r = reverb(); if (!r) return;
+  const g = ac().createGain(); g.gain.value = wet; node.connect(g).connect(r);
+}
+// 걸러진 잡음 버퍼 소스 (반환: 끝 노드)
+function noiseSrc(dur, t) {
+  const a = ac(), buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(); s.buffer = buf; s.start(t); return s;
+}
+
+const cine = {
+  // 전원이 꺼지듯 뚝 떨어지는 소리
+  powerDown() {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(30, t + 1.1);
+    f.type = "lowpass"; f.frequency.setValueAtTime(2500, t); f.frequency.exponentialRampToValueAtTime(120, t + 1.1);
+    g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.2);
+    o.connect(f).connect(g); toRoom(g, .6); o.start(t); o.stop(t + 1.25);
+  },
+  // 쿵…쿵 심장 박동
+  heartbeat(at = 0) {
+    if (muted) return; const a = ac(); if (!a) return;
+    [0, .28].forEach((d, i) => {
+      const t = a.currentTime + at + d, o = a.createOscillator(), g = a.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(i ? 52 : 60, t); o.frequency.exponentialRampToValueAtTime(32, t + .25);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(i ? .55 : .75, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+      o.connect(g); toRoom(g, .4); o.start(t); o.stop(t + .32);
+    });
+  },
+  // 비상 사이렌: 왼쪽엔 치솟았다가 "요요요" 미친 듯 떠는 옐프, 오른쪽엔 "삐뽀삐뽀" 하이-로,
+  // 위에는 다급한 경보 비프까지 겹쳐 정신없게. 반환값.stop()으로 끔(음이 떨어지며 꺼짐)
+  siren() {
+    if (muted) return { stop() {} }; const a = ac(); if (!a) return { stop() {} };
+    const t = a.currentTime, total = 10;
+    const out = a.createGain(), f = a.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 3200;
+    out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.13, t + .25);
+    f.connect(out); toRoom(out, .9);
+    const oscs = [];
+    const voice = (type, vol, pan, sched) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type; g.gain.value = vol; sched(o.frequency, g.gain);
+      o.connect(g);
+      if (a.createStereoPanner) { const p = a.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(f); } else g.connect(f);
+      o.start(t); o.stop(t + total); oscs.push(o);
+    };
+    const yelp = (m) => (fr) => {                                   // 웨일로 치솟았다가 → 빠른 옐프
+      fr.setValueAtTime(500 * m, t);
+      fr.exponentialRampToValueAtTime(1450 * m, t + .7);
+      fr.exponentialRampToValueAtTime(700 * m, t + 1.05);
+      for (let s = t + 1.05; s < t + total; s += .17) {
+        fr.exponentialRampToValueAtTime(1500 * m, s + .12);
+        fr.exponentialRampToValueAtTime(700 * m, s + .17);
+      }
+    };
+    voice("sawtooth", .45, -.55, yelp(1));
+    voice("square", .16, -.55, yelp(1.007));
+    voice("square", .28, .6, (fr) => {                            // 다른 차: 삐-뽀-삐-뽀
+      for (let k = 0, s = t; s < t + total; k++, s += .3) fr.setValueAtTime(k % 2 ? 660 : 880, s);
+    });
+    voice("square", .12, 0, (fr, g) => {                          // 경보 비프: 삐삐삐삐
+      fr.setValueAtTime(2100, t); g.setValueAtTime(0, t);
+      for (let s = t + .6; s < t + total; s += .14) { g.setValueAtTime(.12, s); g.setValueAtTime(0, s + .07); }
+    });
+    return {
+      stop() {
+        const n = a.currentTime;
+        oscs.forEach((o) => { o.frequency.cancelScheduledValues(n); o.frequency.setValueAtTime(o.frequency.value, n); o.frequency.exponentialRampToValueAtTime(60, n + .7); o.stop(n + .8); });
+        out.gain.cancelScheduledValues(n); out.gain.setValueAtTime(out.gain.value, n); out.gain.exponentialRampToValueAtTime(.0001, n + .75);
+      },
+    };
+  },
+  // 깊은 땅울림: 초저음 + 천천히 출렁이는 저역 잡음, 점점 커짐
+  rumble(dur, vol = .8) {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const n = noiseSrc(dur, t), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+    f.type = "lowpass"; f.frequency.value = 140;
+    lfo.frequency.value = 3.5; lg.gain.value = vol * .35; lfo.connect(lg).connect(g.gain); lfo.start(t); lfo.stop(t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .8); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    n.connect(f).connect(g); toRoom(g, .5);
+    const sub = a.createOscillator(), sg = a.createGain();
+    sub.type = "sine"; sub.frequency.setValueAtTime(34, t); sub.frequency.linearRampToValueAtTime(42, t + dur);
+    sg.gain.setValueAtTime(.0001, t); sg.gain.exponentialRampToValueAtTime(vol * .6, t + dur * .8); sg.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    sub.connect(sg).connect(master); sub.start(t); sub.stop(t + dur);
+  },
+  // 묵직한 "쿵" 충격음: 초저음 낙하 + 타격 잡음, 큰 잔향 ("브아앙" 금관 화음은 사용자 요청으로 뺌)
+  impact(power = 1) {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const sub = a.createOscillator(), sg = a.createGain();
+    sub.type = "sine"; sub.frequency.setValueAtTime(70, t); sub.frequency.exponentialRampToValueAtTime(28, t + 1.2);
+    sg.gain.setValueAtTime(.5 * Math.min(power, 1.2), t); sg.gain.exponentialRampToValueAtTime(.0001, t + 1.3);
+    sub.connect(sg).connect(master); sub.start(t); sub.stop(t + 1.35);
+    const n = noiseSrc(.5, t), nf = a.createBiquadFilter(), ng = a.createGain();
+    nf.type = "lowpass"; nf.frequency.setValueAtTime(3000, t); nf.frequency.exponentialRampToValueAtTime(200, t + .5);
+    ng.gain.setValueAtTime(.4 * power, t); ng.gain.exponentialRampToValueAtTime(.0001, t + .5);
+    n.connect(nf).connect(ng); toRoom(ng, .7);
+  },
+};
+
+const arp = (notes, step, o = {}) => notes.forEach((n, i) => tone(n, step * 1.6, { ...o, at: (o.at || 0) + i * step }));
+const chord = (notes, dur, o = {}) => notes.forEach((n) => tone(n, dur, o));
+
+const sfx = {
+  press() { noise(.035, { vol: .35, hp: 2500 }); tone(150, .09, { type: "triangle", vol: .5, slide: .45 }); },
+  tick(p) { tone(900 + p * 900, .03, { vol: .05 }); },
+  grade(g) {
+    const sq = { type: "square", vol: .08 };
+    if (g === "common")   tone(520, .06, { type: "triangle", vol: .12, at: .04 });
+    if (g === "uncommon") arp([660, 880], .06, sq);
+    if (g === "rare")     arp([523, 659, 784], .07, sq);
+    if (g === "epic")   { arp([523, 659, 784, 1047], .07, sq); tone(2093, .6, { type: "sine", vol: .06, at: .28 }); }
+    if (g === "unique") { arp([392, 494, 587, 784, 988], .06, sq); chord([392, 494, 587], .8, { type: "triangle", vol: .08, at: .3 }); }
+    if (g === "legend") { arp([392, 523, 659, 784], .1, { type: "square", vol: .1 }); chord([523, 659, 784, 1047], 1.6, { type: "triangle", vol: .09, at: .4, hold: true }); tone(1568, 1.4, { type: "sine", vol: .05, at: .4 }); }
+    if (g === "mythic") { tone(55, 1.6, { type: "sawtooth", vol: .14, slide: 2 }); arp([1047, 988, 1319, 1568, 2093], .09, { type: "square", vol: .07, at: .2 }); chord([466, 587, 698, 932], 1.8, { type: "triangle", vol: .08, at: .7, hold: true }); }
+  },
+  milestone() { arp([784, 988, 1175, 1568], .08, { type: "square", vol: .1 }); tone(1568, .5, { type: "triangle", vol: .1, at: .32 }); },
+  // 전설 지진 연출용 파일 효과음 (LEGEND_SFX 참고)
+  legendCrack(k, vol) { playFile(LEGEND_SFX.crack[k], vol); },   // 금 갈 때 k = 0·1·2
+  legendSplit() { playFile(LEGEND_SFX.split, .9); },              // 7.7초 쩍 → 0.9초 앞서 재생
+  legendGold() { playFile(LEGEND_SFX.gold, .85); },               // 착지 2.05초 앞서 재생
+  legendWake() { playFile(LEGEND_SFX.wake, 1); },                 // "깨어났다" 0.72초 앞서 재생
+  // "…네가 나를 깨웠구나" — assets/legend-voice.mp3가 있으면 그 파일, 없으면 브라우저 음성(낮고 느리게)
+  wake() {
+    if (muted) return;
+    const line = "네가… 나를… 깨웠구나.";
+    const tts = () => {
+      try {
+        const u = new SpeechSynthesisUtterance(line);
+        u.lang = "ko-KR"; u.pitch = 0.1; u.rate = 0.7; u.volume = 1;
+        const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("ko"));
+        if (v) u.voice = v;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) {}
+    };
+    if (LEGEND_VOICE.ok === false) return tts();
+    LEGEND_VOICE.currentTime = 0;
+    LEGEND_VOICE.play().catch(tts);
+  },
+  legendIntro(sec) { tone(110, sec, { type: "sawtooth", vol: .1, slide: 8, hold: true }); tone(165, sec, { type: "triangle", vol: .08, slide: 8, hold: true }); },
+  mythicIntro() { tone(880, .9, { type: "sawtooth", vol: .09, slide: .06 }); noise(.9, { vol: .12, hp: 300 }); },
+  // 점프스케어용 비명: 실제 녹음 파일 (assets/scream.wav, CC0 — OpenGameArt "Girly Scream" by Ferk)
+  scream() {
+    if (muted) return;
+    try { SCREAM.currentTime = 0; SCREAM.volume = 1; SCREAM.play().catch(() => {}); } catch (e) {}
+  },
+  crtOff() { tone(5000, .5, { type: "sine", vol: .05, slide: .15 }); noise(.08, { vol: .3, hp: 800 }); },
+};
+// 전설 대사 녹음 파일 (없으면 브라우저 음성으로 대체)
+const LEGEND_VOICE = new Audio("assets/legend-voice.mp3");
+LEGEND_VOICE.preload = "auto";
+LEGEND_VOICE.onerror = () => { LEGEND_VOICE.ok = false; };
+try { speechSynthesis.getVoices(); } catch (e) {}   // 음성 목록 미리 불러두기
+const SCREAM = new Audio("assets/scream.wav"); // 미리 불러둠 (바로 재생되도록)
+SCREAM.preload = "auto";
+// 전설 지진 연출 효과음: earshot 1.0.0(github.com/Leonxlnx/earshot, MIT — 렌더한 소리는 출처 표기 없이 자유 이용)으로 만듦
+//  legend-crack-1~3: break/rock (seed 7)
+//  legend-split: impact/suck + thunder/clap + break/rock 을 0.9초 지점의 쩍에 맞춰 섞음
+//  legend-gold: pad/strings + sparkle/magic → gong/hit + logo/bloom 을 2.05초 착지에 맞춰 섞음
+const sfxFile = (src) => { const au = new Audio(src); au.preload = "auto"; return au; };
+const LEGEND_SFX = {
+  crack: [1, 2, 3].map((k) => sfxFile(`assets/legend-crack-${k}.mp3`)),
+  split: sfxFile("assets/legend-split.mp3"),
+  gold: sfxFile("assets/legend-gold.mp3"),
+  wake: sfxFile("assets/legend-wake.mp3"),   // sting/reveal (seed 7): 차오르는 숨 → 0.72초에 낮은 쿵
+};
+function playFile(au, vol = 1) {
+  if (muted) return;
+  try { au.currentTime = 0; au.volume = vol; au.play().catch(() => {}); } catch (e) {}
+}
+const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+const soundBtn = $("#soundBtn");
+function renderSound() { soundBtn.textContent = muted ? "🔇" : "🔊"; }
+soundBtn.onclick = () => { muted = !muted; try { localStorage.setItem(SOUND_KEY, muted ? "off" : "on"); } catch (e) {} renderSound(); if (!muted) sfx.press(); };
+renderSound();

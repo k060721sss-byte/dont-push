@@ -10,16 +10,27 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 화면(HTML) + 모든 CSS + 스크립트 불러오기 |
+| `index.html` | 화면 HTML(모달 포함), CSS·스크립트 불러오기. 스타일은 여기 쓰지 않음 |
+| `css/base.css` | 색·글꼴 변수, 상단바, 패널·버튼·LED, 결과 줄, 모달(경고창·도감·카드·인증서) |
+| `css/effects.css` | 이벤트·연출 효과 (흔들기·이모지 비·도장·말풍선, 디스코·신화 고장, 전설 지진·황금 버튼, 점프스케어) |
 | `js/config.js` | 등급별 확률 `CHANCE`, 등급 `GRADES`, `addEvents()` |
 | `events/<등급>.js` | 등급별 이벤트 목록 (common, uncommon, rare, epic, unique, legend, mythic) |
-| `js/tools.js` | 이벤트에서 쓰는 효과 도구 (`shake`, `emojiRain`, `stamp`, `speak`, `jumpscare` …) |
-| `js/main.js` | 저장, 효과음(`sfx`, `cine`), LED, 전설·신화 연출, 뽑기, 도감 |
-| `assets/` | 사진·음원 파일 |
+| `js/tools.js` | 이벤트에서 쓰는 효과 도구 (`$`, `btn`, `shake`, `emojiRain`, `stamp`, `speak`, `jumpscare` …) |
+| `js/audio.js` | 합성 효과음(`tone`, `noise`, `cine`, `sfx`), 마스터·리미터, 전설용 음원 파일, 소리 켜기/끄기(`muted`), 진동 `buzz` |
+| `js/sounds.js` | Earshot으로 만든 효과음(`assets/sfx/*.mp3`) 재생 `snd("이름")`, 등급 공개음·신화 연출음 교체 (전설은 합성음 유지) |
+| `js/leds.js` | 버튼 둘레 LED 링 (`ledsAll`, `ledSpin`, `ledsOff`) |
+| `js/cinematics.js` | 전설·신화 등장 연출(`legendIntro`, `mythicIntro`, `legendary`, `mythic`), 폭죽·파편(`fireworks`, `burst`), 인증서(`showCert`) |
+| `js/main.js` | 저장(`save`), 뽑기(`rollGrade`), 버튼 누르기 흐름, 결과 줄, 마일스톤, 도감 |
+| `assets/` | 사진·음원 파일 (`assets/sfx/` = Earshot 효과음) |
 
-스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님).
-`index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.
-외부 라이브러리는 정확한 버전으로 고정해서 쓸 것 (`@latest` 금지).
+스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님). 파일끼리 전역 이름을 같이 쓴다.
+- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `main`.
+  파일을 읽는 순간 바로 실행되는 코드(맨 바깥 줄)는 **앞에서 불러온 파일**의 것만 쓸 수 있다. 함수 안에서는 어느 파일 것이든 써도 된다.
+- 같은 이름을 두 파일에서 `const`/`let`/`function`으로 만들면 사이트 전체가 멈춘다. 새 이름을 만들기 전에 검색할 것.
+- `index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.
+- 외부 라이브러리는 정확한 버전으로 고정해서 쓸 것 (`@latest` 금지).
+- `index.html`의 로컬 CSS·JS 주소 끝에 `?v=숫자`가 붙어 있다. 파일을 새로 만들거나 나누거나 이름을 바꾸면 모든 `?v=`를 1 올릴 것.
+  (GitHub Pages는 브라우저가 파일을 약 10분 캐시하므로, 안 올리면 새 파일과 캐시된 옛 파일이 섞여 오류가 난다.)
 
 ## 이벤트 추가
 
@@ -36,13 +47,15 @@
 - `run`: 효과가 끝나면 화면을 반드시 원래대로 되돌릴 것 (크기·색·클래스·추가한 요소). 연달아 실행돼도 꼬이지 않게.
 - `run`이 Promise를 돌려주면 끝날 때까지 버튼이 잠긴다.
 - `disguise: { grade: "rare", wait: 1100 }`: 룰렛을 다른 등급처럼 돌려 속이고, 결과 공개는 `run`이 직접 한다 (예: `events/unique.js`의 `peek`).
-- 새 등급 파일을 만들면 `index.html` 아래 `<script>` 목록에도 추가.
+- 새 등급 파일을 만들면 `index.html` 아래 `<script>` 목록(이벤트 파일들 사이)에도 추가하고 `?v=`를 올릴 것.
+- 이벤트 전용 CSS는 `css/effects.css`에, 여러 이벤트가 쓸 효과 함수는 `js/tools.js`에 둔다.
 
 ## 효과음
 
-- 기본은 Web Audio로 코드에서 합성 (`tone`, `noise`, `noiseF`, `sfx`, `cine`). 큰 소리는 `cine.*`처럼 리버브(`toRoom`)를 쓴다.
+- 기본은 Web Audio로 코드에서 합성 (`js/audio.js`의 `tone`, `noise`, `noiseF`, `sfx`, `cine`). 큰 소리는 `cine.*`처럼 리버브(`toRoom`)를 쓴다.
 - 마스터에 리미터가 있지만, 새 소리를 넣으면 크게 겹치는 구간이 찢어지지 않는지 확인할 것.
 - 합성이 어색하면(비명·목소리 등) 실제 음원을 `assets/`에 넣는다. 출처와 라이선스(CC0 우선)를 코드 주석에 남길 것.
+- Earshot(`earshot make --sound <id> --seed 7 --lufs -16 -o assets/sfx/<이름>.mp3`)으로 만든 파일은 `js/sounds.js`의 `SFX_FILES`에 이름을 추가하고 `snd("이름")`으로 재생.
 - 소리 끔(`muted`) 상태에서는 아무 소리도 내지 않을 것. 파일 재생도 마찬가지.
 
 ## 확인 방법
@@ -53,6 +66,11 @@
 
 ## 여러 대화에서 동시에 작업할 때
 
-- 서로 다른 파일만 맡을 것. 이벤트 추가는 등급 파일별로 나누면 겹치지 않는다.
-- `js/main.js`, `index.html`(CSS)은 여러 곳에서 동시에 고치지 말 것. 필요하면 worktree(별도 브랜치)에서 작업.
-- 큰 구조 변경(파일 구조, 효과음 시스템, 저장 방식)은 한 번에 한 대화에서만.
+- 서로 다른 파일만 맡을 것. 나누는 기준 예:
+  - 이벤트 추가 → 등급 파일별 (`events/rare.js` 따로, `events/epic.js` 따로)
+  - 효과음 → `js/audio.js`, `js/sounds.js`
+  - 전설·신화 연출 → `js/cinematics.js` (+ 그 CSS는 `css/effects.css`)
+  - 뽑기·도감·저장 → `js/main.js`
+  - 화면 디자인 → `css/base.css`
+- `index.html`과 `css/effects.css`는 여러 작업이 같이 건드리기 쉬우니, 동시에 고칠 일이 생기면 worktree(별도 브랜치)에서 작업.
+- 큰 구조 변경(파일 구조, 불러오는 순서, 효과음 시스템, 저장 방식)은 한 번에 한 대화에서만.

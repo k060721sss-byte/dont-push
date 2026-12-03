@@ -57,6 +57,7 @@ function runaway(ms) {
   }, ms);
 }
 function dodge() {
+  snd("dodge", { vol: .6, rate: rand(.9, 1.15) });
   const r = btn.getBoundingClientRect();
   btn.style.left = rand(8, innerWidth - r.width - 8) + "px";
   btn.style.top = rand(70, innerHeight - r.height - 20) + "px";
@@ -73,13 +74,14 @@ function fakeAlert() {
   const box = $("#alert"), cd = $("#alertCd"), msg = $("#alertMsg");
   msg.textContent = "버튼 과열 감지. 폭발 3초 전"; cd.textContent = "3";
   box.classList.add("open");
+  snd("beep", { vol: .7 });
   let n = 3;
   const t = setInterval(() => {
     n--;
-    if (n > 0) { cd.textContent = n; shake(); }
+    if (n > 0) { cd.textContent = n; shake(); snd("beep", { vol: .8, rate: 1 + (3 - n) * .12 }); }
     else {
       clearInterval(t);
-      cd.textContent = "0"; msg.textContent = "…뻥이야 😜";
+      cd.textContent = "0"; msg.textContent = "…뻥이야 😜"; snd("pfft");
       setTimeout(() => box.classList.remove("open"), 1200);
     }
   }, 1000);
@@ -92,8 +94,9 @@ function cloneButtons(n) {
     c.className = "clone"; c.textContent = pick(["가짜", "나야", "진짜", "?"]);
     c.style.left = rand(8, innerWidth - 80) + "px";
     c.style.top = rand(70, innerHeight - 90) + "px";
-    c.onclick = () => { shake(); c.remove(); };
+    c.onclick = () => { shake(); snd("bubble", { rate: rand(.85, 1.2) }); c.remove(); };
     document.body.appendChild(c);
+    snd("appear", { vol: .5, at: i * 70, rate: rand(.9, 1.2) });
     setTimeout(() => c.remove(), 4000);
   }
 }
@@ -102,10 +105,11 @@ function cloneButtons(n) {
 function typeText(text) {
   const el = document.createElement("div");
   el.className = "typer"; document.body.appendChild(el);
+  const keys = snd("typing", { vol: .5 });   // 타닥타닥 (다 쳐지면 멈춤)
   let i = 0;
   const t = setInterval(() => {
     el.textContent = text.slice(0, ++i);
-    if (i >= text.length) { clearInterval(t); setTimeout(() => el.remove(), 2200); }
+    if (i >= text.length) { clearInterval(t); keys.stop(); setTimeout(() => el.remove(), 2200); }
   }, 45);
 }
 
@@ -129,3 +133,39 @@ function jumpscare(src, ms = 1100) {
   });
 }
 
+
+// 이모지가 화면 아래를 가로질러 지나감 (dir 1 = 왼→오, -1 = 오→왼). 끝나면 사라짐
+function walkAcross(emoji, ms = 2600, dir = 1) {
+  const el = document.createElement("div");
+  el.textContent = emoji;
+  Object.assign(el.style, { position: "fixed", bottom: "4vh", left: "0", zIndex: 40, fontSize: "64px",
+    pointerEvents: "none", lineHeight: 1 });
+  document.body.appendChild(el);
+  const from = dir > 0 ? "-90px" : "calc(100vw + 10px)", to = dir > 0 ? "calc(100vw + 10px)" : "-90px";
+  const flip = dir > 0 ? -1 : 1;   // 이모지는 대부분 왼쪽을 봄 → 오른쪽으로 갈 땐 좌우 반전
+  el.animate([
+    { translate: `${from} 0`, scale: `${flip} 1` },
+    { translate: `${from} -10px`, scale: `${flip} 1`, offset: .02 },
+    { translate: `${to} 0`, scale: `${flip} 1` },
+  ], { duration: ms, easing: "linear" }).finished.then(() => el.remove(), () => el.remove());
+  // 걸음마다 콩콩
+  el.animate([{ marginBottom: "0px" }, { marginBottom: "10px" }, { marginBottom: "0px" }], { duration: 260, iterations: Math.ceil(ms / 260) });
+  return el;
+}
+
+// 이모지들이 화면 아래에서 뿅뿅 솟아올랐다 사라짐
+function popUp(emoji, n = 8, ms = 1400) {
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div");
+    el.textContent = emoji;
+    Object.assign(el.style, { position: "fixed", bottom: "-60px", left: rand(5, 90) + "vw", zIndex: 40,
+      fontSize: rand(30, 52) + "px", pointerEvents: "none" });
+    document.body.appendChild(el);
+    el.animate([
+      { translate: "0 0", opacity: 1 },
+      { translate: `0 -${rand(30, 55)}vh`, opacity: 1, offset: .7 },
+      { translate: `0 -${rand(55, 70)}vh`, opacity: 0 },
+    ], { duration: ms, delay: i * 90, easing: "cubic-bezier(.2,.8,.4,1)", fill: "backwards" })
+      .finished.then(() => el.remove(), () => el.remove());
+  }
+}
