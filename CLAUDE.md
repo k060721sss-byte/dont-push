@@ -15,7 +15,7 @@
 | `css/effects.css` | 이벤트·연출 효과 (흔들기·이모지 비·도장·말풍선, 디스코·신화 고장, 전설 지진·황금 버튼, 점프스케어) |
 | `js/config.js` | 등급별 확률 `CHANCE`, 등급 `GRADES`, `addEvents()` |
 | `events/<등급>.js` | 등급별 이벤트 목록 (common, uncommon, rare, epic, unique, legend, mythic) |
-| `js/tools.js` | 이벤트에서 쓰는 효과 도구 (`$`, `btn`, `shake`, `emojiRain`, `stamp`, `speak`, `jumpscare` …) |
+| `js/tools.js` | 이벤트에서 쓰는 효과 도구 (`$`, `btn`, `shake`, `emojiRain`, `stamp`, `speak`, `jumpscare`, `relabel`, `veil`, `flyBy`, `screenFilterFor`, `popBox` …) |
 | `js/audio.js` | 합성 효과음(`tone`, `noise`, `cine`, `sfx`), 마스터·리미터, 전설용 음원 파일, 소리 켜기/끄기(`muted`), 진동 `buzz` |
 | `js/sounds.js` | Earshot으로 만든 효과음(`assets/sfx/*.mp3`) 재생 `snd("이름")`, 등급 공개음·신화 연출음 교체 (전설은 합성음 유지) |
 | `js/leds.js` | 버튼 둘레 LED 링 (`ledsAll`, `ledSpin`, `ledsOff`) |
