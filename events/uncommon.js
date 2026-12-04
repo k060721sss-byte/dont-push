@@ -2,7 +2,7 @@
 addEvents("uncommon", [
   { id: "label",   emoji: "🏷️", name: "이름표 바뀜",   desc: "버튼 글씨가 바뀐다",
     detail: "버튼이 스스로 이름을 바꿨다. 정체성을 고민하는 버튼. 이것은 단순한 글자 변경이 아니라 한 버튼의 성장 서사다.",
-    run: () => { snd("appear", { vol: .7 }); btn.innerHTML = pick(["제발<br>누르세요", "그만<br>좀..", "아야", "한 번만<br>더?", "PUSH<br>ME"]); later(() => btn.innerHTML = "누르지<br>마시오", 2500); } },
+    run: () => { snd("appear", { vol: .7 }); btn.innerHTML = pick(["제발<br>누르세요", "그만<br>좀..", "아야", "한 번만<br>더?", "PUSH<br>ME", "누르지<br>마시오오", "누르지<br>맛이오", "느르지<br>마시오"]); later(() => btn.innerHTML = "누르지<br>마시오", 2500); } },
 
   { id: "hue",     emoji: "🎨", name: "버튼 염색",     desc: "빨간 버튼이 아니게 된다",
     detail: "빨간 버튼이 빨간색을 포기했다. 수십 년간 이어진 '누르지 마시오 버튼은 빨간색' 전통을 깬 역사적 순간이다.",
@@ -29,17 +29,9 @@ addEvents("uncommon", [
     detail: "버튼이 녹았다. 지구 온난화의 영향일 수도, 당신의 뜨거운 손가락 때문일 수도 있다. 다행히 1.8초 만에 다시 얼었다.",
     run: () => { snd("deflate", { rate: .8 }); btn.animate([{ scale: "1", translate: "0 -8px" }, { scale: "1.3 .45", translate: "0 50px", offset: .5 }, { scale: "1.3 .45", translate: "0 50px", offset: .7 }, { scale: "1", translate: "0 -8px" }], { duration: 1800, easing: "ease-in-out" }); } },
 
-  { id: "jelly",   emoji: "🍮", name: "젤리 버튼",     desc: "말랑말랑 흔들린다",
-    detail: "버튼이 젤리처럼 흔들렸다. 먹으면 안 된다. 먹어도 맛은 없다. 이건 경험에서 우러나온 조언이 아니다(진짜로).",
-    run: () => { snd("bubble"); btn.animate([{ skew: "0deg 0deg" }, { skew: "14deg 4deg" }, { skew: "-11deg -3deg" }, { skew: "8deg 2deg" }, { skew: "-5deg 0deg" }, { skew: "0deg 0deg" }], { duration: 900, easing: "ease-out" }); } },
-
   { id: "chip",    emoji: "👾", name: "8비트 모드",    desc: "삐빅 뾰로롱",
     detail: "버튼이 1985년으로 돌아갔다. 8비트 음악이 흘렀다. 이 시절을 모르는 사람도 왠지 그리워지는 그 소리. 동전 넣는 곳은 없다.",
     run: () => { melody([[523, .08], [659, .08], [784, .08], [1047, .16], [0, .05], [784, .08], [1047, .25]]); relabel("PRESS<br>START", 1800); } },
-
-  { id: "typo",    emoji: "📝", name: "오타",          desc: "버튼 글씨가 이상하다",
-    detail: "버튼에 오타가 났다. 인쇄소 담당자는 이미 퇴사했다. 이 오타를 발견한 당신은 교정 능력을 인정받아 버튼 편집장에 임명되었다(무급).",
-    run: () => { const k = snd("typing", { vol: .4 }); later(() => k.stop(), 600); relabel(pick(["누르지<br>마시오오", "누르지<br>맛이오", "느르지<br>마시오", "누루지<br>마시요"]), 2000); later(() => setHint("…오타 아님"), 700); } },
 
   { id: "sleep",   emoji: "💤", name: "버튼 수면",     desc: "버튼이 잠들었다",
     detail: "버튼이 잠들었다. 깨우지 마라. 이 버튼은 하루 평균 수천 번 눌린다. 잠깐의 휴식 정도는 허락해주자.",
@@ -53,10 +45,6 @@ addEvents("uncommon", [
     detail: "조명이 버튼만 비췄다. 오늘의 주인공은 버튼이다. 당신은 조연이다. 하지만 조연 없는 주인공은 없다. 기운 내라.",
     run: () => { snd("switch"); veil("radial-gradient(circle at 50% 52%, transparent 0 130px, rgba(0,0,0,.85) 190px)", 2400); later(() => snd("switch", { rate: .9 }), 2200); } },
 
-  { id: "tiny",    emoji: "🔍", name: "개미 글씨",     desc: "버튼이 뭐라고 속삭인다",
-    detail: "버튼에 개미만 한 글씨가 나타났다. '살려줘'라고 적혀 있었다. 무슨 뜻인지 알아내려 하지 마라. 모르는 게 약일 때가 있다.",
-    run: () => { snd("squeak", { vol: .3, rate: 1.8 }); relabel(`<span style="font-size:.28em">${pick(["살려줘", "그만 눌러", "여기 사람 있어요", "도와주세요"])}</span>`, 2200); } },
-
   { id: "lie",     emoji: "🛌", name: "드러눕기",      desc: "패널이 옆으로 눕는다",
     detail: "패널이 누웠다. 매일 서서 일하던 패널의 첫 휴가다. 2초 만에 다시 일어났다. 휴가가 너무 짧았다며 노조에 항의할 예정이다.",
     run: () => { snd("creak"); panel.animate([{ rotate: "0deg" }, { rotate: "90deg", offset: .25 }, { rotate: "90deg", offset: .75 }, { rotate: "0deg" }], { duration: 2000, easing: "ease-in-out" }); } },
@@ -68,10 +56,6 @@ addEvents("uncommon", [
   { id: "echo",    emoji: "📢", name: "메아리",        desc: "마시오… 시오… 오…",
     detail: "메아리가 돌아왔다. 버튼은 산이 아닌데도 메아리가 쳤다. 아마 버튼 속이 비어 있어서일 것이다. 굳이 확인하지는 말자.",
     run: () => { speak("누르지 마시오!"); ["누르지 마시오…", "…마시오…", "…시오…", "…오"].forEach((t, i) => later(() => { setHint(t); tone(440, .25, { type: "triangle", vol: .08 / (i + 1) }); }, 500 + i * 450)); } },
-
-  { id: "counter", emoji: "🔢", name: "계기판 고장",   desc: "누른 횟수가 이상하다",
-    detail: "계기판이 잠깐 고장 났다. 당신의 기록은 안전하다. 다만 0.8초 동안 당신은 '?????번 누른 사람'이었다. 아무도 모르는 신비한 존재.",
-    run: () => { snd("switch", { rate: 1.3 }); $("#digits").innerHTML = [..."?????"].map((d) => `<span class="flip">${d}</span>`).join(""); later(renderCounter, 1500); } },
 
   { id: "egg",     emoji: "🥚", name: "알 낳기",       desc: "버튼이 알을 낳았다",
     detail: "버튼이 알을 낳았다. 그리고 그 알에서 병아리가 나왔다. 닭이 먼저냐 알이 먼저냐는 오래된 질문에, 정답은 '버튼이 먼저'였다.",

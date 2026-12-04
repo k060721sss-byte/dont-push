@@ -128,20 +128,12 @@ addEvents("common", [
       btn.animate([{ scale: "1" }, { scale: ".96 1.12", offset: .5 }, { scale: "1" }], { duration: 1400, easing: "ease-in-out" });
     } },
 
-  { id: "blush",   emoji: "😳", name: "부끄럼",         desc: "버튼 얼굴이 빨개졌다 (원래 빨갛다)",
-    detail: "버튼이 부끄러워했다. 원래 빨간 버튼이 더 빨개졌다. 과학적으로 불가능한 일이지만 사랑 앞에서는 과학도 고개를 숙인다.",
-    run: () => { snd("glint", { vol: .5 }); speak("그, 그만 봐…"); btnStyleFor({ filter: "saturate(1.8) brightness(1.15) hue-rotate(-12deg)" }, 2200); } },
-
   { id: "fortune", emoji: "🥠", name: "오늘의 운세",    desc: "버튼이 점을 봐준다",
     detail: "버튼이 당신의 운세를 봤다. 적중률은 정확히 50%다. 맞거나, 틀리거나. 점술 역사상 가장 정직한 점괘다.",
     run: () => { snd("appear", { vol: .6 }); setHint("🥠 " + pick([
       "오늘은 버튼을 덜 누르면 행운이 온다", "동쪽에서 귀인이 온다 (택배 기사님)", "점심 메뉴 선택에 신중할 것",
       "오늘의 행운의 숫자: " + rand(1, 100).toFixed(0), "생각보다 잘하고 있다", "물을 한 잔 마셔라",
     ])); } },
-
-  { id: "bird",    emoji: "🐦", name: "새 한 마리",     desc: "짹짹, 지나간다",
-    detail: "새가 날아갔다. 당신 머리 위로 지나갔지만 다행히 아무것도 떨어뜨리지 않았다. 오늘 운을 여기서 다 쓴 것 같다.",
-    run: () => { flyBy("🐦", 2200, { y: rand(12, 30), dy: -6 }); [0, .18, .5].forEach((at) => tone(3200, .07, { type: "sine", vol: .06, at, slide: 1.4 })); } },
 
   { id: "ducks",   emoji: "🦆", name: "오리 행진",      desc: "꽥꽥꽥 줄지어 간다",
     detail: "오리 세 마리가 줄지어 지나갔다. 엄마 오리는 맨 앞, 막내는 맨 뒤. 이 행진을 본 당신은 이제 오리 가족의 명예 구성원이다.",
@@ -151,11 +143,6 @@ addEvents("common", [
     detail: "달팽이가 화면을 건넜다. 6초 걸렸다. 달팽이 세계에서는 음속 돌파 수준이다. 당신은 역사적인 기록의 증인이다.",
     run: () => { walkAcross("🐌", 6000, -1); setHint("…천천히 가도 괜찮아"); } },
 
-  { id: "dust",    emoji: "💨", name: "먼지 풀풀",      desc: "오래된 버튼에서 먼지가 난다",
-    detail: "버튼에서 먼지가 피어올랐다. 이 먼지는 3년 전부터 거기 있었다. 당신이 처음으로 이 먼지를 세상에 내보냈다.",
-    run: () => { noiseF(.6, { type: "bandpass", freq: 900, to: 300, vol: .25 }); const r = btn.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top + r.height / 2, ["#bdb6a8", "#d8d2c4", "#8f897c"], 40, [1, 4], 7, [40, 70]); later(() => snd("sneeze", { vol: .4, rate: 1.3 }), 700); } },
-
   { id: "wink",    emoji: "😉", name: "윙크",           desc: "버튼이 윙크를 했다",
     detail: "버튼이 당신에게 윙크를 보냈다. 이 의미가 무엇인지는 아무도 모른다. 하지만 오늘 밤 잠들기 전에 계속 생각날 것이다.",
     run: () => { snd("glint", { vol: .6, rate: 1.2 }); relabel("😉", 1300); } },
@@ -164,14 +151,6 @@ addEvents("common", [
     detail: "버튼이 수학 문제를 냈다. 정답은 버튼이 스스로 말했다. 당신은 아무것도 안 했지만 수학 시험에서 만점을 받은 기분을 느꼈다.",
     run: () => { const a = Math.floor(rand(2, 20)), b = Math.floor(rand(2, 20));
       snd("beep", { vol: .4 }); setHint(`문제: ${a} + ${b} = ?`); later(() => { snd("appear", { vol: .5 }); setHint(`정답: ${a + b}. 참 잘했어요 💯`); }, 1800); } },
-
-  { id: "cloud",   emoji: "☁️", name: "구름 지나감",    desc: "구름이 느긋하게 흘러간다",
-    detail: "구름이 지나갔다. 무엇을 닮았는지는 보는 사람마다 다르다. 당신에게는 버튼처럼 보였다면, 이제 중독이 꽤 진행된 것이다.",
-    run: () => { flyBy("☁️", 5000, { y: rand(8, 20), size: 110, opacity: .9 }); noiseF(2.5, { type: "lowpass", freq: 400, vol: .08 }); } },
-
-  { id: "ding",    emoji: "🛎️", name: "띵동",           desc: "누가 벨을 눌렀다",
-    detail: "띵동. 택배는 오지 않았다. 피자도 오지 않았다. 그래도 벨 소리를 듣는 순간 설렌 당신, 그 설렘이 바로 선물이다.",
-    run: () => { tone(880, .5, { type: "sine", vol: .14 }); tone(698, .7, { type: "sine", vol: .14, at: .35 }); setHint("택배 왔습니다 (안 왔습니다)"); } },
 
   { id: "heart",   emoji: "💗", name: "하트 뿅뿅",      desc: "버튼이 당신을 좋아한다",
     detail: "하트가 솟아올랐다. 버튼이 당신을 좋아한다는 공식 증거다. 증거는 1.5초 뒤 사라졌지만, 마음은 남는다(버튼 쪽은 모름).",

@@ -294,3 +294,5 @@ body.quake { animation: quake .5s steps(10) 1; }
 .star-dot { position: fixed; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; z-index: 46; pointer-events: none; box-shadow: 0 0 6px 2px rgba(200,180,255,.8); }
 .shadow-pass { position: fixed; top: -30vh; left: -40vw; width: 180vw; height: 160vh; z-index: 73; pointer-events: none;
   background: radial-gradient(ellipse 35% 45% at 50% 50%, rgba(0,0,0,.92), rgba(0,0,0,.6) 55%, transparent 75%); filter: blur(20px); }
+.pause-icon { position: fixed; left: 50%; top: 22%; translate: -50% -50%; z-index: 70; pointer-events: none; font-size: clamp(60px, 22vw, 140px);
+  color: #fff; text-shadow: 0 0 20px rgba(0,0,0,.6); animation: bubbleIn .2s ease-out; }

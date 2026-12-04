@@ -19,6 +19,8 @@ addEvents("unique", [
       "사실 나는 아무 기능도 없어.\n그냥 네가 눌러주는 게 좋았어.",
       "지금까지 누른 횟수: " + save.count + "\n…기억하고 있었어.",
       "이 버튼은 원래 회사 엘리베이터 버튼이었어.\n아무한테도 말하지 마.",
+      "10년 뒤의 너에게서 편지가 왔어.\n…아직도 누르고 있대. 후회는 없대.",
+      "미래의 네가 그러는데\n다음 이벤트는… 말하면 안 된대.",
     ])) },
 
   // 레어처럼 룰렛이 돌다가 결과 대신 바로 점프스케어. disguise = 룰렛을 흉내 낼 등급
@@ -110,18 +112,28 @@ addEvents("unique", [
       for (let i = 0; i < 5; i++) flyBy("🛸", rand(1600, 2600), { y: rand(5, 40), size: rand(40, 70), dir: i % 2 ? -1 : 1, delay: i * 250 });
       later(() => popUp("👽", 10, 1800), 900); for (let i = 0; i < 5; i++) tone(600 + i * 120, .3, { type: "sine", vol: .05, at: i * .25, slide: 1.5 }); } },
 
-  { id: "timestop", emoji: "⏸️", name: "시간 정지",      desc: "세상이 멈췄다",
-    detail: "시간이 멈췄다. 이 2.5초 동안 전 세계 사람들은 움직이지 않았다. 당신만 빼고. 그런데 그 시간에 한 일이 버튼 보기였다.",
-    run: () => { stamp("유니크", "var(--unique)"); snd("stamp"); snd("scratch"); screenFilterFor("grayscale(1)", 2500); setHint("ㅡ 시간이 멈췄다 ㅡ");
-      later(() => { tone(300, .4, { type: "triangle", vol: .08, slide: 3 }); setHint("…다시 흐른다"); }, 2500); } },
-
-  { id: "letter",  emoji: "✉️", name: "미래에서 온 편지", desc: "10년 뒤 당신이 보냈다",
-    detail: "미래의 당신이 편지를 보냈다. 10년 뒤에도 이 버튼을 누르고 있다는 뜻이다. 이걸 기뻐해야 할지 걱정해야 할지는 당신이 정하라.",
-    run: () => { stamp("유니크", "var(--unique)"); snd("stamp"); typeText(pick([
-      "10년 뒤의 나에게서.\n…아직도 누르고 있어. 후회는 없어.",
-      "미래의 너야.\n다음에 나올 이벤트는… 말하면 안 된대.",
-      "2036년에서 보낸다.\n이 버튼, 그때도 안 바뀌었어.",
-    ])); } },
+  { id: "timestop", emoji: "⏸️", name: "시간 정지",      desc: "떨어지던 것들이 공중에서 멈췄다",
+    detail: "시간이 멈췄다. 떨어지던 이모지들이 공중에 그대로 떠 있었다. 이 2.5초 동안 전 세계 사람들은 움직이지 않았다. 당신만 빼고. 그런데 그 시간에 한 일이 버튼 보기였다.",
+    run: () => new Promise((done) => {
+      stamp("유니크", "var(--unique)"); snd("stamp");
+      emojiRain(pick(["🍎", "⚽", "🎈", "🍩"]), 30);
+      later(() => {
+        snd("scratch"); buzz([80]);
+        const frozen = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.classList && a.effect.target.classList.contains("rain"));
+        document.querySelectorAll(".rain").forEach((el) => el.style.animationPlayState = "paused");
+        frozen.forEach((a) => a.pause());
+        screenFilterFor("grayscale(1)", 2500);
+        const icon = document.createElement("div"); icon.className = "pause-icon"; icon.textContent = "⏸"; document.body.appendChild(icon);
+        setHint("ㅡ 시간이 멈췄다 ㅡ");
+        later(() => {
+          icon.remove();
+          document.querySelectorAll(".rain").forEach((el) => el.style.animationPlayState = "");
+          frozen.forEach((a) => a.play());
+          tone(300, .4, { type: "triangle", vol: .08, slide: 3 }); setHint("…다시 흐른다");
+          later(done, 600);
+        }, 2500);
+      }, 1100);
+    }) },
 
   { id: "dice",    emoji: "🎲", name: "주사위 대결",     desc: "버튼과 한판 승부",
     detail: "버튼과 주사위 대결을 했다. 결과와 상관없이 버튼은 기뻐했다. 그동안 버튼과 놀아준 사람이 없었기 때문이다.",
