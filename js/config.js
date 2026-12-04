@@ -16,6 +16,8 @@ const CHANCE = {
 // 🧪 테스트용: 주소 뒤에 ?test=legend 처럼 붙이면 그 등급만 나옴
 //    예) index.html?test=mythic  /  ?test=legend  /  ?test=unique
 const TEST_GRADE = new URLSearchParams(location.search).get("test");
+// 🛠 운영자 모드: 주소 뒤에 ?admin → 도감이 전부 열리고, 카드를 누르면 그 이벤트가 바로 실행됨 (기록은 안 남음)
+const ADMIN = new URLSearchParams(location.search).has("admin");
 
 const NEAR_MISS_CHANCE = 0.05; // "전설까지 아깝게 놓침" 문구 확률 (5%)
 
