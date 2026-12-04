@@ -70,11 +70,6 @@ addEvents("rare", [
       ["🐟", "🐠", "🐡"].forEach((f, i) => flyBy(f, 2600, { y: 25 + i * 22, dir: i % 2 ? -1 : 1, delay: i * 300, size: 50 }));
       for (let i = 0; i < 6; i++) snd("bubble", { at: i * 380, vol: .35, rate: rand(.7, 1.1) }); } },
 
-  { id: "slowmo",  emoji: "🐢", name: "슬로모션",       desc: "모든 게 느려진다",
-    detail: "시간이 느려졌다. 영화 속 주인공처럼 총알을 피할 수 있을 것 같은 기분. 하지만 피할 총알이 없다. 다행이다.",
-    run: () => { setHint("스… 로… 모… 션…"); tone(200, 2.2, { type: "sawtooth", vol: .05, slide: .3 });
-      btn.animate([{ scale: "1" }, { scale: "1.15 .8", offset: .4 }, { scale: ".95 1.05", offset: .75 }, { scale: "1" }], { duration: 2400, easing: "ease-in-out" }); } },
-
   { id: "teleport", emoji: "✨", name: "순간이동",      desc: "버튼이 사라졌다 나타났다",
     detail: "버튼이 순간이동했다. 3번이나. 물리학자들은 이 현상을 '양자 버튼 도약'이라 부르기로 했다(지금 막 지어냄).",
     run: () => { const pts = [[-110, -40], [100, 50], [-60, 90], [0, -8]];
@@ -91,7 +86,7 @@ addEvents("rare", [
 
   { id: "meteor",  emoji: "☄️", name: "별똥별",         desc: "소원을 빌어라, 빨리!",
     detail: "별똥별이 떨어졌다. 0.9초 안에 소원을 빌어야 했다. 빌었나? 못 빌었다면 버튼을 다시 눌러라. 또 나올 확률은 낮지만.",
-    run: () => { flyBy("☄️", 900, { y: 5, size: 60, dy: 40, dir: -1 }); tone(2400, .8, { type: "sine", vol: .06, slide: .3 }); setHint("소원 빌었어?"); } },
+    run: () => { const u = dimOut(.55); flyBy("☄️", 1700, { y: 2, size: 110, dy: 55, dir: -1 }); tone(2400, 1.5, { type: "sine", vol: .07, slide: .3 }); snd("glint", { at: 300, vol: .6 }); later(() => setHint("소원 빌었어?"), 900); later(u, 2000); } },
 
   { id: "paparazzi", emoji: "📸", name: "파파라치",     desc: "찰칵찰칵 플래시 세례",
     detail: "파파라치가 버튼을 찍어 갔다. 내일 연예 뉴스 1면은 '누르지 마시오, 또 눌렸다'가 될 것이다. 당신 손가락도 찍혔다.",
