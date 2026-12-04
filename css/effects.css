@@ -217,7 +217,6 @@ body.quake { animation: quake .5s steps(10) 1; }
 
 /* ---------- 신화 영화 연출 ---------- */
 .m-black { position: fixed; inset: 0; z-index: 44; background: #000; pointer-events: none; }
-.m-black.storm { background: radial-gradient(ellipse at 50% 0, rgba(40,40,70,.75), rgba(5,5,15,.88) 70%); }
 .lb { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 75; pointer-events: none; animation: lbIn .9s cubic-bezier(.6,0,.2,1) forwards; }
 .lb-top { top: 0; } .lb-bot { bottom: 0; }
 @keyframes lbIn { to { height: 12vh; } }
@@ -227,10 +226,10 @@ body.quake { animation: quake .5s steps(10) 1; }
 .title-card {
   position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 76; pointer-events: none;
   color: #fff; font-family: var(--display); font-size: clamp(26px, 8vw, 54px); text-align: center; white-space: nowrap;
-  text-shadow: 0 0 18px rgba(255,255,255,.55), 0 2px 0 #000; animation: titleCard linear forwards;
+  text-shadow: 0 0 18px rgba(255,255,255,.45), 0 2px 0 #000, 0 0 12px rgba(0,0,0,.95), 0 0 4px #000; animation: titleCard linear forwards;
 }
 .title-card.low { top: 78%; font-size: clamp(15px, 4.4vw, 24px); white-space: normal; width: calc(100vw - 32px); }
-.title-card.high { top: 22%; }
+.title-card.high { top: 17%; }
 .title-card.mono { font-family: var(--mono); font-weight: 700; letter-spacing: .08em; }
 .title-card.huge {
   font-family: var(--mono); font-weight: 700; font-size: clamp(48px, 17vw, 130px);
@@ -271,14 +270,27 @@ body.quake { animation: quake .5s steps(10) 1; }
 @keyframes galaxySpin { to { rotate: 360deg; } }
 .planet { position: fixed; left: 50%; top: 50%; z-index: 46; font-size: 34px; pointer-events: none; line-height: 1; }
 
-.bolt { position: fixed; inset: 0; z-index: 47; pointer-events: none; width: 100vw; height: 100vh; }
-.bolt path { fill: none; stroke: #fff; stroke-width: 4; filter: drop-shadow(0 0 8px #9fd3ff) drop-shadow(0 0 20px #9fd3ff); }
-.god-rays {
-  position: fixed; left: 50%; top: -10vh; width: 220vw; height: 130vh; translate: -50% 0; z-index: 44; pointer-events: none;
-  background: repeating-conic-gradient(from 160deg at 50% 0, rgba(255,240,200,.28) 0 3deg, transparent 3deg 8deg);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 0, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 0, #000 20%, transparent 75%);
-  animation: raysIn 2s ease-out;
+/* 화면 밖의 손가락: 액정에 눌린 손가락 끝(지문 무늬) */
+.fingertip, .smudge {
+  position: fixed; width: 64vmin; height: 82vmin; translate: -50% -50%; border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
+  pointer-events: none; z-index: 74; opacity: 0;
 }
-@keyframes raysIn { from { opacity: 0; } to { opacity: 1; } }
-.god-hand { position: fixed; left: 50%; z-index: 74; pointer-events: none; line-height: 1; font-size: min(62vh, 110vw);
-  filter: drop-shadow(0 0 30px rgba(255,240,200,.9)); }
+.fingertip {
+  background:
+    repeating-radial-gradient(ellipse 60% 48% at 50% 52%, transparent 0 7px, rgba(110,50,30,.28) 7px 10px),
+    radial-gradient(ellipse at 45% 40%, #f6d0b8, #e2a888 55%, #b9785b);
+  box-shadow: inset 0 -30px 60px rgba(90,40,20,.35), 0 0 80px 30px rgba(0,0,0,.35);
+}
+.smudge {
+  z-index: 60; background: repeating-radial-gradient(ellipse 60% 48% at 50% 52%, transparent 0 7px, rgba(255,255,255,.22) 7px 10px);
+  -webkit-mask-image: radial-gradient(ellipse, #000 40%, transparent 70%); mask-image: radial-gradient(ellipse, #000 40%, transparent 70%);
+  animation: smudge 5s ease-out forwards;
+}
+@keyframes smudge { 0% { opacity: .9; } 100% { opacity: 0; } }
+
+/* 신화 연출 추가: 패널 조각 · 빨려드는 별 · 지나가는 그림자 */
+.slice { position: fixed; z-index: 30; pointer-events: none; }
+.slice > .panel { width: 100%; height: 100%; margin: 0; }
+.star-dot { position: fixed; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; z-index: 46; pointer-events: none; box-shadow: 0 0 6px 2px rgba(200,180,255,.8); }
+.shadow-pass { position: fixed; top: -30vh; left: -40vw; width: 180vw; height: 160vh; z-index: 73; pointer-events: none;
+  background: radial-gradient(ellipse 35% 45% at 50% 50%, rgba(0,0,0,.92), rgba(0,0,0,.6) 55%, transparent 75%); filter: blur(20px); }
