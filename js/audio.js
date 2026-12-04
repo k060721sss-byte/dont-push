@@ -167,6 +167,44 @@ const cine = {
     ng.gain.setValueAtTime(.4 * power, t); ng.gain.exponentialRampToValueAtTime(.0001, t + .5);
     n.connect(nf).connect(ng); toRoom(ng, .7);
   },
+  /* ---- 신화 영화 연출용 ---- */
+  // 낮게 깔리는 웅장한 화음 (합창 느낌). notes = 주파수들, 잔향 크게
+  drone(dur, notes = [55, 82.4, 110, 164.8], vol = .07) {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const out = a.createGain(), f = a.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2400, t + dur * .7);
+    out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(vol, t + dur * .35);
+    out.gain.setValueAtTime(vol, t + dur * .8); out.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    f.connect(out); toRoom(out, 1);
+    notes.forEach((fr) => [-7, 7].forEach((cents) => {
+      const o = a.createOscillator(); o.type = "sawtooth"; o.frequency.value = fr; o.detune.value = cents;
+      o.connect(f); o.start(t); o.stop(t + dur + .05);
+    }));
+  },
+  // 점점 차오르는 긴장음: 올라가는 잡음 + 음, 끝에서 뚝 끊김 (드롭 직전용)
+  riser(dur) {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const n = noiseSrc(dur, t), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(6000, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + dur * .97); g.gain.setValueAtTime(.0001, t + dur);
+    n.connect(f).connect(g); toRoom(g, .5);
+    const o = a.createOscillator(), og = a.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(880, t + dur);
+    og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.06, t + dur * .97); og.gain.setValueAtTime(.0001, t + dur);
+    o.connect(og).connect(master); o.start(t); o.stop(t + dur);
+  },
+  // 천둥: 찢어지는 소리 + 길게 구르는 저음
+  thunder(power = 1) {
+    if (muted) return; const a = ac(); if (!a) return; const t = a.currentTime;
+    const c = noiseSrc(.25, t), cf = a.createBiquadFilter(), cg = a.createGain();
+    cf.type = "highpass"; cf.frequency.value = 1200;
+    cg.gain.setValueAtTime(.5 * power, t); cg.gain.exponentialRampToValueAtTime(.0001, t + .25);
+    c.connect(cf).connect(cg); toRoom(cg, .8);
+    const r = noiseSrc(3, t + .05), rf = a.createBiquadFilter(), rg = a.createGain();
+    rf.type = "lowpass"; rf.frequency.setValueAtTime(900, t); rf.frequency.exponentialRampToValueAtTime(90, t + 3);
+    rg.gain.setValueAtTime(.0001, t); rg.gain.exponentialRampToValueAtTime(.6 * power, t + .12); rg.gain.exponentialRampToValueAtTime(.0001, t + 3);
+    r.connect(rf).connect(rg); toRoom(rg, .6);
+  },
 };
 
 const arp = (notes, step, o = {}) => notes.forEach((n, i) => tone(n, step * 1.6, { ...o, at: (o.at || 0) + i * step }));
