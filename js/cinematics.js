@@ -152,6 +152,7 @@ function legendIntro() {
 
 // 신화: LED 오작동 → 화면이 브라운관처럼 꺼짐 → 정적 → 고장난 채로 켜짐
 function mythicIntro() {
+  mythLoad();   // 영화 연출용 효과음을 지금 불러옴 (연출 시작까지 약 2.5초 여유)
   return new Promise((res) => {
     const pal = ["#c2185b", "#00e5ff", "#76ff03", "#ffffff", "#ff1744"];
     btn.innerHTML = "?<br>?"; setHint("ERR…");
@@ -239,8 +240,12 @@ function cineKit() {
   const at = (ms, fn) => timers.push(later(fn, ms));
   const add = (el) => { document.body.appendChild(el); layers.push(el); return el; };
   const div = (cls, html = "") => { const d = add(document.createElement("div")); d.className = cls; d.innerHTML = html; return d; };
+  const sounds = [];
   const kit = {
     at, add, div,
+    // 신화 전용 효과음 (my_ 파일). 정리 때 같이 끔
+    s(name, o = {}) { const h = snd("my_" + name, o); sounds.push(h); return h; },
+    hush(fade = 200) { sounds.forEach((h) => h.stop(fade)); },
     // 영화관 위아래 검은 띠
     bars() { kit.lb = [div("lb lb-top"), div("lb lb-bot")]; },
     barsOut() { (kit.lb || []).forEach((b) => b.classList.add("out")); },
@@ -255,7 +260,7 @@ function cineKit() {
     quake() { document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); },
     center() { const r = btn.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
     clean() {
-      timers.forEach(clearTimeout); layers.forEach((el) => el.remove());
+      timers.forEach(clearTimeout); layers.forEach((el) => el.remove()); sounds.forEach((h) => h.stop(400));
       $("#stage").style.zIndex = "1"; $("#stage").style.visibility = "";
       document.body.classList.remove("quake", "glitch", "tremor");
       btn.innerHTML = "누르지<br>마시오"; btn.classList.remove("dim", "awake"); btn.style.filter = "";
@@ -265,166 +270,234 @@ function cineKit() {
   return kit;
 }
 
-// 신화 1 · 세계 오류: 터미널 경고 → 현실이 찢어짐 → 정적 → 재부팅 카운트다운 → 복구
+// 신화 1 · 세계 오류 (약 21초, 디지털 스릴러)
+//  멈칫 → 터미널 경고 → 현실이 찢어지고 패널 조각이 튐 → 뚝, 완전 정적 → 재부팅 3·2·1 → 복구 → 패치 노트
 function mythGlitch() {
   return new Promise((res) => {
-    const k = cineKit(), { at } = k;
-    const black = k.div("m-black");
-    const term = k.div("terminal");
-    const lines = ["> 비정상 입력 감지", `> 누른 횟수: ${save.count.toLocaleString()}`, "> 경고: 버튼이 현실 밖으로 나가려 합니다", "> reality.exe 응답 없음…"];
+    mythLoad();
+    const k = cineKit(), { at } = k, panelEl = $(".panel");
+    at(600, () => { k.s("glitch_crush", { vol: .8 }); document.body.classList.add("glitch"); buzz([60]); });
+    at(780, () => document.body.classList.remove("glitch"));
+
+    // 1막: 터미널 경고
+    let term;
+    at(1000, () => {
+      k.div("m-black"); term = k.div("terminal");
+      k.s("drone", { vol: .55 });
+    });
+    const lines = ["> 비정상 입력 감지", `> 누른 횟수: ${save.count.toLocaleString()}`, "> 원인 추적 중… ██████████ 100%",
+      "> 경고: 버튼이 현실 밖으로 나가려 합니다", "> reality.exe 응답 없음"];
     let typed = "";
-    lines.forEach((ln, i) => at(300 + i * 750, () => {
-      const keys = snd("typing", { vol: .45 });
-      [...ln].forEach((ch, j) => later(() => { typed += ch; term.textContent = typed + "█"; }, j * 22));
-      later(() => { typed += "\n"; keys.stop(); }, ln.length * 22 + 40);
+    lines.forEach((ln, i) => at(1300 + i * 800, () => {
+      const keys = snd("typing", { vol: .4 });
+      [...ln].forEach((ch, j) => later(() => { typed += ch; if (term) term.textContent = typed + "█"; }, j * 20));
+      later(() => { typed += "\n"; keys.stop(); }, ln.length * 20 + 40);
       tone(1200, .05, { vol: .05 });
     }));
+    at(3200, () => k.s("heart", { vol: .5 }));
 
     // 2막: 현실이 찢어짐
-    let tearT;
-    at(3500, () => {
-      term.remove(); black.remove();
-      document.body.classList.add("glitch");
-      snd("m_scramble"); snd("m_scramble", { at: 900, rate: .8 }); snd("m_glitch", { at: 1700 });
-      cine.rumble(3, .7); buzz([40, 30, 40, 30, 40, 30, 200]);
-      const tears = Array.from({ length: 9 }, () => k.div("tear"));
+    at(5600 - 680, () => k.s("braam", { vol: .9 }));
+    let tearT, slices = [];
+    at(5600, () => {
+      document.querySelectorAll(".m-black, .terminal").forEach((e) => e.remove());
+      document.body.classList.add("glitch"); k.quake();
+      cine.rumble(3.8, .6); buzz([40, 30, 40, 30, 40, 30, 300]);
+      const tears = Array.from({ length: 10 }, () => k.div("tear"));
+      // 패널을 가로 조각으로 잘라 이리저리 튀게
+      const r = panelEl.getBoundingClientRect(), n = 6;
+      for (let i = 0; i < n; i++) {
+        const sl = k.div("slice"); const copy = panelEl.cloneNode(true); copy.removeAttribute("id");
+        Object.assign(sl.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px",
+          clipPath: `inset(${i / n * 100}% 0 ${100 - (i + 1) / n * 100}% 0)` });
+        sl.appendChild(copy); slices.push(sl);
+      }
+      panelEl.style.visibility = "hidden";
       const junk = "█▓▒░#@$%&?!";
+      let n2 = 0;
       tearT = setInterval(() => {
-        tears.forEach((t) => { t.style.top = rand(0, 100) + "vh"; t.style.height = rand(1, 9) + "vh"; t.style.translate = rand(-30, 30) + "px 0"; t.style.display = Math.random() < .7 ? "block" : "none"; });
-        btn.innerHTML = [0, 0, 0, 0].map(() => pick([...junk])).join("") + "<br>" + [0, 0, 0].map(() => pick([...junk])).join("");
+        tears.forEach((t) => { t.style.top = rand(0, 100) + "vh"; t.style.height = rand(1, 10) + "vh"; t.style.translate = rand(-40, 40) + "px 0"; t.style.display = Math.random() < .7 ? "block" : "none"; });
+        slices.forEach((sl) => { sl.style.translate = (Math.random() < .5 ? rand(-60, 60) : 0) + "px " + rand(-6, 6) + "px"; sl.style.filter = Math.random() < .3 ? `hue-rotate(${rand(0, 360)}deg) saturate(3)` : ""; });
         setHint(pick(["ERR0R", "NULL", "현실 없음", "0x0000DEAD", "버튼.버튼.버튼", "Ⓔⓡⓡⓞⓡ"]));
-        if (Math.random() < .25) noise(.06, { vol: .25, hp: 2000 });
+        if (++n2 % 6 === 0) k.s(pick(["glitch_burst", "glitch_crush"]), { vol: .55, rate: rand(.8, 1.2) });
       }, 70);
     });
+    at(7930, () => k.s("rise_rev", { vol: .8 }));
 
-    // 3막: 뚝. 정적 → 재부팅
-    at(6600, () => {
+    // 3막: 뚝. 완전 정적 → 재부팅
+    at(9400, () => {
       clearInterval(tearT); document.body.classList.remove("glitch");
-      document.querySelectorAll(".tear").forEach((t) => t.remove());
-      sndStopAll(); cine.powerDown();
-      k.div("m-black");
-      setHint(""); btn.innerHTML = "";
+      document.querySelectorAll(".tear, .slice").forEach((t) => t.remove());
+      panelEl.style.visibility = "";
+      k.hush(60); k.div("m-black"); setHint("");
+      k.s("power_down", { vol: .7 });
     });
-    at(7400, () => k.title("현실을 재부팅합니다", 1500, "mono"));
-    at(8600, () => cine.riser(3.4));
-    ["3", "2", "1"].forEach((n, i) => at(9000 + i * 1000, () => { k.title(n, 950, "huge"); cine.heartbeat(); buzz([60]); }));
+    at(10700, () => k.title("현실을 재부팅합니다", 1700, "mono"));
+    at(12400, () => k.s("rise_drum", { vol: .7 }));
+    ["3", "2", "1"].forEach((n, i) => at(12400 + i * 1000, () => { k.title(n, 950, "huge"); k.s("boom_short", { vol: .8 }); cine.heartbeat(); buzz([60]); }));
 
     // 4막: 복구
-    at(12000, () => {
+    at(15400, () => {
       document.querySelectorAll(".m-black").forEach((b) => b.remove());
-      flash(); cine.impact(1.5); k.quake(); buzz([400]);
+      k.s("boom_wide", { vol: .9 }); k.s("sub_fall", { vol: .8 });
+      flash(); k.quake(); buzz([400]);
       const [x, y] = k.center();
-      k.shock("#00e5ff", x, y, 1100); later(() => k.shock("#ff5fa2", x, y, 1300), 120);
-      burst(x, y, ["#c2185b", "#00e5ff", "#76ff03", "#ffffff"], 160, [3, 12], 5, [50, 100]);
-      $(".panel").animate([{ scale: ".02", filter: "blur(12px) contrast(3)" }, { scale: "1.08", filter: "blur(0) contrast(1)", offset: .7 }, { scale: "1", filter: "none" }],
-        { duration: 900, easing: "steps(9, end)" });
+      k.shock("#00e5ff", x, y, 1200); later(() => k.shock("#ff5fa2", x, y, 1400), 140); later(() => k.shock("#76ff03", x, y, 1600), 300);
+      burst(x, y, ["#c2185b", "#00e5ff", "#76ff03", "#ffffff"], 200, [3, 13], 5, [50, 110]);
+      panelEl.animate([{ scale: ".02", filter: "blur(12px) contrast(3)" }, { scale: "1.08", filter: "blur(0) contrast(1)", offset: .7 }, { scale: "1", filter: "none" }],
+        { duration: 1000, easing: "steps(10, end)" });
       btn.innerHTML = "누르지<br>마시오";
-      k.title("SYSTEM RESTORED", 2000, "low mono");
     });
-    at(13800, () => { k.clean(); res(); });
+    at(16100, () => { k.s("sparkle", { vol: .45 }); k.title("SYSTEM RESTORED", 2000, "low mono"); });
+    at(18300, () => { k.title("현실 패치 v2.0.1 적용 완료<br>변경사항: 버튼 1개 추가", 2600, "low mono"); tone(880, .08, { vol: .06 }); tone(1320, .12, { vol: .06, at: .1 }); });
+    at(21000, () => { k.clean(); res(); });
   });
 }
 
-// 신화 2 · 태초의 버튼: 암흑 속 한 점 → 심장 박동 → 빅뱅 → 은하 → 버튼 탄생
+// 신화 2 · 태초의 버튼 (약 21초, 우주 서사)
+//  우주 웅웅 속 한 점 → 빨라지는 심장 → 별들이 빨려 들어감 → 1초 정적 → 빅뱅 → 은하 → 버튼 탄생 → THE BUTTON
 function mythBigBang() {
   return new Promise((res) => {
+    mythLoad();
     const k = cineKit(), { at } = k, stage = $("#stage");
     k.div("m-black"); k.bars();
-    cine.drone(13, [41.2, 61.7, 82.4, 123.5], .06);
-    at(700, () => k.title("태초에,", 2000));
-    at(2900, () => k.title("버튼이 있었다", 2200));
+    k.s("space_hum", { vol: .7 }); k.s("drone", { vol: .35 });
+    at(1200, () => k.title("태초에,", 2200));
+    at(3600, () => k.title("버튼이 있었다", 2400));
     const dot = k.div("singularity");
-    [1500, 2700, 3600, 4300, 4800, 5150, 5400, 5600].forEach((ms, i) => at(ms, () => {
+    at(2500, () => k.s("heart", { vol: .7 }));
+    at(5900, () => k.s("heart", { vol: .85, rate: 1.25 }));
+    [6500, 7000, 7400, 7700, 7950, 8150, 8320, 8460].forEach((ms, i) => at(ms, () => {
       cine.heartbeat(); buzz([30]);
-      dot.animate([{ scale: 1 + i * .5 }, { scale: 1.6 + i * .7 }, { scale: 1 + i * .5 }], { duration: 260, fill: "forwards" });
+      dot.animate([{ scale: 1 + i * .5 }, { scale: 1.6 + i * .7 }, { scale: 1 + i * .5 }], { duration: 200, fill: "forwards" });
     }));
-    at(5000, () => cine.riser(1.1));
-    at(5750, () => dot.animate([{ scale: 6 }, { scale: 0 }], { duration: 350, easing: "cubic-bezier(.7,0,1,.5)", fill: "forwards" }));
+    // 별들이 한 점으로 빨려 들어감
+    at(5900, () => {
+      k.s("riser_tone", { vol: .7 });
+      for (let i = 0; i < 50; i++) {
+        const st = k.div("star-dot"), a = rand(0, Math.PI * 2), d = rand(.4, .8) * Math.max(innerWidth, innerHeight);
+        st.animate([{ translate: `${Math.cos(a) * d}px ${Math.sin(a) * d}px`, opacity: 0 }, { opacity: 1, offset: .2 }, { translate: "0 0", opacity: 1 }],
+          { duration: rand(1800, 2600), delay: rand(0, 300), easing: "cubic-bezier(.6,0,.9,.4)", fill: "forwards" });
+      }
+    });
+    at(7120, () => k.s("rise_rev", { vol: .8 }));
+    at(8600, () => {   // 사라짐 → 1초 정적
+      document.querySelectorAll(".star-dot").forEach((e) => e.remove());
+      dot.animate([{ scale: 6 }, { scale: 0 }], { duration: 250, easing: "cubic-bezier(.7,0,1,.5)", fill: "forwards" });
+      k.hush(80);
+    });
+    at(9600 - 680, () => k.s("braam", { vol: 1 }));
 
     // 빅뱅
-    at(6100, () => {
-      dot.remove(); flash(); flash();
-      cine.impact(1.6); cine.thunder(.8); k.quake(); buzz([500]);
+    at(9600, () => {
+      dot.remove(); flash(); later(flash, 120);
+      k.s("explosion_far", { vol: .9 }); k.s("boom_wide", { vol: .8 });
+      k.quake(); buzz([600]);
       const [x, y] = [innerWidth / 2, innerHeight / 2];
-      [0, 150, 320].forEach((d, i) => later(() => k.shock(["#fff", "#ffd27a", "#ff5fa2"][i], x, y, 1400), d));
-      burst(x, y, ["#ffffff", "#ffd27a", "#ff5fa2", "#7ad3ff", "#b388ff"], 320, [2, 16], 4, [60, 140]);
-      k.div("galaxy");
-      ["🪐", "🌍", "🌕", "☄️", "⭐", "🌑", "🌟"].forEach((p, i) => {
-        const el = k.div("planet", p), a = (i / 7) * Math.PI * 2 + rand(-.3, .3), dist = Math.max(innerWidth, innerHeight) * .75;
-        el.animate([{ translate: "-50% -50%", scale: 0 }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.2 }],
-          { duration: rand(2000, 3200), delay: i * 90, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
+      [0, 150, 320, 520].forEach((d, i) => later(() => k.shock(["#fff", "#ffd27a", "#ff5fa2", "#7ad3ff"][i], x, y, 1600), d));
+      burst(x, y, ["#ffffff", "#ffd27a", "#ff5fa2", "#7ad3ff", "#b388ff"], 360, [2, 17], 4, [60, 150]);
+      const gal = k.div("galaxy");
+      gal.animate([{ transform: "scale(1)" }, { transform: "scale(1.5)" }], { duration: 11000, easing: "linear", fill: "forwards" });
+      ["🪐", "🌍", "🌕", "☄️", "⭐", "🌑", "🌟", "🪐", "🌏"].forEach((p, i) => {
+        const el = k.div("planet", p), a = (i / 9) * Math.PI * 2 + rand(-.3, .3), dist = Math.max(innerWidth, innerHeight) * .8;
+        el.animate([{ translate: "-50% -50%", scale: 0 }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.4 }],
+          { duration: rand(2600, 4200), delay: i * 120, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
       });
     });
+    at(10300, () => k.s("whoosh_long", { vol: .7 }));
+    at(11500, () => k.s("sparkle", { vol: .5 }));
+    at(12300, () => k.s("pad_glass", { vol: .6 }));
 
     // 버튼 탄생
-    at(8600, () => {
+    at(13300, () => k.s("magic_cast", { vol: .85 }));
+    at(13800, () => {
       stage.style.zIndex = "46";
-      $(".panel").animate([{ scale: "0", rotate: "-540deg", filter: "brightness(6) blur(8px)" }, { scale: "1.1", rotate: "0deg", filter: "brightness(1.6) blur(0)", offset: .8 }, { scale: "1", rotate: "0deg", filter: "none" }],
-        { duration: 1800, easing: "cubic-bezier(.2,.7,.3,1)" });
-      tone(523, 2.6, { type: "triangle", vol: .08, at: .4, hold: true }); tone(659, 2.6, { type: "triangle", vol: .07, at: .55, hold: true });
-      tone(784, 2.6, { type: "triangle", vol: .07, at: .7, hold: true }); tone(1047, 2.4, { type: "sine", vol: .06, at: .9, hold: true });
+      $(".panel").animate([{ scale: "0", rotate: "-720deg", filter: "brightness(6) blur(8px)" }, { scale: "1.1", rotate: "0deg", filter: "brightness(1.6) blur(0)", offset: .8 }, { scale: "1", rotate: "0deg", filter: "none" }],
+        { duration: 2300, easing: "cubic-bezier(.2,.7,.3,1)" });
+      tone(523, 3, { type: "triangle", vol: .07, at: .5, hold: true }); tone(659, 3, { type: "triangle", vol: .06, at: .7, hold: true });
+      tone(784, 3, { type: "triangle", vol: .06, at: .9, hold: true }); tone(1047, 2.8, { type: "sine", vol: .05, at: 1.1, hold: true });
     });
-    at(10500, () => { cine.impact(.8); k.shock("#ffd27a"); k.title("THE BUTTON", 3000, "huge"); });
-    at(11300, () => k.title("10,000명 중 1명만 목격한 탄생", 2400, "low"));
-    at(13600, () => { k.barsOut(); });
-    at(14200, () => { k.clean(); res(); });
+    at(16300 - 680, () => k.s("braam", { vol: .85 }));
+    at(16300, () => { k.s("boom_wide", { vol: .6 }); k.shock("#ffd27a"); k.title("THE BUTTON", 3400, "huge"); buzz([200]); });
+    at(17300, () => k.title("10,000명 중 1명만 목격한 탄생", 2900, "low"));
+    at(20400, () => k.barsOut());
+    at(21000, () => { k.clean(); res(); });
   });
 }
 
-// 신화 3 · 화면 밖의 손가락: 화면 너머에서 거대한 손가락이 다가와 액정을 꾹 → 금·지문 → "당신이다"
+// 신화 3 · 화면 밖의 손가락 (약 21초, 스릴러)
+//  거대한 그림자가 화면을 스침 → 흐릿한 손끝이 다가옴·심장 빨라짐 → 정적 → 꾹! 액정 금 → 지문만 남음 → "당신이다."
 function mythGodHand() {
   return new Promise((res) => {
+    mythLoad();
     const k = cineKit(), { at } = k, stage = $("#stage");
     const dim = k.div("m-black"); dim.style.opacity = ".6";
-    k.bars(); cine.rumble(5.5, .55); setHint("…누군가 보고 있다");
-    at(900, () => k.title("화면 너머에서 무언가 다가온다", 2600, "low"));
+    k.bars(); k.s("drone", { vol: .55 }); setHint("…누군가 보고 있다");
+    at(800, () => k.s("thunder_far", { vol: .55 }));
+    at(1200, () => k.title("화면 너머에서 무언가 다가온다", 2800, "low"));
 
-    // 손가락 끝이 렌즈 쪽으로 다가옴 (처음엔 흐릿)
+    // 거대한 그림자가 화면 앞을 지나감
+    const pass = (dir, ms, snd2) => {
+      const sh = k.div("shadow-pass");
+      sh.animate([{ translate: `${dir > 0 ? -120 : 120}vw 0` }, { translate: `${dir > 0 ? 120 : -120}vw 0` }], { duration: ms, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+      k.s(snd2, { vol: .9, at: ms * .25 });
+      later(() => $(".panel").animate([{ rotate: "0deg" }, { rotate: `${dir * 1.5}deg` }, { rotate: "0deg" }], { duration: 600 }), ms * .45);
+      later(() => sh.remove(), ms + 50);
+    };
+    at(2600, () => pass(1, 2000, "whoosh_deep"));
+    at(4700, () => pass(-1, 1400, "whoosh_long"));
+
+    // 손끝이 다가옴
     const [cx, cy] = k.center();
     const tip = k.div("fingertip");
     tip.style.left = cx + "px"; tip.style.top = cy + "px";
-    at(1500, () => {
-      cine.drone(6, [49, 73.4, 98, 146.8], .06);
-      tip.animate([{ scale: ".12", filter: "blur(40px)", opacity: 0 }, { scale: ".9", filter: "blur(16px)", opacity: .85 }],
-        { duration: 4000, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
-      [2200, 3300, 4100, 4700, 5100].forEach((ms) => later(() => { cine.heartbeat(); buzz([30]); }, ms - 1500));
+    at(6200, () => {
+      tip.animate([{ scale: ".1", filter: "blur(40px)", opacity: 0 }, { scale: ".9", filter: "blur(16px)", opacity: .85 }],
+        { duration: 4800, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
     });
-    at(4600, () => { setHint(""); cine.riser(1); });
+    at(6400, () => k.s("heart", { vol: .75 }));
+    at(8200, () => k.s("rise_drum", { vol: .75 }));
+    at(9400, () => k.s("heart", { vol: .9, rate: 1.3 }));
+    [9900, 10250, 10520, 10740].forEach((ms) => at(ms, () => { cine.heartbeat(); buzz([30]); }));
+    at(11000, () => { k.hush(60); setHint(""); });   // 정적
 
     // 꾹! 액정이 눌림
-    at(5600, () => {
+    at(11500 - 680, () => k.s("braam", { vol: 1 }));
+    at(11500, () => {
       tip.getAnimations().forEach((a) => a.cancel());
       tip.animate([{ scale: ".9", filter: "blur(16px)", opacity: .85 }, { scale: "1.06 1", filter: "blur(0)", opacity: .92 }],
         { duration: 180, easing: "cubic-bezier(.7,0,1,.6)", fill: "forwards" });
       later(() => {
         dim.remove(); stage.style.zIndex = "46";
-        document.documentElement.animate([{ scale: "1" }, { scale: ".95" }, { scale: ".97", offset: .6 }, { scale: "1" }], { duration: 1600, easing: "ease-out" });
-        btn.animate([{ scale: "1" }, { scale: "1.25 .55", offset: .12 }, { scale: "1.25 .55", offset: .6 }, { scale: "1" }], { duration: 1600, easing: "ease-out" });
-        flash(); cine.impact(1.8); noise(.4, { vol: .5, hp: 2500 }); k.quake(); buzz([600]); sfx.press();
-        [0, 130, 280].forEach((dl, i) => later(() => k.shock(i % 2 ? "#ff5fa2" : "#ffffff", cx, cy, 1300), dl));
-        // 액정 금
+        k.s("glass_break", { vol: 1 }); k.s("boom_wide", { vol: .85 });
+        document.documentElement.animate([{ scale: "1" }, { scale: ".94" }, { scale: ".97", offset: .6 }, { scale: "1" }], { duration: 1800, easing: "ease-out" });
+        btn.animate([{ scale: "1" }, { scale: "1.25 .55", offset: .12 }, { scale: "1.25 .55", offset: .6 }, { scale: "1" }], { duration: 1800, easing: "ease-out" });
+        flash(); k.quake(); buzz([700]); sfx.press();
+        [0, 130, 280, 460].forEach((dl, i) => later(() => k.shock(i % 2 ? "#ff5fa2" : "#ffffff", cx, cy, 1400), dl));
         const NS = "http://www.w3.org/2000/svg", svg = k.add(document.createElementNS(NS, "svg"));
         svg.setAttribute("class", "crack-glass"); svg.setAttribute("width", innerWidth); svg.setAttribute("height", innerHeight);
-        for (let i = 0; i < 13; i++) {
-          let x = cx, y = cy, d = `M${x} ${y}`; const a = (i / 13) * Math.PI * 2 + rand(-.2, .2);
-          for (let st = 0; st < 7; st++) { const len = rand(40, 110), b = a + rand(-.35, .35); x += Math.cos(b) * len; y += Math.sin(b) * len; d += ` L${x} ${y}`; }
+        for (let i = 0; i < 14; i++) {
+          let x = cx, y = cy, d = `M${x} ${y}`; const a = (i / 14) * Math.PI * 2 + rand(-.2, .2);
+          for (let st = 0; st < 8; st++) { const len = rand(40, 110), b = a + rand(-.35, .35); x += Math.cos(b) * len; y += Math.sin(b) * len; d += ` L${x} ${y}`; }
           const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p);
         }
       }, 170);
     });
-    at(6500, () => k.title("화면 밖에서 누군가 버튼을 눌렀다", 2600, "high"));
+    at(12500, () => k.s("glass_break", { vol: .35, rate: 1.5 }));   // 파편이 떨어지는 잔소리
+    at(12400, () => k.title("화면 밖에서 누군가 버튼을 눌렀다", 2800, "high"));
 
     // 손가락이 물러나고 지문만 남음
-    at(8800, () => {
+    at(14800, () => {
       tip.getAnimations().forEach((a) => a.cancel());
-      tip.animate([{ scale: "1.06 1", filter: "blur(0)", opacity: .92 }, { scale: ".2", filter: "blur(40px)", opacity: 0 }], { duration: 1300, easing: "ease-in", fill: "forwards" });
+      tip.animate([{ scale: "1.06 1", filter: "blur(0)", opacity: .92 }, { scale: ".2", filter: "blur(40px)", opacity: 0 }], { duration: 1400, easing: "ease-in", fill: "forwards" });
       const sm = k.div("smudge"); sm.style.left = cx + "px"; sm.style.top = cy + "px";
-      noiseF(1, { type: "lowpass", freq: 1500, to: 200, vol: .2 });
+      k.s("whoosh_deep", { vol: .7 });
     });
-    at(10000, () => k.title("누가 눌렀냐고?", 1800, "low"));
-    at(11900, () => { k.title("당신이다.", 2000, "huge"); cine.impact(.9); buzz([120]); });
-    at(13600, () => k.barsOut());
-    at(14200, () => { k.clean(); res(); });
+    at(16300, () => k.title("누가 눌렀냐고?", 2000, "low"));
+    at(18500 - 410, () => k.s("sub_drop", { vol: .9 }));
+    at(18500, () => { k.title("당신이다.", 2300, "huge"); k.s("boom_short", { vol: .9 }); buzz([150]); });
+    at(20700, () => k.barsOut());
+    at(21300, () => { k.clean(); res(); });
   });
 }
 

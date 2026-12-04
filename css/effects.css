@@ -226,10 +226,10 @@ body.quake { animation: quake .5s steps(10) 1; }
 .title-card {
   position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 76; pointer-events: none;
   color: #fff; font-family: var(--display); font-size: clamp(26px, 8vw, 54px); text-align: center; white-space: nowrap;
-  text-shadow: 0 0 18px rgba(255,255,255,.55), 0 2px 0 #000; animation: titleCard linear forwards;
+  text-shadow: 0 0 18px rgba(255,255,255,.45), 0 2px 0 #000, 0 0 12px rgba(0,0,0,.95), 0 0 4px #000; animation: titleCard linear forwards;
 }
 .title-card.low { top: 78%; font-size: clamp(15px, 4.4vw, 24px); white-space: normal; width: calc(100vw - 32px); }
-.title-card.high { top: 22%; }
+.title-card.high { top: 17%; }
 .title-card.mono { font-family: var(--mono); font-weight: 700; letter-spacing: .08em; }
 .title-card.huge {
   font-family: var(--mono); font-weight: 700; font-size: clamp(48px, 17vw, 130px);
@@ -287,3 +287,10 @@ body.quake { animation: quake .5s steps(10) 1; }
   animation: smudge 5s ease-out forwards;
 }
 @keyframes smudge { 0% { opacity: .9; } 100% { opacity: 0; } }
+
+/* 신화 연출 추가: 패널 조각 · 빨려드는 별 · 지나가는 그림자 */
+.slice { position: fixed; z-index: 30; pointer-events: none; }
+.slice > .panel { width: 100%; height: 100%; margin: 0; }
+.star-dot { position: fixed; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; z-index: 46; pointer-events: none; box-shadow: 0 0 6px 2px rgba(200,180,255,.8); }
+.shadow-pass { position: fixed; top: -30vh; left: -40vw; width: 180vw; height: 160vh; z-index: 73; pointer-events: none;
+  background: radial-gradient(ellipse 35% 45% at 50% 50%, rgba(0,0,0,.92), rgba(0,0,0,.6) 55%, transparent 75%); filter: blur(20px); }

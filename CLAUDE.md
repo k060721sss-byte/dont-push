@@ -56,6 +56,7 @@
 - 마스터에 리미터가 있지만, 새 소리를 넣으면 크게 겹치는 구간이 찢어지지 않는지 확인할 것.
 - 합성이 어색하면(비명·목소리 등) 실제 음원을 `assets/`에 넣는다. 출처와 라이선스(CC0 우선)를 코드 주석에 남길 것.
 - Earshot(`earshot make --sound <id> --seed 7 --lufs -16 -o assets/sfx/<이름>.mp3`)으로 만든 파일은 `js/sounds.js`의 `SFX_FILES`에 이름을 추가하고 `snd("이름")`으로 재생.
+- 신화 영화 연출 전용 효과음은 `assets/sfx/myth/`에 두고 `js/sounds.js`의 `MYTH_FILES`에 등록 → 신화가 나올 때만 `mythLoad()`로 불러옴. 재생은 `snd("my_이름")` 또는 연출 안에서 `k.s("이름")`.
 - 소리 끔(`muted`) 상태에서는 아무 소리도 내지 않을 것. 파일 재생도 마찬가지.
 
 ## 확인 방법

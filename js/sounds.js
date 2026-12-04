@@ -51,6 +51,21 @@ function sndStopAll() { sndPlaying.forEach((a) => a.pause()); sndPlaying.clear()
 // 소리를 끄면 재생 중인 파일도 바로 멈춤
 $("#soundBtn").addEventListener("click", () => { if (muted) sndStopAll(); });
 
+/* ---- 신화 영화 연출 전용 효과음 (assets/sfx/myth/*.mp3, earshot으로 제작) ----
+   평소에는 안 불러오고, 신화가 나오는 순간(mythicIntro) 불러옴 → 평소 로딩은 그대로.
+   재생: snd("my_braam") 처럼 앞에 my_ */
+const MYTH_FILES = [
+  "braam", "boom_wide", "boom_short", "sub_fall", "sub_drop", "rise_drum", "riser_tone", "rise_rev",
+  "thunder_far", "drone", "space_hum", "heart", "glitch_burst", "glitch_crush", "power_down",
+  "explosion_far", "whoosh_long", "whoosh_deep", "glass_break", "magic_cast", "pad_glass", "sparkle",
+];
+function mythLoad() {
+  for (const n of MYTH_FILES) {
+    if (SFX["my_" + n]) continue;
+    const a = new Audio(`assets/sfx/myth/${n}.mp3`); a.preload = "auto"; a.load(); SFX["my_" + n] = a;
+  }
+}
+
 /* ---- 등급 공개음·신화 연출음을 파일로 교체 (전설은 원래 합성음 유지) ---- */
 const GRADE_SND = { common: "g_common", uncommon: "g_uncommon", rare: "g_rare", epic: "g_epic", unique: "g_unique", mythic: "g_mythic" };
 const synthGrade = sfx.grade;
