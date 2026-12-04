@@ -169,3 +169,90 @@ function popUp(emoji, n = 8, ms = 1400) {
       .finished.then(() => el.remove(), () => el.remove());
   }
 }
+
+
+/* ---- 3차 추가 도구 (이벤트 100종용) ---- */
+const BTN_LABEL = "누르지<br>마시오";
+
+// 버튼 글씨를 잠깐 바꿨다가 원래대로
+let relabelTimer;
+function relabel(html, ms = 2000) {
+  clearTimeout(relabelTimer);
+  btn.innerHTML = html;
+  relabelTimer = later(() => { btn.innerHTML = BTN_LABEL; }, ms);
+}
+
+// 버튼 인라인 스타일을 ms 동안만 바꿈 (끝나면 그 속성만 지움)
+function btnStyleFor(props, ms) {
+  Object.assign(btn.style, props);
+  later(() => { for (const k in props) btn.style[k] = ""; }, ms);
+}
+
+// body에 클래스를 ms 동안만 붙임
+function bodyClassFor(cls, ms) {
+  document.body.classList.add(cls);
+  later(() => document.body.classList.remove(cls), ms);
+}
+
+// 화면을 덮는 반투명 막 (background에 CSS 값). ms 뒤 서서히 사라짐. 반환값 = 막 요소
+function veil(background, ms = 2000, z = 35) {
+  const el = document.createElement("div");
+  el.className = "veil";
+  Object.assign(el.style, { background, zIndex: z });
+  document.body.appendChild(el);
+  el.animate([{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: ms })
+    .finished.then(() => el.remove(), () => el.remove());
+  return el;
+}
+
+// 이모지 하나가 화면을 가로질러 날아감. y = 화면 높이 %, dir 1 = 왼→오, dy = 위아래 이동(vh)
+function flyBy(emoji, ms = 2500, { y = 22, dir = 1, size = 56, dy = 0, delay = 0, opacity = 1 } = {}) {
+  const el = document.createElement("div");
+  el.className = "fly"; el.textContent = emoji;
+  Object.assign(el.style, { top: y + "vh", fontSize: size + "px", opacity });
+  document.body.appendChild(el);
+  const from = dir > 0 ? "-120px" : "calc(100vw + 20px)", to = dir > 0 ? "calc(100vw + 20px)" : "-120px";
+  const sx = dir > 0 ? -1 : 1;
+  el.animate([{ translate: `${from} 0`, scale: `${sx} 1` }, { translate: `${to} ${dy}vh`, scale: `${sx} 1` }],
+    { duration: ms, delay, easing: "linear", fill: "backwards" }).finished.then(() => el.remove(), () => el.remove());
+  return el;
+}
+
+// 버튼 위치에서 물건 하나가 툭 떨어졌다 사라짐 (동전 이벤트와 같은 느낌)
+function dropFromBtn(emoji, ms = 1800) {
+  const r = btn.getBoundingClientRect();
+  const c = document.createElement("div");
+  c.className = "fly"; c.textContent = emoji;
+  Object.assign(c.style, { left: r.left + r.width / 2 - 20 + "px", top: r.bottom - 30 + "px", fontSize: "40px" });
+  document.body.appendChild(c);
+  c.animate([
+    { translate: "0 -40px" }, { translate: "0 40px", offset: .35 }, { translate: "0 26px", offset: .5 },
+    { translate: "0 40px", offset: .62 }, { translate: "0 40px", opacity: 1, offset: .85 }, { translate: "0 40px", opacity: 0 },
+  ], { duration: ms }).finished.then(() => c.remove(), () => c.remove());
+  return c;
+}
+
+// 음표 여러 개 연주: notes = [[주파수, 길이(초)], ...], 0이면 쉼표
+function melody(notes, { type = "square", vol = .07, gap = .02 } = {}) {
+  let t = 0;
+  for (const [f, d] of notes) { if (f) tone(f, d, { type, vol, at: t }); t += d + gap; }
+  return t * 1000;
+}
+
+// 가운데 작은 창 (퀴즈·주사위·보스전용). 반환값 = { box, close() }
+// cls = "top" 이면 화면 위쪽에 띄우고 클릭은 통과 (버튼을 눌러야 하는 이벤트용)
+function popBox(html, cls = "") {
+  const wrap = document.createElement("div");
+  wrap.className = "popbox " + cls;
+  wrap.innerHTML = `<div class="popbox-in">${html}</div>`;
+  document.body.appendChild(wrap);
+  return { box: wrap.firstElementChild, close: () => wrap.remove() };
+}
+
+// 화면 전체 필터를 ms 동안만 (html에 걸어야 고정 위치 요소가 안 흐트러짐)
+function screenFilterFor(filter, ms) {
+  const root = document.documentElement;
+  root.style.transition = "filter .35s";
+  root.style.filter = filter;
+  later(() => { root.style.filter = ""; later(() => { root.style.transition = ""; }, 400); }, ms);
+}

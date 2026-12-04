@@ -109,35 +109,39 @@ btn.addEventListener("click", () => {
 
   const grade = rollGrade();
   const ev = pick(EVENTS.filter((e) => e.grade === grade));
+  playEvent(ev, true);
+});
 
+// 이벤트 하나를 룰렛·등장 연출부터 결과 공개까지 실행. record = 도감·마일스톤에 기록할지 (운영자 실행은 false)
+function playEvent(ev, record) {
+  const grade = ev.grade;
   // disguise: 룰렛을 다른 등급처럼 돌려서 속이는 이벤트 (진짜 결과는 run 안에서 공개)
   const shown = ev.disguise ? ev.disguise.grade : grade;
 
   const reveal = () => {
     const isNew = !save.found[ev.id];
-    save.found[ev.id] = true;
-    persist();
+    if (record) { save.found[ev.id] = true; persist(); }
     const running = ev.run({ isNew });
     // 위장 이벤트는 룰렛만 그 등급처럼 돌고, 결과 공개는 run이 직접 함
     if (!ev.disguise) {
       revealFx(grade);
-      showResult(ev, isNew, !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE);
+      showResult(ev, isNew && record, record && !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE);
     }
     renderDex();
+    const after = () => { busy = false; if (record) checkMilestone(grade); };
     // run이 Promise를 돌려주면 끝날 때까지 버튼 잠금
-    if (running && running.then) running.finally(() => { busy = false; checkMilestone(grade); });
-    else { busy = false; checkMilestone(grade); }
+    if (running && running.then) running.finally(after);
+    else after();
   };
 
   const wait = (ev.disguise && ev.disguise.wait) || SUSPENSE[shown];
   busy = true;
   if (!wait) return reveal();
-  busy = true;
   setHint("두구두구…");
   ledSpin(wait)
     .then(() => grade === "legend" ? legendIntro() : grade === "mythic" ? mythicIntro() : null)
     .then(() => { setHint(""); reveal(); });
-});
+}
 
 /* =========================================================
    📖 도감 / 화면 갱신
@@ -162,7 +166,7 @@ function renderDex() {
     const list = EVENTS.filter((e) => e.grade === g);
     const items = list.map((e) => {
       no++;
-      const ok = save.found[e.id];
+      const ok = ADMIN || save.found[e.id];
       return `<div class="dex-item ${ok ? "" : "locked"}" data-id="${e.id}" data-no="${no}" role="button" tabindex="0">
         <div class="no">No.${String(no).padStart(2, "0")}</div>
         <div class="em">${ok ? e.emoji : "?"}</div>
@@ -180,7 +184,7 @@ function renderDex() {
 function openCard(id, no) {
   const e = EVENTS.find((x) => x.id === id);
   if (!e) return;
-  const ok = save.found[e.id];
+  const ok = ADMIN || save.found[e.id];
   const info = GRADES[e.grade];
   const each = CHANCE[e.grade] / EVENTS.filter((x) => x.grade === e.grade).length;
   const pct = (v) => (v >= 1 ? +v.toFixed(2) : +v.toPrecision(2)) + "%";
@@ -203,13 +207,23 @@ function openCard(id, no) {
     </div>`;
   $("#card").classList.add("open");
 }
+// 운영자 모드: 카드를 누르면 상세 대신 그 이벤트를 바로 실행
+function adminRun(id) {
+  const e = EVENTS.find((x) => x.id === id);
+  if (!e || busy) return;
+  $("#dex").classList.remove("open");
+  btn.style.transform = ""; setHint(""); clearResult();
+  later(() => playEvent(e, false), 250);
+}
 $("#dexList").addEventListener("click", (ev) => {
   const item = ev.target.closest(".dex-item");
-  if (item) openCard(item.dataset.id, +item.dataset.no);
+  if (!item) return;
+  if (ADMIN) adminRun(item.dataset.id);
+  else openCard(item.dataset.id, +item.dataset.no);
 });
 $("#dexList").addEventListener("keydown", (ev) => {
   const item = ev.target.closest(".dex-item");
-  if (item && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openCard(item.dataset.id, +item.dataset.no); }
+  if (item && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ADMIN ? adminRun(item.dataset.id) : openCard(item.dataset.id, +item.dataset.no); }
 });
 $("#cardClose").onclick = () => $("#card").classList.remove("open");
 $("#card").addEventListener("click", (ev) => { if (ev.target.id === "card") $("#card").classList.remove("open"); });
@@ -222,4 +236,5 @@ $("#resetBtn").onclick = () => {
 };
 
 if (TEST_GRADE) setHint(`[테스트 모드: ${TEST_GRADE}]`);
+if (ADMIN) { setHint("[운영자 모드] 도감에서 이벤트를 누르면 바로 실행"); }
 render();

@@ -218,20 +218,210 @@ function legendary() {
   }), 2100);
 }
 
+// 신화 결과 공개: 어두운 배경 + 신화 도장 + 폭죽 + 인증서 (영화 연출이 끝난 뒤 부름)
 function mythic() {
-  // 1) 화면이 고장난 척 → 2) 암전 → 3) 인증서
-  document.body.classList.add("glitch");
-  setHint("ERR0R: 버튼이 현실을 벗어났습니다");
-  setTimeout(() => {
-    document.body.classList.remove("glitch");
-    document.body.classList.add("void");
-    stamp("신화", "var(--mythic)");
-    fireworks(16, ["#c2185b", "#ff5fa2", "#ffffff", "#1a1a1a", "#f6c22b"]);
-    emojiRain("🌀", 20); emojiRain("💎", 15);
-  }, 1500);
+  document.body.classList.add("void");
+  stamp("신화", "var(--mythic)"); snd("stamp");
+  fireworks(16, ["#c2185b", "#ff5fa2", "#ffffff", "#00e5ff", "#f6c22b"]);
+  emojiRain("💎", 15);
   setTimeout(() => showCert({
     grade: "mythic", title: "당신은<br>10,000명 중 1명", seal: "신화<br>인증",
-  }), 2900);
+  }), 1500);
+}
+
+/* =========================================================
+   🎬 신화 영화 연출 (각 15초 안팎, 건너뛰기 없음)
+   이벤트의 run이 이 함수를 돌려주면 끝날 때까지 버튼이 잠기고, 끝나면 mythic()으로 결과 공개.
+   ========================================================= */
+// 연출 도구 모음: 만든 요소·타이머를 기억했다가 clean()에서 한꺼번에 정리
+function cineKit() {
+  const layers = [], timers = [];
+  const at = (ms, fn) => timers.push(later(fn, ms));
+  const add = (el) => { document.body.appendChild(el); layers.push(el); return el; };
+  const div = (cls, html = "") => { const d = add(document.createElement("div")); d.className = cls; d.innerHTML = html; return d; };
+  const kit = {
+    at, add, div,
+    // 영화관 위아래 검은 띠
+    bars() { kit.lb = [div("lb lb-top"), div("lb lb-bot")]; },
+    barsOut() { (kit.lb || []).forEach((b) => b.classList.add("out")); },
+    // 가운데 자막 (cls: "low" 아래쪽 작게, "huge" 제목 크게)
+    title(html, ms = 2200, cls = "") { const t = div("title-card " + cls, html); t.style.animationDuration = ms + "ms"; later(() => t.remove(), ms); return t; },
+    // 충격파 고리
+    shock(color = "#fff", x, y, ms = 900) {
+      const r = btn.getBoundingClientRect();
+      const s = div("shock"); s.style.left = (x ?? r.left + r.width / 2) + "px"; s.style.top = (y ?? r.top + r.height / 2) + "px";
+      s.style.borderColor = color; s.style.animationDuration = ms + "ms"; later(() => s.remove(), ms);
+    },
+    quake() { document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); },
+    center() { const r = btn.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+    clean() {
+      timers.forEach(clearTimeout); layers.forEach((el) => el.remove());
+      $("#stage").style.zIndex = "1"; $("#stage").style.visibility = "";
+      document.body.classList.remove("quake", "glitch", "tremor");
+      btn.innerHTML = "누르지<br>마시오"; btn.classList.remove("dim", "awake"); btn.style.filter = "";
+      setHint("");
+    },
+  };
+  return kit;
+}
+
+// 신화 1 · 세계 오류: 터미널 경고 → 현실이 찢어짐 → 정적 → 재부팅 카운트다운 → 복구
+function mythGlitch() {
+  return new Promise((res) => {
+    const k = cineKit(), { at } = k;
+    const black = k.div("m-black");
+    const term = k.div("terminal");
+    const lines = ["> 비정상 입력 감지", `> 누른 횟수: ${save.count.toLocaleString()}`, "> 경고: 버튼이 현실 밖으로 나가려 합니다", "> reality.exe 응답 없음…"];
+    let typed = "";
+    lines.forEach((ln, i) => at(300 + i * 750, () => {
+      const keys = snd("typing", { vol: .45 });
+      [...ln].forEach((ch, j) => later(() => { typed += ch; term.textContent = typed + "█"; }, j * 22));
+      later(() => { typed += "\n"; keys.stop(); }, ln.length * 22 + 40);
+      tone(1200, .05, { vol: .05 });
+    }));
+
+    // 2막: 현실이 찢어짐
+    let tearT;
+    at(3500, () => {
+      term.remove(); black.remove();
+      document.body.classList.add("glitch");
+      snd("m_scramble"); snd("m_scramble", { at: 900, rate: .8 }); snd("m_glitch", { at: 1700 });
+      cine.rumble(3, .7); buzz([40, 30, 40, 30, 40, 30, 200]);
+      const tears = Array.from({ length: 9 }, () => k.div("tear"));
+      const junk = "█▓▒░#@$%&?!";
+      tearT = setInterval(() => {
+        tears.forEach((t) => { t.style.top = rand(0, 100) + "vh"; t.style.height = rand(1, 9) + "vh"; t.style.translate = rand(-30, 30) + "px 0"; t.style.display = Math.random() < .7 ? "block" : "none"; });
+        btn.innerHTML = [0, 0, 0, 0].map(() => pick([...junk])).join("") + "<br>" + [0, 0, 0].map(() => pick([...junk])).join("");
+        setHint(pick(["ERR0R", "NULL", "현실 없음", "0x0000DEAD", "버튼.버튼.버튼", "Ⓔⓡⓡⓞⓡ"]));
+        if (Math.random() < .25) noise(.06, { vol: .25, hp: 2000 });
+      }, 70);
+    });
+
+    // 3막: 뚝. 정적 → 재부팅
+    at(6600, () => {
+      clearInterval(tearT); document.body.classList.remove("glitch");
+      document.querySelectorAll(".tear").forEach((t) => t.remove());
+      sndStopAll(); cine.powerDown();
+      k.div("m-black");
+      setHint(""); btn.innerHTML = "";
+    });
+    at(7400, () => k.title("현실을 재부팅합니다", 1500, "mono"));
+    at(8600, () => cine.riser(3.4));
+    ["3", "2", "1"].forEach((n, i) => at(9000 + i * 1000, () => { k.title(n, 950, "huge"); cine.heartbeat(); buzz([60]); }));
+
+    // 4막: 복구
+    at(12000, () => {
+      document.querySelectorAll(".m-black").forEach((b) => b.remove());
+      flash(); cine.impact(1.5); k.quake(); buzz([400]);
+      const [x, y] = k.center();
+      k.shock("#00e5ff", x, y, 1100); later(() => k.shock("#ff5fa2", x, y, 1300), 120);
+      burst(x, y, ["#c2185b", "#00e5ff", "#76ff03", "#ffffff"], 160, [3, 12], 5, [50, 100]);
+      $(".panel").animate([{ scale: ".02", filter: "blur(12px) contrast(3)" }, { scale: "1.08", filter: "blur(0) contrast(1)", offset: .7 }, { scale: "1", filter: "none" }],
+        { duration: 900, easing: "steps(9, end)" });
+      btn.innerHTML = "누르지<br>마시오";
+      k.title("SYSTEM RESTORED", 2000, "low mono");
+    });
+    at(13800, () => { k.clean(); res(); });
+  });
+}
+
+// 신화 2 · 태초의 버튼: 암흑 속 한 점 → 심장 박동 → 빅뱅 → 은하 → 버튼 탄생
+function mythBigBang() {
+  return new Promise((res) => {
+    const k = cineKit(), { at } = k, stage = $("#stage");
+    k.div("m-black"); k.bars();
+    cine.drone(13, [41.2, 61.7, 82.4, 123.5], .06);
+    at(700, () => k.title("태초에,", 2000));
+    at(2900, () => k.title("버튼이 있었다", 2200));
+    const dot = k.div("singularity");
+    [1500, 2700, 3600, 4300, 4800, 5150, 5400, 5600].forEach((ms, i) => at(ms, () => {
+      cine.heartbeat(); buzz([30]);
+      dot.animate([{ scale: 1 + i * .5 }, { scale: 1.6 + i * .7 }, { scale: 1 + i * .5 }], { duration: 260, fill: "forwards" });
+    }));
+    at(5000, () => cine.riser(1.1));
+    at(5750, () => dot.animate([{ scale: 6 }, { scale: 0 }], { duration: 350, easing: "cubic-bezier(.7,0,1,.5)", fill: "forwards" }));
+
+    // 빅뱅
+    at(6100, () => {
+      dot.remove(); flash(); flash();
+      cine.impact(1.6); cine.thunder(.8); k.quake(); buzz([500]);
+      const [x, y] = [innerWidth / 2, innerHeight / 2];
+      [0, 150, 320].forEach((d, i) => later(() => k.shock(["#fff", "#ffd27a", "#ff5fa2"][i], x, y, 1400), d));
+      burst(x, y, ["#ffffff", "#ffd27a", "#ff5fa2", "#7ad3ff", "#b388ff"], 320, [2, 16], 4, [60, 140]);
+      k.div("galaxy");
+      ["🪐", "🌍", "🌕", "☄️", "⭐", "🌑", "🌟"].forEach((p, i) => {
+        const el = k.div("planet", p), a = (i / 7) * Math.PI * 2 + rand(-.3, .3), dist = Math.max(innerWidth, innerHeight) * .75;
+        el.animate([{ translate: "-50% -50%", scale: 0 }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.2 }],
+          { duration: rand(2000, 3200), delay: i * 90, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
+      });
+    });
+
+    // 버튼 탄생
+    at(8600, () => {
+      stage.style.zIndex = "46";
+      $(".panel").animate([{ scale: "0", rotate: "-540deg", filter: "brightness(6) blur(8px)" }, { scale: "1.1", rotate: "0deg", filter: "brightness(1.6) blur(0)", offset: .8 }, { scale: "1", rotate: "0deg", filter: "none" }],
+        { duration: 1800, easing: "cubic-bezier(.2,.7,.3,1)" });
+      tone(523, 2.6, { type: "triangle", vol: .08, at: .4, hold: true }); tone(659, 2.6, { type: "triangle", vol: .07, at: .55, hold: true });
+      tone(784, 2.6, { type: "triangle", vol: .07, at: .7, hold: true }); tone(1047, 2.4, { type: "sine", vol: .06, at: .9, hold: true });
+    });
+    at(10500, () => { cine.impact(.8); k.shock("#ffd27a"); k.title("THE BUTTON", 3000, "huge"); });
+    at(11300, () => k.title("10,000명 중 1명만 목격한 탄생", 2400, "low"));
+    at(13600, () => { k.barsOut(); });
+    at(14200, () => { k.clean(); res(); });
+  });
+}
+
+// 신화 3 · 신의 손가락: 폭풍 → 하늘이 열림 → 거대한 손가락이 내려와 버튼을 누름
+function mythGodHand() {
+  return new Promise((res) => {
+    const k = cineKit(), { at } = k, stage = $("#stage");
+    k.div("m-black storm"); k.bars();
+    cine.rumble(5, .6);
+    const bolt = () => {
+      const NS = "http://www.w3.org/2000/svg", svg = k.add(document.createElementNS(NS, "svg"));
+      svg.setAttribute("class", "bolt"); svg.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
+      let x = rand(.15, .85) * innerWidth, y = 0, d = `M${x} 0`;
+      while (y < innerHeight * rand(.5, .85)) { x += rand(-50, 50); y += rand(25, 70); d += ` L${x} ${y}`; }
+      svg.innerHTML = `<path d="${d}"/>`;
+      flash(); cine.thunder(); k.quake(); buzz([80, 40, 160]);
+      later(() => svg.remove(), 260);
+    };
+    [700, 1900, 2600].forEach((ms) => at(ms, bolt));
+    at(1100, () => k.title("하늘이 열렸다", 2200));
+
+    let hand;
+    at(3400, () => {
+      k.div("god-rays");
+      cine.drone(9, [65.4, 98, 130.8, 196], .07);
+      hand = k.div("god-hand", "👇");
+      const [cx, cy] = k.center();
+      hand.style.top = (cy - hand.offsetHeight * .96) + "px";
+      hand.animate([{ translate: "-50% -110vh" }, { translate: "-50% -70px" }], { duration: 3600, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" });
+      later(() => cine.rumble(3.6, .8), 200);
+    });
+    at(4200, () => k.title("무언가 버튼을 누르려 한다", 2600, "low"));
+    at(6600, () => { setHint("…"); cine.riser(.9); });
+
+    // 꾹!
+    at(7500, () => {
+      hand.animate([{ translate: "-50% -70px" }, { translate: "-50% 12px" }], { duration: 160, easing: "cubic-bezier(.7,0,1,.6)", fill: "forwards" });
+      later(() => {
+        stage.style.zIndex = "46";
+        btn.animate([{ scale: "1" }, { scale: "1.25 .55", offset: .15 }, { scale: "1.25 .55", offset: .6 }, { scale: "1" }], { duration: 1500, easing: "ease-out" });
+        btn.style.filter = "brightness(1.8) drop-shadow(0 0 40px #fff6c8)";
+        flash(); cine.impact(1.8); cine.thunder(.6); k.quake(); buzz([600]);
+        const [x, y] = k.center();
+        [0, 120, 260, 420].forEach((dl, i) => later(() => k.shock(i % 2 ? "#f6c22b" : "#ffffff", x, y, 1300), dl));
+        burst(x, y, ["#ffffff", "#f6c22b", "#fff6c8", "#c2185b"], 260, [3, 15], 5, [60, 120]);
+        sfx.press();
+      }, 150);
+    });
+    at(8500, () => k.title("신이 버튼을 눌렀다", 2600, "high"));
+    at(10200, () => hand.animate([{ translate: "-50% 12px" }, { translate: "-50% -120vh" }], { duration: 1600, easing: "ease-in", fill: "forwards" }));
+    at(11200, () => k.title("…그리고 그 장면을 본 건 당신뿐이다", 2600, "low"));
+    at(13400, () => k.barsOut());
+    at(14000, () => { k.clean(); res(); });
+  });
 }
 
 // 전설·신화 공용 인증서 카드

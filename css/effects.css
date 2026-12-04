@@ -188,3 +188,97 @@ body.quake { animation: quake .5s steps(10) 1; }
 .scare { position: fixed; inset: 0; z-index: 200; background: #000; pointer-events: none; }
 .scare img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dim-out { position: fixed; inset: 0; z-index: 44; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.8s ease-in; }
+
+/* ---------- 3차 추가 (이벤트 100종) ---------- */
+.veil { position: fixed; inset: 0; pointer-events: none; }
+.fly { position: fixed; left: 0; z-index: 41; pointer-events: none; line-height: 1; }
+#btn .patch { position: absolute; font-size: .55em; pointer-events: none; }
+.crack-glass { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.crack-glass path { fill: none; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 0 2px #000); }
+
+.popbox { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; pointer-events: none; }
+.popbox-in {
+  pointer-events: auto; background: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+  font-family: var(--body); padding: 16px 18px; width: min(320px, calc(100vw - 32px)); text-align: center;
+  animation: bubbleIn .25s cubic-bezier(.3,1.6,.5,1);
+}
+.popbox.top { place-items: start center; padding-top: 64px; }
+.popbox.top .popbox-in { pointer-events: none; padding: 10px 14px; }
+.popbox-in h4 { margin: 0 0 10px; font-family: var(--display); font-size: 20px; }
+.popbox-in .opts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.popbox-in .opts button {
+  font-family: var(--body); font-size: 15px; padding: 8px 12px; border: 3px solid var(--ink); background: var(--yellow);
+  box-shadow: 3px 3px 0 var(--ink); cursor: pointer;
+}
+.popbox-in .dice { font-size: 54px; display: flex; justify-content: space-around; }
+.popbox-in .dice small { display: block; font-size: 13px; }
+.hpbar { height: 16px; border: 3px solid var(--ink); background: #eee; margin: 6px 0; }
+.hpbar i { display: block; height: 100%; background: var(--red); transition: width .12s; }
+
+/* ---------- 신화 영화 연출 ---------- */
+.m-black { position: fixed; inset: 0; z-index: 44; background: #000; pointer-events: none; }
+.m-black.storm { background: radial-gradient(ellipse at 50% 0, rgba(40,40,70,.75), rgba(5,5,15,.88) 70%); }
+.lb { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 75; pointer-events: none; animation: lbIn .9s cubic-bezier(.6,0,.2,1) forwards; }
+.lb-top { top: 0; } .lb-bot { bottom: 0; }
+@keyframes lbIn { to { height: 12vh; } }
+.lb.out { animation: lbOut .6s ease-in forwards; }
+@keyframes lbOut { from { height: 12vh; } to { height: 0; } }
+
+.title-card {
+  position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 76; pointer-events: none;
+  color: #fff; font-family: var(--display); font-size: clamp(26px, 8vw, 54px); text-align: center; white-space: nowrap;
+  text-shadow: 0 0 18px rgba(255,255,255,.55), 0 2px 0 #000; animation: titleCard linear forwards;
+}
+.title-card.low { top: 78%; font-size: clamp(15px, 4.4vw, 24px); white-space: normal; width: calc(100vw - 32px); }
+.title-card.high { top: 22%; }
+.title-card.mono { font-family: var(--mono); font-weight: 700; letter-spacing: .08em; }
+.title-card.huge {
+  font-family: var(--mono); font-weight: 700; font-size: clamp(48px, 17vw, 130px);
+  background: linear-gradient(90deg, #ff5fa2, #ffffff, #00e5ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 0 18px rgba(255,95,162,.7));
+}
+@keyframes titleCard {
+  0% { opacity: 0; scale: 1.12; filter: blur(8px); }
+  14% { opacity: 1; scale: 1; filter: blur(0); }
+  82% { opacity: 1; }
+  100% { opacity: 0; scale: .97; }
+}
+
+.terminal {
+  position: fixed; left: 16px; right: 16px; top: 32%; z-index: 76; pointer-events: none;
+  color: #76ff03; font-family: var(--mono); font-size: clamp(13px, 3.8vw, 18px); white-space: pre-wrap; line-height: 1.6;
+  text-shadow: 0 0 8px rgba(118,255,3,.6);
+}
+.tear { position: fixed; left: -40px; right: -40px; z-index: 77; pointer-events: none; backdrop-filter: invert(1) hue-rotate(90deg) saturate(3); }
+
+.singularity { position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; z-index: 46; pointer-events: none;
+  background: #fff; box-shadow: 0 0 12px 4px #fff, 0 0 40px 12px rgba(180,140,255,.7); }
+.shock { position: fixed; z-index: 47; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 5px solid #fff; pointer-events: none;
+  animation: shockOut ease-out forwards; }
+@keyframes shockOut { from { scale: 1; opacity: 1; } to { scale: 40; opacity: 0; border-width: 1px; } }
+
+.galaxy {
+  position: fixed; inset: -60vmax; z-index: 44; pointer-events: none;
+  background:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, #cfe3ff, transparent), radial-gradient(1px 1px at 85% 15%, #fff, transparent),
+    radial-gradient(circle at 50% 50%, rgba(255,210,122,.55), transparent 12%),
+    conic-gradient(from 0deg, #0b0420, #3b0f5c, #0b0420, #0e2a5c, #0b0420, #5c0f3b, #0b0420);
+  background-size: 160px 160px, 210px 210px, 260px 260px, 190px 190px, 100% 100%, 100% 100%;
+  animation: galaxyIn 1.2s ease-out, galaxySpin 24s linear infinite;
+}
+@keyframes galaxyIn { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+@keyframes galaxySpin { to { rotate: 360deg; } }
+.planet { position: fixed; left: 50%; top: 50%; z-index: 46; font-size: 34px; pointer-events: none; line-height: 1; }
+
+.bolt { position: fixed; inset: 0; z-index: 47; pointer-events: none; width: 100vw; height: 100vh; }
+.bolt path { fill: none; stroke: #fff; stroke-width: 4; filter: drop-shadow(0 0 8px #9fd3ff) drop-shadow(0 0 20px #9fd3ff); }
+.god-rays {
+  position: fixed; left: 50%; top: -10vh; width: 220vw; height: 130vh; translate: -50% 0; z-index: 44; pointer-events: none;
+  background: repeating-conic-gradient(from 160deg at 50% 0, rgba(255,240,200,.28) 0 3deg, transparent 3deg 8deg);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 0, #000 20%, transparent 75%);
+  animation: raysIn 2s ease-out;
+}
+@keyframes raysIn { from { opacity: 0; } to { opacity: 1; } }
+.god-hand { position: fixed; left: 50%; z-index: 74; pointer-events: none; line-height: 1; font-size: min(62vh, 110vw);
+  filter: drop-shadow(0 0 30px rgba(255,240,200,.9)); }
