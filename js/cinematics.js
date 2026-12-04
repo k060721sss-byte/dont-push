@@ -371,56 +371,60 @@ function mythBigBang() {
   });
 }
 
-// 신화 3 · 신의 손가락: 폭풍 → 하늘이 열림 → 거대한 손가락이 내려와 버튼을 누름
+// 신화 3 · 화면 밖의 손가락: 화면 너머에서 거대한 손가락이 다가와 액정을 꾹 → 금·지문 → "당신이다"
 function mythGodHand() {
   return new Promise((res) => {
     const k = cineKit(), { at } = k, stage = $("#stage");
-    k.div("m-black storm"); k.bars();
-    cine.rumble(5, .6);
-    const bolt = () => {
-      const NS = "http://www.w3.org/2000/svg", svg = k.add(document.createElementNS(NS, "svg"));
-      svg.setAttribute("class", "bolt"); svg.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
-      let x = rand(.15, .85) * innerWidth, y = 0, d = `M${x} 0`;
-      while (y < innerHeight * rand(.5, .85)) { x += rand(-50, 50); y += rand(25, 70); d += ` L${x} ${y}`; }
-      svg.innerHTML = `<path d="${d}"/>`;
-      flash(); cine.thunder(); k.quake(); buzz([80, 40, 160]);
-      later(() => svg.remove(), 260);
-    };
-    [700, 1900, 2600].forEach((ms) => at(ms, bolt));
-    at(1100, () => k.title("하늘이 열렸다", 2200));
+    const dim = k.div("m-black"); dim.style.opacity = ".6";
+    k.bars(); cine.rumble(5.5, .55); setHint("…누군가 보고 있다");
+    at(900, () => k.title("화면 너머에서 무언가 다가온다", 2600, "low"));
 
-    let hand;
-    at(3400, () => {
-      k.div("god-rays");
-      cine.drone(9, [65.4, 98, 130.8, 196], .07);
-      hand = k.div("god-hand", "👇");
-      const [cx, cy] = k.center();
-      hand.style.top = (cy - hand.offsetHeight * .96) + "px";
-      hand.animate([{ translate: "-50% -110vh" }, { translate: "-50% -70px" }], { duration: 3600, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" });
-      later(() => cine.rumble(3.6, .8), 200);
+    // 손가락 끝이 렌즈 쪽으로 다가옴 (처음엔 흐릿)
+    const [cx, cy] = k.center();
+    const tip = k.div("fingertip");
+    tip.style.left = cx + "px"; tip.style.top = cy + "px";
+    at(1500, () => {
+      cine.drone(6, [49, 73.4, 98, 146.8], .06);
+      tip.animate([{ scale: ".12", filter: "blur(40px)", opacity: 0 }, { scale: ".9", filter: "blur(16px)", opacity: .85 }],
+        { duration: 4000, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+      [2200, 3300, 4100, 4700, 5100].forEach((ms) => later(() => { cine.heartbeat(); buzz([30]); }, ms - 1500));
     });
-    at(4200, () => k.title("무언가 버튼을 누르려 한다", 2600, "low"));
-    at(6600, () => { setHint("…"); cine.riser(.9); });
+    at(4600, () => { setHint(""); cine.riser(1); });
 
-    // 꾹!
-    at(7500, () => {
-      hand.animate([{ translate: "-50% -70px" }, { translate: "-50% 12px" }], { duration: 160, easing: "cubic-bezier(.7,0,1,.6)", fill: "forwards" });
+    // 꾹! 액정이 눌림
+    at(5600, () => {
+      tip.getAnimations().forEach((a) => a.cancel());
+      tip.animate([{ scale: ".9", filter: "blur(16px)", opacity: .85 }, { scale: "1.06 1", filter: "blur(0)", opacity: .92 }],
+        { duration: 180, easing: "cubic-bezier(.7,0,1,.6)", fill: "forwards" });
       later(() => {
-        stage.style.zIndex = "46";
-        btn.animate([{ scale: "1" }, { scale: "1.25 .55", offset: .15 }, { scale: "1.25 .55", offset: .6 }, { scale: "1" }], { duration: 1500, easing: "ease-out" });
-        btn.style.filter = "brightness(1.8) drop-shadow(0 0 40px #fff6c8)";
-        flash(); cine.impact(1.8); cine.thunder(.6); k.quake(); buzz([600]);
-        const [x, y] = k.center();
-        [0, 120, 260, 420].forEach((dl, i) => later(() => k.shock(i % 2 ? "#f6c22b" : "#ffffff", x, y, 1300), dl));
-        burst(x, y, ["#ffffff", "#f6c22b", "#fff6c8", "#c2185b"], 260, [3, 15], 5, [60, 120]);
-        sfx.press();
-      }, 150);
+        dim.remove(); stage.style.zIndex = "46";
+        document.documentElement.animate([{ scale: "1" }, { scale: ".95" }, { scale: ".97", offset: .6 }, { scale: "1" }], { duration: 1600, easing: "ease-out" });
+        btn.animate([{ scale: "1" }, { scale: "1.25 .55", offset: .12 }, { scale: "1.25 .55", offset: .6 }, { scale: "1" }], { duration: 1600, easing: "ease-out" });
+        flash(); cine.impact(1.8); noise(.4, { vol: .5, hp: 2500 }); k.quake(); buzz([600]); sfx.press();
+        [0, 130, 280].forEach((dl, i) => later(() => k.shock(i % 2 ? "#ff5fa2" : "#ffffff", cx, cy, 1300), dl));
+        // 액정 금
+        const NS = "http://www.w3.org/2000/svg", svg = k.add(document.createElementNS(NS, "svg"));
+        svg.setAttribute("class", "crack-glass"); svg.setAttribute("width", innerWidth); svg.setAttribute("height", innerHeight);
+        for (let i = 0; i < 13; i++) {
+          let x = cx, y = cy, d = `M${x} ${y}`; const a = (i / 13) * Math.PI * 2 + rand(-.2, .2);
+          for (let st = 0; st < 7; st++) { const len = rand(40, 110), b = a + rand(-.35, .35); x += Math.cos(b) * len; y += Math.sin(b) * len; d += ` L${x} ${y}`; }
+          const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p);
+        }
+      }, 170);
     });
-    at(8500, () => k.title("신이 버튼을 눌렀다", 2600, "high"));
-    at(10200, () => hand.animate([{ translate: "-50% 12px" }, { translate: "-50% -120vh" }], { duration: 1600, easing: "ease-in", fill: "forwards" }));
-    at(11200, () => k.title("…그리고 그 장면을 본 건 당신뿐이다", 2600, "low"));
-    at(13400, () => k.barsOut());
-    at(14000, () => { k.clean(); res(); });
+    at(6500, () => k.title("화면 밖에서 누군가 버튼을 눌렀다", 2600, "high"));
+
+    // 손가락이 물러나고 지문만 남음
+    at(8800, () => {
+      tip.getAnimations().forEach((a) => a.cancel());
+      tip.animate([{ scale: "1.06 1", filter: "blur(0)", opacity: .92 }, { scale: ".2", filter: "blur(40px)", opacity: 0 }], { duration: 1300, easing: "ease-in", fill: "forwards" });
+      const sm = k.div("smudge"); sm.style.left = cx + "px"; sm.style.top = cy + "px";
+      noiseF(1, { type: "lowpass", freq: 1500, to: 200, vol: .2 });
+    });
+    at(10000, () => k.title("누가 눌렀냐고?", 1800, "low"));
+    at(11900, () => { k.title("당신이다.", 2000, "huge"); cine.impact(.9); buzz([120]); });
+    at(13600, () => k.barsOut());
+    at(14200, () => { k.clean(); res(); });
   });
 }
 
