@@ -234,7 +234,12 @@ body {
   display: grid; place-items: center; rotate: 12deg;
   font-family: var(--display); font-size: 16px; line-height: 1.05;
 }
-#legend .box-btn { margin: 6px 0 18px; }
+#legend .box-btn { margin: 6px 0 6px; }
+#legend .box-btn:disabled { opacity: .6; }
+#legend .text-btn {
+  display: block; margin: 0 auto 14px; padding: 6px 10px; background: none; border: 0;
+  font-family: var(--body); font-size: 13px; color: #777; text-decoration: underline; cursor: pointer;
+}
 #legend .sheet { position: relative; }
 .cert-x {
   position: absolute; top: -18px; right: -18px; z-index: 2; margin: 0;

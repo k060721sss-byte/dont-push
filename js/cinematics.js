@@ -519,12 +519,16 @@ function mythGodHand() {
 }
 
 // 전설·신화 공용 인증서 카드
+let lastCert = null; // 인증서 이미지로 저장할 때 쓰는 정보
 function showCert({ grade, title, seal, rank }) {
   const sheet = $("#legend .sheet");
   const badge = $("#certRank");
   badge.hidden = true;
+  lastCert = { grade, title, seal, count: save.count, rank: null, date: new Date() };
+  const mine = lastCert;
   if (rank) rank.then(r => {
     if (!r || !$("#legend").classList.contains("open")) return;
+    if (!r.dry) mine.rank = r.n;
     badge.innerHTML = r.dry
       ? `[테스트] 지금까지 ${r.n.toLocaleString()}명 발견 · 기록 안 함`
       : `전체 유저 중 <b>${r.n.toLocaleString()}</b>번째 ${GRADES[grade].label} 발견자`;
@@ -535,7 +539,7 @@ function showCert({ grade, title, seal, rank }) {
   $("#certTitle").innerHTML = title;
   $("#certSeal").innerHTML = seal;
   $("#legendStat").innerHTML =
-    `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.<br>스크린샷으로 남겨두세요.`;
+    `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.<br>아래 버튼으로 인증서를 챙겨가세요.`;
   $("#legend").classList.add("open");
 }
 function closeCert() {
@@ -544,5 +548,77 @@ function closeCert() {
   document.body.classList.remove("festival", "void");
   if (pendingMilestone) { const n = pendingMilestone; pendingMilestone = 0; later(() => celebrate(n), 300); }
 }
-$("#legendClose").onclick = closeCert;
+
+/* 📸 인증서를 이미지(1080×1350)로 그려서 공유창(폰) 또는 PNG 저장(PC) */
+function drawCert(c) {
+  const W = 1080, H = 1350, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"), css = getComputedStyle(document.documentElement);
+  const color = css.getPropertyValue("--" + c.grade).trim() || "#d49a00";
+  const ink = "#1a1a1a", F = '"Galmuri11", "Do Hyeon", sans-serif', M = '"Space Mono", monospace';
+  g.fillStyle = color; g.fillRect(0, 0, W, H);
+  // 종이 카드
+  g.fillStyle = ink; g.fillRect(90, 110, 920, 1120);
+  g.fillStyle = "#fffaf0"; g.fillRect(70, 90, 920, 1120);
+  g.strokeStyle = ink; g.lineWidth = 6; g.strokeRect(70, 90, 920, 1120);
+  g.setLineDash([18, 12]); g.lineWidth = 4; g.strokeRect(110, 130, 840, 1040); g.setLineDash([]);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = ink;
+  g.font = `700 30px ${M}`;
+  g.fillText(`CERTIFICATE · ${GRADES[c.grade].label} 등급`, W / 2, 220);
+  g.font = `92px ${F}`;
+  c.title.split(/<br\s*\/?>/).forEach((t, i) => g.fillText(t, W / 2, 360 + i * 120));
+  let y = 620;
+  if (c.rank) { // 순번 배지
+    const txt = `전체 유저 중 ${c.rank.toLocaleString()}번째 ${GRADES[c.grade].label} 발견자`;
+    g.font = `44px ${F}`;
+    const w = g.measureText(txt).width + 80;
+    g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 5;
+    g.beginPath(); g.roundRect(W / 2 - w / 2, y - 45, w, 90, 45); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.fillText(txt, W / 2, y + 2);
+    y += 130;
+  }
+  g.fillStyle = ink; g.font = `40px ${F}`;
+  g.fillText(`${c.count.toLocaleString()}번째 누름에서`, W / 2, y);
+  g.fillText(`확률 ${CHANCE[c.grade]}%를 뚫었습니다.`, W / 2, y + 62);
+  g.font = `28px ${M}`; g.fillStyle = "#555";
+  const d = c.date;
+  g.fillText(`${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`, W / 2, y + 150);
+  // 도장
+  g.save(); g.translate(850, 1010); g.rotate(12 * Math.PI / 180);
+  g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 7;
+  g.beginPath(); g.arc(0, 0, 120, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = "#fff"; g.font = `48px ${F}`;
+  c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => g.fillText(t, 0, (i - (a.length - 1) / 2) * 56));
+  g.restore();
+  // 사이트 주소
+  g.fillStyle = ink; g.font = `700 34px ${F}`; g.textAlign = "left";
+  g.fillText("누르지 마시오", 150, 1110);
+  g.font = `26px ${M}`; g.fillStyle = "#555";
+  g.fillText("k060721sss-byte.github.io/dont-push", 150, 1155);
+  return new Promise(r => cv.toBlob(r, "image/png"));
+}
+async function shareCert() {
+  if (!lastCert) return;
+  const btn = $("#legendClose");
+  btn.disabled = true;
+  try {
+    await document.fonts.ready;
+    const blob = await drawCert(lastCert);
+    const name = `dont-push_${lastCert.grade}_certificate.png`;
+    const file = new File([blob], name, { type: "image/png" });
+    const touch = matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "누르지 마시오 인증서",
+        text: `나 ${GRADES[lastCert.grade].label} 뽑음${lastCert.rank ? ` (전체 ${lastCert.rank}번째)` : ""} → ${location.origin}${location.pathname}` });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      later(() => URL.revokeObjectURL(a.href), 2000);
+      btn.textContent = "저장 완료!"; later(() => (btn.textContent = "인증서 저장하기"), 1800);
+    }
+  } catch (e) { /* 공유창 취소 등 */ }
+  btn.disabled = false;
+}
+$("#legendClose").onclick = shareCert;
 $("#legendX").onclick = closeCert;
+$("#legendSkip").onclick = closeCert;
