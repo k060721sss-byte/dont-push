@@ -200,7 +200,23 @@ function tick() {
   else { ctx.clearRect(0, 0, innerWidth, innerHeight); ticking = false; }
 }
 
+/* 🏅 전체 유저 중 몇 번째 발견인지 세기 (무료 카운터 Abacus: https://abacus.jasoncameron.dev)
+   등급이 공개되는 순간 +1, 인증서에 "전체 N번째" 표시. ?admin·?test는 세지 않고 현재 값만 봄.
+   실패하거나 4초 넘게 걸리면 줄을 숨김 (게임은 그대로). 6개월 동안 아무도 안 뽑으면 카운터가 사라짐. */
+const RANK_API = "https://abacus.jasoncameron.dev";
+const RANK_NS = "k06-dontpush";
+function countFind(grade) {
+  const mode = ADMIN || TEST_GRADE ? "get" : "hit";
+  const ctl = new AbortController();
+  later(() => ctl.abort(), 4000);
+  return fetch(`${RANK_API}/${mode}/${RANK_NS}/${grade}`, { signal: ctl.signal, cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => (d && Number.isFinite(d.value) ? { n: d.value, dry: mode === "get" } : null))
+    .catch(() => null);
+}
+
 function legendary() {
+  const rank = countFind("legend");
   const gold = ["#d49a00", "#f6c22b", "#1a1a1a", "#e03a1e", "#ffffff"];
   document.body.classList.add("festival");
   stamp("전설", "var(--legend)");
@@ -215,18 +231,19 @@ function legendary() {
   }
   emojiRain("👑", 15);
   setTimeout(() => showCert({
-    grade: "legend", title: "당신은<br>1,000명 중 1명", seal: "전설<br>인증",
+    grade: "legend", title: "당신은<br>1,000명 중 1명", seal: "전설<br>인증", rank,
   }), 2100);
 }
 
 // 신화 결과 공개: 어두운 배경 + 신화 도장 + 폭죽 + 인증서 (영화 연출이 끝난 뒤 부름)
 function mythic() {
+  const rank = countFind("mythic");
   document.body.classList.add("void");
   stamp("신화", "var(--mythic)"); snd("stamp");
   fireworks(16, ["#c2185b", "#ff5fa2", "#ffffff", "#00e5ff", "#f6c22b"]);
   emojiRain("💎", 15);
   setTimeout(() => showCert({
-    grade: "mythic", title: "당신은<br>10,000명 중 1명", seal: "신화<br>인증",
+    grade: "mythic", title: "당신은<br>10,000명 중 1명", seal: "신화<br>인증", rank,
   }), 1500);
 }
 
@@ -502,8 +519,17 @@ function mythGodHand() {
 }
 
 // 전설·신화 공용 인증서 카드
-function showCert({ grade, title, seal }) {
+function showCert({ grade, title, seal, rank }) {
   const sheet = $("#legend .sheet");
+  const badge = $("#certRank");
+  badge.hidden = true;
+  if (rank) rank.then(r => {
+    if (!r || !$("#legend").classList.contains("open")) return;
+    badge.innerHTML = r.dry
+      ? `[테스트] 지금까지 ${r.n.toLocaleString()}명 발견 · 기록 안 함`
+      : `전체 유저 중 <b>${r.n.toLocaleString()}</b>번째 ${GRADES[grade].label} 발견자`;
+    badge.hidden = false;
+  });
   sheet.style.setProperty("--c", GRADES[grade].color);
   $("#certKicker").textContent = `CERTIFICATE · ${GRADES[grade].label} 등급`;
   $("#certTitle").innerHTML = title;
