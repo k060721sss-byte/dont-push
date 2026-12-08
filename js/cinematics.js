@@ -539,7 +539,8 @@ function showCert({ grade, title, seal, rank }) {
   $("#certTitle").innerHTML = title;
   $("#certSeal").innerHTML = seal;
   $("#legendStat").innerHTML =
-    `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.<br>아래 버튼으로 인증서를 챙겨가세요.`;
+    `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.`;
+  $("#certDate").textContent = certDay(lastCert.date);
   $("#legend").classList.add("open");
 }
 function closeCert() {
@@ -548,6 +549,9 @@ function closeCert() {
   document.body.classList.remove("festival", "void");
   if (pendingMilestone) { const n = pendingMilestone; pendingMilestone = 0; later(() => celebrate(n), 300); }
 }
+
+const certDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+const CERT_ISSUER = "5분만 버튼확률심의위원회 위원장";
 
 /* 📸 인증서를 이미지(1080×1350)로 그려서 공유창(폰) 또는 PNG 저장(PC) */
 function drawCert(c) {
@@ -580,21 +584,31 @@ function drawCert(c) {
   g.fillStyle = ink; g.font = `40px ${F}`;
   g.fillText(`${c.count.toLocaleString()}번째 누름에서`, W / 2, y);
   g.fillText(`확률 ${CHANCE[c.grade]}%를 뚫었습니다.`, W / 2, y + 62);
-  g.font = `28px ${M}`; g.fillStyle = "#555";
-  const d = c.date;
-  g.fillText(`${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`, W / 2, y + 150);
-  // 도장
-  g.save(); g.translate(850, 1010); g.rotate(12 * Math.PI / 180);
-  g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 7;
-  g.beginPath(); g.arc(0, 0, 120, 0, Math.PI * 2); g.fill(); g.stroke();
-  g.fillStyle = "#fff"; g.font = `48px ${F}`;
-  c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => g.fillText(t, 0, (i - (a.length - 1) / 2) * 56));
+  // 수여 문구 · 날짜 · 수여자 · 직인
+  y += 160;
+  g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(150, y - 60); g.lineTo(930, y - 60); g.stroke();
+  g.textAlign = "left"; g.fillStyle = "#444"; g.font = `30px ${F}`;
+  ["위 사람은 '누르지 마시오' 버튼을 끈질기게 눌러", "희귀 등급을 발견하였기에", "이 증서를 수여합니다."]
+    .forEach((t, i) => g.fillText(t, 150, y + i * 44));
+  g.fillStyle = "#777"; g.font = `26px ${F}`; g.fillText(certDay(c.date), 150, y + 170);
+  g.fillStyle = ink; g.font = `38px ${F}`; g.fillText(CERT_ISSUER, 150, y + 225);
+  const iw = g.measureText(CERT_ISSUER).width;
+  g.save(); g.translate(150 + iw + 28, y + 220); g.rotate(-6 * Math.PI / 180); g.globalAlpha = .85;
+  g.strokeStyle = "#d0342c"; g.fillStyle = "#d0342c"; g.lineWidth = 4;
+  g.beginPath(); g.roundRect(-40, -40, 80, 80, 8); g.stroke();
+  g.textAlign = "center"; g.font = `22px ${F}`; g.fillText("5분만", 0, -13); g.fillText("之印", 0, 15);
   g.restore();
-  // 사이트 주소
-  g.fillStyle = ink; g.font = `700 34px ${F}`; g.textAlign = "left";
-  g.fillText("누르지 마시오", 150, 1110);
-  g.font = `26px ${M}`; g.fillStyle = "#555";
-  g.fillText("k060721sss-byte.github.io/dont-push", 150, 1155);
+  // 도장
+  g.save(); g.translate(860, 330); g.rotate(12 * Math.PI / 180);
+  g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 7;
+  g.beginPath(); g.arc(0, 0, 100, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = "#fff"; g.font = `42px ${F}`; g.textAlign = "center";
+  c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => g.fillText(t, 0, (i - (a.length - 1) / 2) * 50));
+  g.restore();
+  // 사이트 주소 (카드 아래 색 바탕)
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `30px ${F}`;
+  g.fillText("누르지 마시오  ·  k060721sss-byte.github.io/dont-push", W / 2, 1290);
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
 async function shareCert() {
