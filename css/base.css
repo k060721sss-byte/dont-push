@@ -237,6 +237,7 @@ body {
 .cert .issue { margin-top: 16px; text-align: center; color: #333; }
 .cert .issue::before { content: ""; display: block; width: 36px; height: 2px; margin: 0 auto 14px; background: var(--c); }
 .cert .issue p { margin: 0; font-size: 12.5px; line-height: 1.9; }
+.cert .issue .g { font-style: normal; font-weight: 700; color: var(--c); }
 .cert .issue .date { margin-top: 12px; font-size: 11px; color: #777; letter-spacing: 1px; }
 .cert .issue .org { margin-top: 10px; font-size: 12px; letter-spacing: .5px; }
 .cert .issue .chief { margin-top: 2px; font-family: var(--display); font-size: 19px; letter-spacing: 6px; color: var(--ink); }

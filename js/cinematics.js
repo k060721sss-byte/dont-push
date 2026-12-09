@@ -541,6 +541,7 @@ function showCert({ grade, title, seal, rank }) {
   $("#legendStat").innerHTML =
     `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.`;
   $("#certDate").textContent = certDay(lastCert.date);
+  $("#certGradeWord").textContent = `${GRADES[grade].label} 등급`;
   $("#legend").classList.add("open");
 }
 function closeCert() {
@@ -588,8 +589,20 @@ function drawCert(c) {
   g.fillStyle = color; g.fillRect(W / 2 - 40, y + 120, 80, 4);
   y += 180;
   g.fillStyle = "#333"; g.font = `32px ${F}`;
-  ["위 사람은 '누르지 마시오' 버튼을", "끈질기게 눌러 희귀 등급을 발견하였기에", "이 증서를 수여합니다."]
-    .forEach((t, i) => g.fillText(t, W / 2, y + i * 50));
+  g.fillText("위 사람은 '누르지 마시오' 버튼을", W / 2, y);
+  { // 둘째 줄: 등급 이름만 등급색·굵게
+    const parts = [["끈질기게 눌러 ", "#333", 32], [`${GRADES[c.grade].label} 등급`, color, 34], ["을 발견하였기에", "#333", 32]];
+    const ws = parts.map(([t, , sz]) => { g.font = `${sz}px ${F}`; return g.measureText(t).width; });
+    let x = W / 2 - ws.reduce((a, b) => a + b, 0) / 2;
+    g.textAlign = "left";
+    parts.forEach(([t, col, sz], i) => {
+      g.font = `${sz}px ${F}`; g.fillStyle = col; g.fillText(t, x, y + 50);
+      if (col !== "#333") g.fillText(t, x + 1, y + 50); // 살짝 굵게
+      x += ws[i];
+    });
+    g.textAlign = "center"; g.fillStyle = "#333"; g.font = `32px ${F}`;
+  }
+  g.fillText("이 증서를 수여합니다.", W / 2, y + 100);
   g.fillStyle = "#777"; g.font = `26px ${F}`; g.fillText(certDay(c.date), W / 2, y + 160);
   g.fillStyle = "#333"; g.font = `30px ${F}`; g.fillText(CERT_ORG, W / 2, y + 212);
   g.fillStyle = ink; g.font = `46px ${F}`;
