@@ -91,7 +91,8 @@ body {
 
 .btn-wrap { display: grid; place-items: center; padding: 34px 0 36px; }
 .housing {
-  --hs: min(67.6vw, 273px);
+  --hs: min(67.6vw, 273px, 40vh);
+  --hs: min(67.6vw, 273px, 40svh); /* 폴드 펼침 가로처럼 낮은 화면에서도 패널이 다 보이게 */
   position: relative;
   width: var(--hs); aspect-ratio: 1; border-radius: 50%;
   background: #2a2a2a; border: 3px solid var(--ink);
@@ -111,7 +112,8 @@ body {
 #btn.charging { animation: charge .09s steps(2) infinite; }
 @keyframes charge { 0% { rotate: -4deg; } 100% { rotate: 4deg; } }
 #btn {
-  --size: min(54.6vw, 221px);
+  --size: min(54.6vw, 221px, 32.3vh);
+  --size: min(54.6vw, 221px, 32.3svh);
   width: var(--size); height: var(--size); border-radius: 50%;
   border: 3px solid var(--ink); cursor: pointer; position: relative;
   background: var(--red);
@@ -140,6 +142,16 @@ body {
 #readout b { color: var(--c); }
 #readout .new { color: var(--red); font-size: 14px; }
 #readout .miss { display: block; font-size: 14px; opacity: .7; }
+
+/* 낮은 화면(폴드 펼침 가로 등): 여백 줄이기 */
+@media (max-height: 700px) {
+  #stage { padding-top: 56px; padding-bottom: 8px; }
+  .plate-label { margin-top: 12px; }
+  .btn-wrap { padding: 18px 0 20px; }
+  .housing { --hs: min(67.6vw, 273px, 37vh); --hs: min(67.6vw, 273px, 37svh); }
+  #btn { --size: min(54.6vw, 221px, 29.9vh); --size: min(54.6vw, 221px, 29.9svh); }
+  #readout { min-height: 2.6em; margin-bottom: 8px; }
+}
 
 
 /* ---------- 모달 공통 ---------- */
