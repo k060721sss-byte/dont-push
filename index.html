@@ -12,8 +12,9 @@
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-<link rel="stylesheet" href="css/base.css?v=10">
-<link rel="stylesheet" href="css/effects.css?v=10">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=11">
+<link rel="stylesheet" href="css/effects.css?v=11">
 </head>
 <body>
 
@@ -72,37 +73,48 @@
 
 <div class="overlay" id="legend"><div class="sheet">
   <button class="x-btn cert-x" id="legendX" aria-label="닫기">✕</button>
-  <div class="cert">
-    <div class="kicker" id="certKicker">CERTIFICATE · 인증서</div>
-    <h2 id="certTitle">당신은<br>1000명 중 1명</h2>
-    <div class="rank" id="certRank" hidden></div>
-    <div class="stat" id="legendStat"></div>
-    <div class="issue">
-      <p>위 사람은 '누르지 마시오' 버튼을<br>끈질기게 눌러 <em class="g" id="certGradeWord">신화 등급</em>을 발견하였기에<br>이 증서를 수여합니다.</p>
-      <div class="date" id="certDate"></div>
-      <div class="org">5분만 버튼확률심의위원회</div>
-      <div class="chief">위 원 장<i class="inkan">5분만<br>之印</i></div>
-    </div>
-    <div class="seal" id="certSeal">전설<br>인증</div>
-  </div>
+  <div class="cstage" id="cstage"><div class="crot" id="crot">
+    <i class="cedge" style="--z:-3px"></i><i class="cedge" style="--z:3px"></i>
+    <div class="cface cfront"><div class="cc">
+      <i class="cb1"></i><i class="cb2"></i>
+      <div class="cin">
+        <div class="ck" id="certKicker">CERTIFICATE OF DISCOVERY</div>
+        <h1>상 장</h1>
+        <div class="csub" id="certSub">MYTHIC GRADE · 신화 등급</div>
+        <div class="cline"></div>
+        <h2 id="certTitle">당신은<br>1000명 중 1명</h2>
+        <div class="rank" id="certRank" hidden></div>
+        <div class="stat" id="legendStat"></div>
+        <div class="cline"></div>
+        <p>위 사람은 '누르지 마시오' 버튼을 끈질기게 눌러<br><b id="certGradeWord">신화 등급</b>을 발견하였기에<br>이에 본 증서를 수여합니다.</p>
+      </div>
+      <div class="cfoot">
+        <div class="cdate"><span id="certNo">No. 0000</span><span id="certDate"></span></div>
+        <div class="csig"><b>5분만 버튼확률심의위원회</b><i></i>위 원 장</div>
+        <div class="seal" id="certSeal">전설<br>인증</div>
+      </div>
+    </div><i class="shine"></i></div>
+    <div class="cface cback"><div class="cbk"><div class="bs">5분만<br>버튼<br>확률<br>심의<br>위원회</div></div><i class="shine"></i></div>
+  </div></div>
+  <div class="chint">드래그로 돌려보세요 · 두 번 탭하면 뒤집혀요</div>
   <button class="box-btn" id="legendClose">인증서 저장하기</button>
 </div></div>
 
-<script src="js/config.js?v=10"></script>
+<script src="js/config.js?v=11"></script>
 <!-- 이벤트 (등급별 파일) -->
-<script src="events/common.js?v=10"></script>
-<script src="events/uncommon.js?v=10"></script>
-<script src="events/rare.js?v=10"></script>
-<script src="events/epic.js?v=10"></script>
-<script src="events/unique.js?v=10"></script>
-<script src="events/legend.js?v=10"></script>
-<script src="events/mythic.js?v=10"></script>
+<script src="events/common.js?v=11"></script>
+<script src="events/uncommon.js?v=11"></script>
+<script src="events/rare.js?v=11"></script>
+<script src="events/epic.js?v=11"></script>
+<script src="events/unique.js?v=11"></script>
+<script src="events/legend.js?v=11"></script>
+<script src="events/mythic.js?v=11"></script>
 <!-- 공통 도구 → 소리 → LED → 연출 → 본체 (순서 중요) -->
-<script src="js/tools.js?v=10"></script>
-<script src="js/audio.js?v=10"></script>
-<script src="js/sounds.js?v=10"></script>
-<script src="js/leds.js?v=10"></script>
-<script src="js/cinematics.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
+<script src="js/tools.js?v=11"></script>
+<script src="js/audio.js?v=11"></script>
+<script src="js/sounds.js?v=11"></script>
+<script src="js/leds.js?v=11"></script>
+<script src="js/cinematics.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
 </body>
 </html>

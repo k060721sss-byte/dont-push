@@ -529,20 +529,23 @@ function showCert({ grade, title, seal, rank }) {
   if (rank) rank.then(r => {
     if (!r || !$("#legend").classList.contains("open")) return;
     if (!r.dry) mine.rank = r.n;
+    $("#certNo").textContent = "No. " + String(r.n).padStart(4, "0");
     badge.innerHTML = r.dry
       ? `[테스트] 지금까지 ${r.n.toLocaleString()}명 발견 · 기록 안 함`
       : `전체 유저 중 <b>${r.n.toLocaleString()}</b>번째 ${GRADES[grade].label} 발견자`;
     badge.hidden = false;
   });
   sheet.style.setProperty("--c", GRADES[grade].color);
-  $("#certKicker").textContent = `CERTIFICATE · ${GRADES[grade].label} 등급`;
-  $("#certTitle").innerHTML = title;
+  $("#certSub").textContent = `${grade.toUpperCase()} GRADE · ${GRADES[grade].label} 등급`;
+  $("#certNo").textContent = "No. ----";
+  $("#certTitle").innerHTML = title.replace(/(1명)$/, "<b>$1</b>");
   $("#certSeal").innerHTML = seal;
   $("#legendStat").innerHTML =
     `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.`;
   $("#certDate").textContent = certDay(lastCert.date);
   $("#certGradeWord").textContent = `${GRADES[grade].label} 등급`;
   $("#legend").classList.add("open");
+  cert3d.open();
 }
 function closeCert() {
   if (!$("#legend").classList.contains("open")) return;
@@ -554,75 +557,64 @@ function closeCert() {
 const certDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
 const CERT_ORG = "5분만 버튼확률심의위원회";
 
-/* 📸 인증서를 이미지(1080×1350)로 그려서 공유창(폰) 또는 PNG 저장(PC) */
-function drawCert(c) {
-  const W = 1080, H = 1350, cv = document.createElement("canvas");
-  cv.width = W; cv.height = H;
-  const g = cv.getContext("2d"), css = getComputedStyle(document.documentElement);
-  const color = css.getPropertyValue("--" + c.grade).trim() || "#d49a00";
-  const ink = "#1a1a1a", F = '"Galmuri11", "Do Hyeon", sans-serif', M = '"Space Mono", monospace';
-  g.fillStyle = color; g.fillRect(0, 0, W, H);
-  // 종이 카드
-  g.fillStyle = ink; g.fillRect(90, 110, 920, 1120);
-  g.fillStyle = "#fffaf0"; g.fillRect(70, 90, 920, 1120);
-  g.strokeStyle = ink; g.lineWidth = 6; g.strokeRect(70, 90, 920, 1120);
-  g.setLineDash([18, 12]); g.lineWidth = 4; g.strokeRect(110, 130, 840, 1040); g.setLineDash([]);
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = ink;
-  g.font = `700 30px ${M}`;
-  g.fillText(`CERTIFICATE · ${GRADES[c.grade].label} 등급`, W / 2, 205);
-  g.font = `92px ${F}`;
-  c.title.split(/<br\s*\/?>/).forEach((t, i) => g.fillText(t, W / 2, 330 + i * 110));
-  let y = 560;
-  if (c.rank) { // 순번 배지
+/* 📸 인증서를 고급 상장 이미지로 그려서 공유창(폰) 또는 PNG 저장(PC). 모달과 같은 방향(가로/세로) */
+function drawCert(c, portrait) {
+  const DW = portrait ? 794 : 1123, DH = portrait ? 1123 : 794, S = 1.6, m = portrait ? 1.05 : .86;
+  const cv = document.createElement("canvas");
+  cv.width = DW * S; cv.height = DH * S;
+  const g = cv.getContext("2d"); g.scale(S, S);
+  const GOLD = "#b8924a", NAVY = "#14213d", SERIF = '"Noto Serif KR","Nanum Myeongjo",serif', CG = '"Cormorant Garamond",serif';
+  const bg = g.createRadialGradient(DW / 2, DH / 2, 0, DW / 2, DH / 2, Math.hypot(DW, DH) / 2);
+  bg.addColorStop(0, "#fffdf6"); bg.addColorStop(1, "#f6efdc");
+  g.fillStyle = bg; g.fillRect(0, 0, DW, DH);
+  g.strokeStyle = GOLD; g.lineWidth = 3; g.strokeRect(26, 26, DW - 52, DH - 52);
+  g.lineWidth = 1; g.strokeRect(40, 40, DW - 80, DH - 80);
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const T = (txt, y, font, col, ls = "0px", x = DW / 2) => { g.font = font; g.fillStyle = col; g.letterSpacing = ls; g.fillText(txt, x + parseFloat(ls) / 2, y); g.letterSpacing = "0px"; };
+  const rule = y => { const l = g.createLinearGradient(DW / 2 - 130, 0, DW / 2 + 130, 0); l.addColorStop(0, "#b8924a00"); l.addColorStop(.5, GOLD); l.addColorStop(1, "#b8924a00"); g.fillStyle = l; g.fillRect(DW / 2 - 130, y, 260, 1); };
+  let y = portrait ? 120 : 70;
+  T("CERTIFICATE OF DISCOVERY", y, `700 ${20 * m}px ${CG}`, GOLD, "10px");
+  y += 80 * m; T("상 장", y, `900 ${76 * m}px ${SERIF}`, NAVY, "26px");
+  y += 72 * m; T(`${c.grade.toUpperCase()} GRADE · ${GRADES[c.grade].label} 등급`, y, `500 ${22 * m}px ${CG}`, "#14213db3", "6px");
+  y += 36 * m; rule(y);
+  const [l1, l2] = c.title.split(/<br\s*\/?>/);
+  y += 56 * m; T(l1, y, `600 ${46 * m}px ${SERIF}`, NAVY);
+  y += 68 * m;
+  { const mt = l2.match(/^(.*?)(1명)$/) || [0, l2, ""];
+    g.font = `600 ${46 * m}px ${SERIF}`; const w1 = g.measureText(mt[1]).width;
+    g.font = `900 ${64 * m}px ${SERIF}`; const w2 = g.measureText(mt[2]).width;
+    let x = DW / 2 - (w1 + w2) / 2; g.textAlign = "left";
+    g.font = `600 ${46 * m}px ${SERIF}`; g.fillStyle = NAVY; g.fillText(mt[1], x, y);
+    g.font = `900 ${64 * m}px ${SERIF}`; g.fillStyle = GOLD; g.fillText(mt[2], x + w1, y - 2 * m);
+    g.textAlign = "center"; }
+  y += 54 * m;
+  if (c.rank) {
     const txt = `전체 유저 중 ${c.rank.toLocaleString()}번째 ${GRADES[c.grade].label} 발견자`;
-    g.font = `44px ${F}`;
-    const w = g.measureText(txt).width + 80;
-    g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 5;
-    g.beginPath(); g.roundRect(W / 2 - w / 2, y - 45, w, 90, 45); g.fill(); g.stroke();
-    g.fillStyle = "#fff"; g.fillText(txt, W / 2, y + 2);
-    y += 120;
+    g.font = `600 ${20 * m}px ${SERIF}`; const w = g.measureText(txt).width + 36;
+    g.fillStyle = NAVY; g.beginPath(); g.roundRect(DW / 2 - w / 2, y - 18 * m, w, 36 * m, 18 * m); g.fill();
+    T(txt, y + 1, `600 ${20 * m}px ${SERIF}`, "#f3d98b"); y += 50 * m;
   }
-  g.fillStyle = ink; g.font = `40px ${F}`;
-  g.fillText(`${c.count.toLocaleString()}번째 누름에서`, W / 2, y);
-  g.fillText(`확률 ${CHANCE[c.grade]}%를 뚫었습니다.`, W / 2, y + 62);
-  // 수여 문구 · 날짜 · 수여자 · 직인 (상장처럼 가운데 정렬)
-  g.fillStyle = color; g.fillRect(W / 2 - 40, y + 120, 80, 4);
-  y += 180;
-  g.fillStyle = "#333"; g.font = `32px ${F}`;
-  g.fillText("위 사람은 '누르지 마시오' 버튼을", W / 2, y);
-  { // 둘째 줄: 등급 이름만 등급색·굵게
-    const parts = [["끈질기게 눌러 ", "#333", 32], [`${GRADES[c.grade].label} 등급`, color, 34], ["을 발견하였기에", "#333", 32]];
-    const ws = parts.map(([t, , sz]) => { g.font = `${sz}px ${F}`; return g.measureText(t).width; });
-    let x = W / 2 - ws.reduce((a, b) => a + b, 0) / 2;
-    g.textAlign = "left";
-    parts.forEach(([t, col, sz], i) => {
-      g.font = `${sz}px ${F}`; g.fillStyle = col; g.fillText(t, x, y + 50);
-      if (col !== "#333") g.fillText(t, x + 1, y + 50); // 살짝 굵게
-      x += ws[i];
-    });
-    g.textAlign = "center"; g.fillStyle = "#333"; g.font = `32px ${F}`;
-  }
-  g.fillText("이 증서를 수여합니다.", W / 2, y + 100);
-  g.fillStyle = "#777"; g.font = `26px ${F}`; g.fillText(certDay(c.date), W / 2, y + 160);
-  g.fillStyle = "#333"; g.font = `30px ${F}`; g.fillText(CERT_ORG, W / 2, y + 212);
-  g.fillStyle = ink; g.font = `46px ${F}`;
-  g.letterSpacing = "14px"; g.fillText("위 원 장", W / 2, y + 266);
-  const iw = g.measureText("위 원 장").width; g.letterSpacing = "0px";
-  g.save(); g.translate(W / 2 + iw / 2 + 36, y + 262); g.rotate(-8 * Math.PI / 180); g.globalAlpha = .85;
-  g.strokeStyle = "#d0342c"; g.fillStyle = "#d0342c"; g.lineWidth = 4;
-  g.beginPath(); g.roundRect(-38, -38, 76, 76, 8); g.stroke();
-  g.font = `21px ${F}`; g.fillText("5분만", 0, -12); g.fillText("之印", 0, 15);
-  g.restore();
-  // 도장
-  g.save(); g.translate(860, 290); g.rotate(12 * Math.PI / 180);
-  g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 7;
-  g.beginPath(); g.arc(0, 0, 100, 0, Math.PI * 2); g.fill(); g.stroke();
-  g.fillStyle = "#fff"; g.font = `42px ${F}`; g.textAlign = "center";
-  c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => g.fillText(t, 0, (i - (a.length - 1) / 2) * 50));
-  g.restore();
-  // 사이트 주소 (카드 아래 색 바탕)
-  g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `30px ${F}`;
-  g.fillText("누르지 마시오  ·  k060721sss-byte.github.io/dont-push", W / 2, 1290);
+  T(`${c.count.toLocaleString()}번째 누름에서`, y, `400 ${20 * m}px ${SERIF}`, NAVY);
+  T(`확률 ${CHANCE[c.grade]}%를 뚫었습니다.`, y + 34 * m, `400 ${20 * m}px ${SERIF}`, NAVY);
+  y += 70 * m; rule(y);
+  y += 50 * m;
+  const P = [["위 사람은 '누르지 마시오' 버튼을 끈질기게 눌러", 0], [`${GRADES[c.grade].label} 등급을 발견하였기에`, 1], ["이에 본 증서를 수여합니다.", 0]];
+  P.forEach(([t, bold], i) => T(t, y + i * 36 * m, `${bold ? 700 : 400} ${19 * m}px ${SERIF}`, "#14213dd9"));
+  // 하단: 번호·날짜 / 수여자 / 금박 인장
+  const fy = DH - 50 - 60, sealX = DW - 90 - 60, sigY = portrait ? fy - 120 : fy - 14;
+  g.textAlign = "left";
+  T(c.rank ? "No. " + String(c.rank).padStart(4, "0") : "No. ----", fy + 14, `500 20px ${CG}`, GOLD, "4px", 90);
+  g.textAlign = "left"; T(certDay(c.date), fy + 40, `400 16px ${SERIF}`, NAVY, "0px", 90);
+  g.textAlign = "center";
+  T(CERT_ORG, sigY - 8, `900 ${22 * (portrait ? 1.1 : 1)}px ${SERIF}`, NAVY, "3px", DW / 2);
+  g.fillStyle = NAVY; g.fillRect(DW / 2 - 120, sigY + 12, 240, 1);
+  T("위 원 장", sigY + 36, `400 16px ${SERIF}`, NAVY, "4px", DW / 2);
+  g.save(); g.shadowColor = "#0004"; g.shadowBlur = 10; g.shadowOffsetY = 4;
+  const sg = g.createRadialGradient(sealX - 20, fy - 22, 4, sealX, fy, 62); sg.addColorStop(0, "#f3d98b"); sg.addColorStop(.6, GOLD); sg.addColorStop(1, "#8a6a2c");
+  g.fillStyle = sg; g.beginPath(); g.arc(sealX, fy, 60, 0, Math.PI * 2); g.fill(); g.restore();
+  g.strokeStyle = "#fff6"; g.lineWidth = 3; g.beginPath(); g.arc(sealX, fy, 56, 0, Math.PI * 2); g.stroke();
+  c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => T(t, fy + (i - (a.length - 1) / 2) * 29, `900 22px ${SERIF}`, "#fff8e0", "0px", sealX));
+  T("누르지 마시오  ·  k060721sss-byte.github.io/dont-push", DH - 52, `400 12px ${SERIF}`, "#14213d80");
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
 async function shareCert() {
@@ -630,8 +622,9 @@ async function shareCert() {
   const btn = $("#legendClose");
   btn.disabled = true;
   try {
-    await document.fonts.ready;
-    const blob = await drawCert(lastCert);
+    await Promise.all(['900 76px "Noto Serif KR"', '600 46px "Noto Serif KR"', '400 20px "Noto Serif KR"', '700 20px "Cormorant Garamond"']
+      .map(f => document.fonts.load(f, "상장가나다1명").catch(() => 0)));
+    const blob = await drawCert(lastCert, $("#legend .sheet").classList.contains("portrait"));
     const name = `dont-push_${lastCert.grade}_certificate.png`;
     const file = new File([blob], name, { type: "image/png" });
     const touch = matchMedia("(pointer: coarse)").matches;
@@ -649,3 +642,45 @@ async function shareCert() {
 }
 $("#legendClose").onclick = shareCert;
 $("#legendX").onclick = closeCert;
+
+
+/* 🎴 인증서 3D 카드: 드래그로 돌리기·두 번 탭하면 뒤집기·휠 확대. 움직일 때만 그림 (가볍게) */
+const cert3d = (() => {
+  const rot = $("#crot"), sheet = $("#legend .sheet"), shines = [...document.querySelectorAll("#legend .shine")];
+  let rx = -6, ry = -10, vx = 0, vy = 0, drag = false, lx = 0, ly = 0, tgt = null, run = false, zoom = 1, base = 1, tapT = 0, moved = 0;
+  const W = () => (sheet.classList.contains("portrait") ? 794 : 1123), H = () => (sheet.classList.contains("portrait") ? 1123 : 794);
+  function fit() {
+    sheet.classList.toggle("portrait", innerWidth < innerHeight);
+    const sh = innerHeight - 150;
+    sheet.style.setProperty("--sh", sh + "px");
+    base = Math.min(1, (innerWidth - 40) / W(), (sh - 30) / H());
+    kick();
+  }
+  function draw() {
+    rot.style.transform = `translateZ(0) scale(${base * zoom}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    const sx = Math.sin(ry * Math.PI / 180) * 30 + "%";
+    for (const e of shines) e.style.setProperty("--sx", sx);
+  }
+  function step() {
+    if (tgt !== null) { ry += (tgt - ry) * .15; if (Math.abs(tgt - ry) < .3) { ry = tgt; tgt = null; } }
+    else if (!drag) { ry += vy; rx += vx; vy *= .93; vx *= .93; rx += (-6 - rx) * .04; }
+    rx = Math.max(-60, Math.min(60, rx)); draw();
+    const idle = !drag && tgt === null && Math.abs(vy) < .05 && Math.abs(vx) < .05 && Math.abs(rx + 6) < .2;
+    if (idle) run = false; else requestAnimationFrame(step);
+  }
+  function kick() { if (!run) { run = true; requestAnimationFrame(step); } }
+  rot.addEventListener("pointerdown", e => { drag = true; moved = 0; lx = e.clientX; ly = e.clientY; tgt = null; rot.setPointerCapture(e.pointerId); kick(); });
+  rot.addEventListener("pointermove", e => {
+    if (!drag) return;
+    vy = (e.clientX - lx) * .35; vx = -(e.clientY - ly) * .25; moved += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
+    ry += vy; rx += vx; lx = e.clientX; ly = e.clientY;
+  });
+  rot.addEventListener("pointerup", () => {
+    drag = false;
+    if (moved < 8) { const n = Date.now(); if (n - tapT < 350) { tgt = (Math.round(ry / 180) + 1) * 180; tapT = 0; } else tapT = n; }
+    kick();
+  });
+  addEventListener("wheel", e => { if ($("#legend").classList.contains("open")) { zoom = Math.max(.5, Math.min(1.6, zoom * (e.deltaY < 0 ? 1.06 : .94))); kick(); } }, { passive: true });
+  addEventListener("resize", () => { if ($("#legend").classList.contains("open")) fit(); });
+  return { open() { rx = -6; ry = -10; vx = vy = 0; tgt = null; zoom = 1; fit(); } };
+})();
