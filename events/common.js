@@ -40,14 +40,6 @@ addEvents("common", [
       later(() => burst(r.left + r.width / 2, r.top + r.height * .45, ["#bfe3ff", "#e6f4ff", "#ffffff"], 26, [2, 6], 4, [25, 45]), 120);
     } },
 
-  { id: "goat",    emoji: "🐐", name: "염소 난입",      desc: "어디선가 염소가 지나간다",
-    detail: "염소가 지나갔다. 왜 왔는지, 어디로 가는지 아무도 모른다. 염소 자신도 모른다. 이것이 바로 인생이다.",
-    run: () => { walkAcross("🐐", 2600, 1); snd("goat", { at: 700 }); } },
-
-  { id: "cat",     emoji: "🐈", name: "고양이 출몰",    desc: "고양이가 슬쩍 지나간다",
-    detail: "고양이가 화면을 가로질렀다. 버튼에는 관심도 없었다. 당신이 수백 번 누른 버튼을 고양이는 한 번 쳐다보지도 않았다. 이것이 고양이다.",
-    run: () => { walkAcross("🐈", 3000, -1); snd("meow", { at: 900 }); } },
-
   { id: "squeak",  emoji: "🧸", name: "삑삑이",         desc: "버튼에서 장난감 소리가 난다",
     detail: "버튼이 '삑' 소리를 냈다. 수십 년간 버튼 공학자들이 숨겨온 비밀, 이 버튼의 진짜 정체는 강아지 장난감이었다.",
     run: () => {
@@ -135,13 +127,15 @@ addEvents("common", [
       "오늘의 행운의 숫자: " + rand(1, 100).toFixed(0), "생각보다 잘하고 있다", "물을 한 잔 마셔라",
     ])); } },
 
-  { id: "ducks",   emoji: "🦆", name: "오리 행진",      desc: "꽥꽥꽥 줄지어 간다",
-    detail: "오리 세 마리가 줄지어 지나갔다. 엄마 오리는 맨 앞, 막내는 맨 뒤. 이 행진을 본 당신은 이제 오리 가족의 명예 구성원이다.",
-    run: () => { [0, 350, 700].forEach((ms, i) => later(() => { walkAcross("🦆", 3000, 1).style.fontSize = (64 - i * 14) + "px"; snd("squeak", { vol: .5, rate: 1.2 + i * .15 }); }, ms)); } },
-
-  { id: "snail",   emoji: "🐌", name: "달팽이",         desc: "아주… 천천히… 지나간다",
-    detail: "달팽이가 화면을 건넜다. 6초 걸렸다. 달팽이 세계에서는 음속 돌파 수준이다. 당신은 역사적인 기록의 증인이다.",
-    run: () => { walkAcross("🐌", 6000, -1); setHint("…천천히 가도 괜찮아"); } },
+  { id: "critter", emoji: "🦆", name: "동물 지나감",    desc: "누군가 화면을 가로지른다",
+    detail: "동물이 화면을 가로질렀다. 염소일 때도, 고양이일 때도, 오리 가족이나 달팽이일 때도 있다. 왜 왔는지, 어디로 가는지 아무도 모른다. 동물 자신도 모른다. 이것이 바로 인생이다.",
+    run: () => {
+      const v = pick(["goat", "cat", "ducks", "snail"]);
+      if (v === "goat") { walkAcross("🐐", 2600, 1); snd("goat", { at: 700 }); }
+      else if (v === "cat") { walkAcross("🐈", 3000, -1); snd("meow", { at: 900 }); }
+      else if (v === "snail") { walkAcross("🐌", 6000, -1); setHint("…천천히 가도 괜찮아"); }
+      else [0, 350, 700].forEach((ms, i) => later(() => { walkAcross("🦆", 3000, 1).style.fontSize = (64 - i * 14) + "px"; snd("squeak", { vol: .5, rate: 1.2 + i * .15 }); }, ms));
+    } },
 
   { id: "wink",    emoji: "😉", name: "윙크",           desc: "버튼이 윙크를 했다",
     detail: "버튼이 당신에게 윙크를 보냈다. 이 의미가 무엇인지는 아무도 모른다. 하지만 오늘 밤 잠들기 전에 계속 생각날 것이다.",
