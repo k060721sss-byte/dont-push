@@ -1,8 +1,13 @@
 /* 레어 등급 이벤트 — 새 이벤트는 이 목록에 추가 (형식은 js/config.js의 "이벤트 등록" 설명 참고) */
 addEvents("rare", [
   { id: "rain",   emoji: "🌧️", name: "이모지 비",       desc: "하늘에서 뭔가 쏟아진다",
-    detail: "하늘에서 이모지가 쏟아졌다. 기상청 예보에는 없었다. 우산은 소용없다. 이건 기상 현상이 아니라 기적이다.",
-    run: () => { snd("rain", { vol: .7 }); emojiRain(pick(["🍕", "🐸", "💩", "🍌", "👀", "🦆"]), 40); } },
+    detail: "하늘에서 뭔가가 쏟아졌다. 이모지일 때도, 첫눈일 때도, 0과 1일 때도 있다. 기상청 예보에는 없었다. 우산은 소용없다. 이건 기상 현상이 아니라 기적이다.",
+    run: () => {
+      const v = pick(["emoji", "snow", "matrix"]);
+      if (v === "snow") { snd("glint", { vol: .4, rate: .8 }); emojiRain("❄️", 36); screenFilterFor("saturate(.6) brightness(1.05)", 3000); }
+      else if (v === "matrix") { veil("rgba(0,20,0,.82)", 3000, 34); emojiRain("0", 22); emojiRain("1", 22); for (let i = 0; i < 8; i++) tone(rand(800, 1600), .04, { vol: .04, at: i * .15 }); }
+      else { snd("rain", { vol: .7 }); emojiRain(pick(["🍕", "🐸", "💩", "🍌", "👀", "🦆"]), 40); }
+    } },
 
   { id: "flip",    emoji: "🙃", name: "세상 뒤집기",     desc: "3초간 화면이 뒤집힌다",
     detail: "세상이 뒤집혔다. 사실 뒤집힌 건 화면이 아니라 당신일 수도 있다. 이 점을 깊이 생각하면 잠이 안 온다.",
@@ -38,14 +43,6 @@ addEvents("rare", [
         { translate: "0 120vh", offset: .46 }, { translate: "0 -8px" }], { duration: 2000, easing: "ease-in-out" });
       snd("whistle_fall", { at: 1000, vol: .6 }); snd("thud", { at: 1950 });
     } },
-
-  { id: "snow",    emoji: "❄️", name: "첫눈",           desc: "펑펑 눈이 온다",
-    detail: "눈이 내렸다. 계절과 상관없이 내렸다. 이 첫눈을 같이 본 사람과 이어진다는 전설이 있다. 지금 옆에 누가 있는지 확인해보라.",
-    run: () => { snd("glint", { vol: .4, rate: .8 }); emojiRain("❄️", 36); screenFilterFor("saturate(.6) brightness(1.05)", 3000); } },
-
-  { id: "matrix",  emoji: "💚", name: "매트릭스",       desc: "세상이 코드로 보인다",
-    detail: "세상이 0과 1로 보였다. 당신은 깨달았다. 이 버튼도, 이 화면도, 사실은 다 코드였다는 것을(실제로 그렇다).",
-    run: () => { veil("rgba(0,20,0,.82)", 3000, 34); emojiRain("0", 22); emojiRain("1", 22); for (let i = 0; i < 8; i++) tone(rand(800, 1600), .04, { vol: .04, at: i * .15 }); } },
 
   { id: "zoom",    emoji: "🔎", name: "확대",           desc: "버튼이 화면을 가득 채운다",
     detail: "버튼이 화면을 가득 채웠다. 이렇게 가까이서 본 건 처음일 것이다. 모공이 보였다면 착각이다. 버튼에는 모공이 없다.",
