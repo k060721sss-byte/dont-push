@@ -519,12 +519,16 @@ function mythGodHand() {
 }
 
 // 전설·신화 공용 인증서 카드
+let lastCert = null; // 인증서 이미지로 저장할 때 쓰는 정보
 function showCert({ grade, title, seal, rank }) {
   const sheet = $("#legend .sheet");
   const badge = $("#certRank");
   badge.hidden = true;
+  lastCert = { grade, title, seal, count: save.count, rank: null, date: new Date() };
+  const mine = lastCert;
   if (rank) rank.then(r => {
     if (!r || !$("#legend").classList.contains("open")) return;
+    if (!r.dry) mine.rank = r.n;
     badge.innerHTML = r.dry
       ? `[테스트] 지금까지 ${r.n.toLocaleString()}명 발견 · 기록 안 함`
       : `전체 유저 중 <b>${r.n.toLocaleString()}</b>번째 ${GRADES[grade].label} 발견자`;
@@ -535,7 +539,9 @@ function showCert({ grade, title, seal, rank }) {
   $("#certTitle").innerHTML = title;
   $("#certSeal").innerHTML = seal;
   $("#legendStat").innerHTML =
-    `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.<br>스크린샷으로 남겨두세요.`;
+    `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.`;
+  $("#certDate").textContent = certDay(lastCert.date);
+  $("#certGradeWord").textContent = `${GRADES[grade].label} 등급`;
   $("#legend").classList.add("open");
 }
 function closeCert() {
@@ -544,5 +550,102 @@ function closeCert() {
   document.body.classList.remove("festival", "void");
   if (pendingMilestone) { const n = pendingMilestone; pendingMilestone = 0; later(() => celebrate(n), 300); }
 }
-$("#legendClose").onclick = closeCert;
+
+const certDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+const CERT_ORG = "5분만 버튼확률심의위원회";
+
+/* 📸 인증서를 이미지(1080×1350)로 그려서 공유창(폰) 또는 PNG 저장(PC) */
+function drawCert(c) {
+  const W = 1080, H = 1350, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"), css = getComputedStyle(document.documentElement);
+  const color = css.getPropertyValue("--" + c.grade).trim() || "#d49a00";
+  const ink = "#1a1a1a", F = '"Galmuri11", "Do Hyeon", sans-serif', M = '"Space Mono", monospace';
+  g.fillStyle = color; g.fillRect(0, 0, W, H);
+  // 종이 카드
+  g.fillStyle = ink; g.fillRect(90, 110, 920, 1120);
+  g.fillStyle = "#fffaf0"; g.fillRect(70, 90, 920, 1120);
+  g.strokeStyle = ink; g.lineWidth = 6; g.strokeRect(70, 90, 920, 1120);
+  g.setLineDash([18, 12]); g.lineWidth = 4; g.strokeRect(110, 130, 840, 1040); g.setLineDash([]);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = ink;
+  g.font = `700 30px ${M}`;
+  g.fillText(`CERTIFICATE · ${GRADES[c.grade].label} 등급`, W / 2, 205);
+  g.font = `92px ${F}`;
+  c.title.split(/<br\s*\/?>/).forEach((t, i) => g.fillText(t, W / 2, 330 + i * 110));
+  let y = 560;
+  if (c.rank) { // 순번 배지
+    const txt = `전체 유저 중 ${c.rank.toLocaleString()}번째 ${GRADES[c.grade].label} 발견자`;
+    g.font = `44px ${F}`;
+    const w = g.measureText(txt).width + 80;
+    g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 5;
+    g.beginPath(); g.roundRect(W / 2 - w / 2, y - 45, w, 90, 45); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.fillText(txt, W / 2, y + 2);
+    y += 120;
+  }
+  g.fillStyle = ink; g.font = `40px ${F}`;
+  g.fillText(`${c.count.toLocaleString()}번째 누름에서`, W / 2, y);
+  g.fillText(`확률 ${CHANCE[c.grade]}%를 뚫었습니다.`, W / 2, y + 62);
+  // 수여 문구 · 날짜 · 수여자 · 직인 (상장처럼 가운데 정렬)
+  g.fillStyle = color; g.fillRect(W / 2 - 40, y + 120, 80, 4);
+  y += 180;
+  g.fillStyle = "#333"; g.font = `32px ${F}`;
+  g.fillText("위 사람은 '누르지 마시오' 버튼을", W / 2, y);
+  { // 둘째 줄: 등급 이름만 등급색·굵게
+    const parts = [["끈질기게 눌러 ", "#333", 32], [`${GRADES[c.grade].label} 등급`, color, 34], ["을 발견하였기에", "#333", 32]];
+    const ws = parts.map(([t, , sz]) => { g.font = `${sz}px ${F}`; return g.measureText(t).width; });
+    let x = W / 2 - ws.reduce((a, b) => a + b, 0) / 2;
+    g.textAlign = "left";
+    parts.forEach(([t, col, sz], i) => {
+      g.font = `${sz}px ${F}`; g.fillStyle = col; g.fillText(t, x, y + 50);
+      if (col !== "#333") g.fillText(t, x + 1, y + 50); // 살짝 굵게
+      x += ws[i];
+    });
+    g.textAlign = "center"; g.fillStyle = "#333"; g.font = `32px ${F}`;
+  }
+  g.fillText("이 증서를 수여합니다.", W / 2, y + 100);
+  g.fillStyle = "#777"; g.font = `26px ${F}`; g.fillText(certDay(c.date), W / 2, y + 160);
+  g.fillStyle = "#333"; g.font = `30px ${F}`; g.fillText(CERT_ORG, W / 2, y + 212);
+  g.fillStyle = ink; g.font = `46px ${F}`;
+  g.letterSpacing = "14px"; g.fillText("위 원 장", W / 2, y + 266);
+  const iw = g.measureText("위 원 장").width; g.letterSpacing = "0px";
+  g.save(); g.translate(W / 2 + iw / 2 + 36, y + 262); g.rotate(-8 * Math.PI / 180); g.globalAlpha = .85;
+  g.strokeStyle = "#d0342c"; g.fillStyle = "#d0342c"; g.lineWidth = 4;
+  g.beginPath(); g.roundRect(-38, -38, 76, 76, 8); g.stroke();
+  g.font = `21px ${F}`; g.fillText("5분만", 0, -12); g.fillText("之印", 0, 15);
+  g.restore();
+  // 도장
+  g.save(); g.translate(860, 290); g.rotate(12 * Math.PI / 180);
+  g.fillStyle = color; g.strokeStyle = ink; g.lineWidth = 7;
+  g.beginPath(); g.arc(0, 0, 100, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = "#fff"; g.font = `42px ${F}`; g.textAlign = "center";
+  c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => g.fillText(t, 0, (i - (a.length - 1) / 2) * 50));
+  g.restore();
+  // 사이트 주소 (카드 아래 색 바탕)
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `30px ${F}`;
+  g.fillText("누르지 마시오  ·  k060721sss-byte.github.io/dont-push", W / 2, 1290);
+  return new Promise(r => cv.toBlob(r, "image/png"));
+}
+async function shareCert() {
+  if (!lastCert) return;
+  const btn = $("#legendClose");
+  btn.disabled = true;
+  try {
+    await document.fonts.ready;
+    const blob = await drawCert(lastCert);
+    const name = `dont-push_${lastCert.grade}_certificate.png`;
+    const file = new File([blob], name, { type: "image/png" });
+    const touch = matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "누르지 마시오 인증서",
+        text: `나 ${GRADES[lastCert.grade].label} 뽑음${lastCert.rank ? ` (전체 ${lastCert.rank}번째)` : ""} → ${location.origin}${location.pathname}` });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      later(() => URL.revokeObjectURL(a.href), 2000);
+      btn.textContent = "저장 완료!"; later(() => (btn.textContent = "인증서 저장하기"), 1800);
+    }
+  } catch (e) { /* 공유창 취소 등 */ }
+  btn.disabled = false;
+}
+$("#legendClose").onclick = shareCert;
 $("#legendX").onclick = closeCert;
