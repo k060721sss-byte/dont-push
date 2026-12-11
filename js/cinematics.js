@@ -614,7 +614,7 @@ function drawCert(c, portrait) {
   g.fillStyle = sg; g.beginPath(); g.arc(sealX, fy, 60, 0, Math.PI * 2); g.fill(); g.restore();
   g.strokeStyle = "#fff6"; g.lineWidth = 3; g.beginPath(); g.arc(sealX, fy, 56, 0, Math.PI * 2); g.stroke();
   c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => T(t, fy + (i - (a.length - 1) / 2) * 29, `900 22px ${SERIF}`, "#fff8e0", "0px", sealX));
-  T("누르지 마시오  ·  k060721sss-byte.github.io/dont-push", DH - 52, `400 12px ${SERIF}`, "#14213d80");
+  T("누르지 마시오  ·  5bunman.kr/dont-push", DH - 52, `400 12px ${SERIF}`, "#14213d80");
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
 async function shareCert() {

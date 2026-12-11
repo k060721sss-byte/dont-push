@@ -2,7 +2,7 @@
 
 누를 때마다 무작위 이벤트가 터지는 장난 버튼 사이트. 빌드 없는 순수 HTML/CSS/JS.
 
-- 배포: GitHub Pages. 저장소 `k060721sss-byte/dont-push`, 주소 https://k060721sss-byte.github.io/dont-push/
+- 배포: GitHub Pages. 저장소 `k060721sss-byte/dont-push`, 주소 https://5bunman.kr/dont-push/ (구 k060721sss-byte.github.io/dont-push/, 자동 이동)
   - `main`에 push하면 1~2분 뒤 반영. push는 사용자가 "배포해줘"라고 할 때만.
 - 사용자와는 한국어로 대화.
 
