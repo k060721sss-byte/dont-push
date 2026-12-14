@@ -15,6 +15,29 @@ function shake() {
 function setScale(s) { btn.style.transform = `scale(${s})`; }
 function setHint(text) { $("#hint").textContent = text; }
 
+// 연출 이모지를 누르면(탭) 팡 터짐. 터지면 true
+function tappable(el) {
+  el.style.pointerEvents = "auto"; el.style.cursor = "pointer"; el.style.touchAction = "none";
+  el.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const emoji = el.textContent, size = parseFloat(getComputedStyle(el).fontSize) || 30;
+    el.remove();
+    snd("bubble", { vol: .5, rate: rand(.9, 1.4) });
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement("div");
+      p.textContent = emoji;
+      Object.assign(p.style, { position: "fixed", left: x + "px", top: y + "px", fontSize: size * .45 + "px",
+        zIndex: 45, pointerEvents: "none", translate: "-50% -50%" });
+      document.body.appendChild(p);
+      const a = (i / 6) * Math.PI * 2 + rand(-.3, .3), d = rand(30, 70);
+      p.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.3)`, opacity: 0 }],
+        { duration: 450, easing: "ease-out" }).finished.then(() => p.remove(), () => p.remove());
+    }
+  });
+}
+
 function emojiRain(emoji, n) {
   for (let i = 0; i < n; i++) {
     const el = document.createElement("div");
@@ -24,6 +47,7 @@ function emojiRain(emoji, n) {
     el.style.animationDuration = rand(1.8, 3.5) + "s";
     el.style.animationDelay = rand(0, 1) + "s";
     document.body.appendChild(el);
+    tappable(el);
     setTimeout(() => el.remove(), 5000);
   }
 }
@@ -57,6 +81,7 @@ function runaway(ms) {
   }, ms);
 }
 function dodge() {
+  if (!btn.classList.contains("runaway")) return;
   snd("dodge", { vol: .6, rate: rand(.9, 1.15) });
   const r = btn.getBoundingClientRect();
   btn.style.left = rand(8, innerWidth - r.width - 8) + "px";
@@ -140,7 +165,7 @@ function walkAcross(emoji, ms = 2600, dir = 1) {
   el.textContent = emoji;
   Object.assign(el.style, { position: "fixed", bottom: "4vh", left: "0", zIndex: 40, fontSize: "64px",
     pointerEvents: "none", lineHeight: 1 });
-  document.body.appendChild(el);
+  document.body.appendChild(el); tappable(el);
   const from = dir > 0 ? "-90px" : "calc(100vw + 10px)", to = dir > 0 ? "calc(100vw + 10px)" : "-90px";
   const flip = dir > 0 ? -1 : 1;   // 이모지는 대부분 왼쪽을 봄 → 오른쪽으로 갈 땐 좌우 반전
   el.animate([
@@ -161,6 +186,7 @@ function popUp(emoji, n = 8, ms = 1400) {
     Object.assign(el.style, { position: "fixed", bottom: "-60px", left: rand(5, 90) + "vw", zIndex: 40,
       fontSize: rand(30, 52) + "px", pointerEvents: "none" });
     document.body.appendChild(el);
+    tappable(el);
     el.animate([
       { translate: "0 0", opacity: 1 },
       { translate: `0 -${rand(30, 55)}vh`, opacity: 1, offset: .7 },
