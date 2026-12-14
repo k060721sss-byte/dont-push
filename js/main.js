@@ -92,9 +92,13 @@ function checkMilestone(grade) {
   later(() => celebrate(n), ["epic", "unique"].includes(grade) ? 1600 : 250);
 }
 
+// 휴대폰: 도망 중에 손가락이 닿으면 대부분 도망 (가끔은 잡힘). 도망간 터치는 눌림으로 치지 않음
+let dodged = false;
 btn.addEventListener("pointerdown", (e) => {
-  if (Date.now() < runawayUntil && e.pointerType !== "mouse" && Math.random() < 0.5) { dodge(); e.preventDefault(); }
+  dodged = false;
+  if (Date.now() < runawayUntil && e.pointerType !== "mouse" && Math.random() < 0.8) { dodged = true; dodge(); e.preventDefault(); }
 });
+btn.addEventListener("click", (e) => { if (dodged) { dodged = false; e.stopImmediatePropagation(); } }, true);
 
 let busy = false; // 룰렛 도는 동안은 추가 입력 무시
 btn.addEventListener("click", () => {
