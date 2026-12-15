@@ -34,7 +34,7 @@ function boardSubmit(keepalive) {
   const body = { p_id: boardMe.id, p_secret: boardMe.secret, p_nick: boardMe.nick, p_presses: save.count, p_found: boardFound() };
   const sig = `${body.p_nick}|${body.p_presses}|${body.p_found}`;
   if (sig === boardSent) return Promise.resolve({ ok: true });
-  return boardCall("board_submit", body, keepalive).then((r) => { if (r && r.ok) boardSent = sig; return r; });
+  return boardCall("dontpush_submit", body, keepalive).then((r) => { if (r && r.ok) boardSent = sig; return r; });
 }
 function boardLater() { if (!boardTimer) boardTimer = setTimeout(() => boardSubmit(), 8000); }
 
@@ -53,7 +53,7 @@ function boardRender() {
   document.querySelectorAll("#board .tab").forEach((t) => t.classList.toggle("on", t.dataset.by === boardBy));
   $("#boardList").innerHTML = `<li class="msg">불러오는 중…</li>`;
   const by = boardBy;
-  boardSubmit().then(() => boardCall("board_top", { p_by: by, p_id: boardMe.id })).then((d) => {
+  boardSubmit().then(() => boardCall("dontpush_top", { p_by: by, p_id: boardMe.id })).then((d) => {
     if (by !== boardBy) return;
     if (!d) { $("#boardList").innerHTML = `<li class="msg">순위를 못 불러왔어요. 잠시 뒤 다시.</li>`; return; }
     const rows = d.top.map((r) => boardRow(r, total)).join("");
