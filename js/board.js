@@ -93,8 +93,16 @@ function boardCheer(from, to, passed) {
     <div class="ru-t">${top ? "👑 1등 등극. 이제 당신이 쫓기는 쪽" : passed ? `'${boardEsc(passed)}' 제치고 올라왔다!` : "순위 상승!"}</div></div>`;
   document.body.appendChild(el);
   const colors = top ? ["#d49a00", "#f6c22b", "#ffffff", "#1a1a1a"] : ["#e03a1e", "#f6c22b", "#1a1a1a", "#ffffff", "#1f5fd6"];
-  fireworks(top ? 12 : 7, colors);
-  if (window.confetti) confetti({ particleCount: top ? 220 : 120, spread: 100, origin: { y: .6 }, colors });
+  fireworks(top ? 16 : 10, colors);
+  if (window.confetti) {   // 가운데 한 방 + 양옆에서 계속 뿌리기
+    confetti({ particleCount: top ? 260 : 160, spread: 110, startVelocity: 45, origin: { y: .6 }, colors });
+    const end = Date.now() + (top ? 2400 : 1600);
+    (function side() {
+      confetti({ particleCount: 7, angle: 60, spread: 60, origin: { x: 0, y: .8 }, colors });
+      confetti({ particleCount: 7, angle: 120, spread: 60, origin: { x: 1, y: .8 }, colors });
+      if (Date.now() < end) requestAnimationFrame(side);
+    })();
+  }
   sfx.milestone(); snd("cheer"); buzz([40, 40, 40, 40, 160]);
   later(() => el.remove(), 2800);
 }
