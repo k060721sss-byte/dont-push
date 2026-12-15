@@ -15,8 +15,8 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=12">
-<link rel="stylesheet" href="css/effects.css?v=12">
+<link rel="stylesheet" href="css/base.css?v=13">
+<link rel="stylesheet" href="css/effects.css?v=13">
 </head>
 <body>
 
@@ -27,6 +27,7 @@
   </div>
   <div class="top-right">
     <button class="box-btn icon" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+    <button class="box-btn icon" id="boardBtn" aria-label="랭킹" hidden>🏆</button>
     <button class="box-btn" id="dexBtn">도감 0/0</button>
   </div>
 </div>
@@ -68,6 +69,22 @@
   </div>
 </div></div>
 
+<div class="overlay" id="board"><div class="sheet">
+  <div class="sheet-head">랭킹 <button class="x-btn" id="boardClose">✕</button></div>
+  <div class="sheet-body">
+    <form id="boardForm" autocomplete="off">
+      <p>닉네임을 정하면 내 기록이 랭킹에 올라가요.</p>
+      <div class="row"><input id="boardNick" maxlength="12" placeholder="닉네임 (12글자까지)"><button class="box-btn" type="submit">등록</button></div>
+      <div class="err" id="boardErr"></div>
+    </form>
+    <div class="mine" id="boardMine" hidden>내 닉네임 <b id="boardNickNow"></b> <button class="link-btn" id="boardEdit" type="button">바꾸기</button></div>
+    <div class="tabs"><button class="tab" data-by="presses">누른 횟수 순</button><button class="tab" data-by="found">도감 순</button></div>
+    <div class="board-head"><span>순위</span><span>닉네임</span><span>누른 횟수</span><span>도감</span></div>
+    <ol id="boardList"></ol>
+    <div class="board-foot" id="boardTotal"></div>
+  </div>
+</div></div>
+
 <div class="overlay" id="card"><div class="sheet">
   <div class="sheet-head"><span id="cardNo"></span> <button class="x-btn" id="cardClose">✕</button></div>
   <div id="cardBody"></div>
@@ -102,21 +119,22 @@
   <button class="box-btn" id="legendClose">인증서 저장하기</button>
 </div></div>
 
-<script src="js/config.js?v=12"></script>
+<script src="js/config.js?v=13"></script>
 <!-- 이벤트 (등급별 파일) -->
-<script src="events/common.js?v=12"></script>
-<script src="events/uncommon.js?v=12"></script>
-<script src="events/rare.js?v=12"></script>
-<script src="events/epic.js?v=12"></script>
-<script src="events/unique.js?v=12"></script>
-<script src="events/legend.js?v=12"></script>
-<script src="events/mythic.js?v=12"></script>
+<script src="events/common.js?v=13"></script>
+<script src="events/uncommon.js?v=13"></script>
+<script src="events/rare.js?v=13"></script>
+<script src="events/epic.js?v=13"></script>
+<script src="events/unique.js?v=13"></script>
+<script src="events/legend.js?v=13"></script>
+<script src="events/mythic.js?v=13"></script>
 <!-- 공통 도구 → 소리 → LED → 연출 → 본체 (순서 중요) -->
-<script src="js/tools.js?v=12"></script>
-<script src="js/audio.js?v=12"></script>
-<script src="js/sounds.js?v=12"></script>
-<script src="js/leds.js?v=12"></script>
-<script src="js/cinematics.js?v=12"></script>
-<script src="js/main.js?v=12"></script>
+<script src="js/tools.js?v=13"></script>
+<script src="js/audio.js?v=13"></script>
+<script src="js/sounds.js?v=13"></script>
+<script src="js/leds.js?v=13"></script>
+<script src="js/cinematics.js?v=13"></script>
+<script src="js/main.js?v=13"></script>
+<script src="js/board.js?v=13"></script>
 </body>
 </html>
