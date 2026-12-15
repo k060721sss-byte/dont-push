@@ -318,3 +318,26 @@ body {
   .box-btn { font-size: 14px; padding: 6px 9px; }
   .box-btn.icon { padding: 6px 7px; }
 }
+
+/* 첫 화면 (닉네임 받기) */
+#gate { z-index: 120; }
+#gate .sheet { max-width: 360px; background: #fff; }
+#gate .tape { height: 16px; }
+#gate h2 { font: 400 26px var(--display); margin: 0 0 4px; text-align: center; }
+#gate .sub { text-align: center; font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+#gateList { list-style: none; margin: 0; padding: 0; }
+#gateList li { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px; align-items: center; padding: 6px 8px; border: 2.5px solid var(--ink); margin-bottom: 5px; font-size: 14px; background: var(--paper); }
+#gateList .rk { font: 700 14px var(--mono); text-align: center; }
+#gateList .nk { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#gateList .pr { font: 13px var(--mono); }
+#gateList li.empty { border-style: dashed; background: #fff; color: var(--red); }
+#gateList li.empty .nk { font-weight: 400; }
+#gateList li.msg { display: block; text-align: center; border-style: dashed; opacity: .7; }
+#gate .total { text-align: right; font: 12px var(--mono); opacity: .6; margin: 2px 0 14px; min-height: 14px; }
+#gateForm label { font-size: 13px; font-weight: 700; }
+#gateForm .row { display: flex; gap: 8px; margin-top: 4px; }
+#gateNick { flex: 1; min-width: 0; font: 18px var(--body); padding: 8px 10px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink); }
+#gateForm .err { min-height: 18px; font-size: 13px; color: var(--red); margin-top: 4px; }
+#gate .go { width: 100%; margin-top: 4px; background: var(--red); color: #fff; font-size: 18px; padding: 10px; }
+#gateSkip { display: block; margin: 12px auto 0; }
+#gateSkip[hidden] { display: none; }

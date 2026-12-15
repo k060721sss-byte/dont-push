@@ -38,6 +38,103 @@ function boardSubmit(keepalive) {
 }
 function boardLater() { if (!boardTimer) boardTimer = setTimeout(() => boardSubmit(), 8000); }
 
+// 순위 조회 (누른 횟수 순). 화면 위 내 순위 칩·첫 화면이 같이 씀
+function boardTop(by) { return boardCall("dontpush_top", { p_by: by || "presses", p_id: boardMe.id }); }
+
+// 🎲 닉네임 추천 (12글자 이하)
+const NICK_A = ["참을성없는", "손이빠른", "말안듣는", "심심한", "퇴근못한", "눈치없는", "배고픈", "졸린", "용감한", "수상한", "삐딱한", "중독된", "검지센", "멈출수없는"];
+const NICK_B = ["너구리", "고양이", "오리", "감자", "펭귄", "다람쥐", "두더지", "고슴도치", "판다", "햄스터", "수달", "부엉이", "문어", "카피바라"];
+const boardRandNick = () => pick(NICK_A) + pick(NICK_B);
+
+// 닉네임 등록 (랭킹판·첫 화면 공용). 결과: { ok } 또는 { err: 문구 }
+function boardRegister(nick) {
+  nick = String(nick).replace(/\s+/g, " ").trim();
+  if (nick.length < 1 || nick.length > 12) return Promise.resolve({ err: "닉네임은 1~12글자" });
+  if (!BOARD_SEND) return Promise.resolve({ err: "테스트·운영자 모드에선 등록 안 돼요" });
+  const old = boardMe.nick;
+  boardMe.nick = nick; boardSent = "";
+  return boardSubmit().then((r) => {
+    if (r && r.ok) { boardPersist(); boardChipLater(0); return { ok: true }; }
+    boardMe.nick = old;
+    return { err: !r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "taken" ? "이미 누가 쓰는 닉네임이에요" : "지금은 등록이 안 돼요. 잠시 뒤 다시.", net: !r };
+  });
+}
+
+// 🏆 순위 감시: 화면엔 아무것도 안 띄우고, 순위가 오르면 크게 축하
+let boardRank = 0, boardChipT = 0, boardChipAt = 0;
+function boardChip() {
+  boardChipT = 0; boardChipAt = Date.now();
+  if (!boardMe.nick) return;
+  boardTop("presses").then((d) => {
+    if (!d || !d.me) return;
+    const rank = d.me.rank;
+    if (boardRank && rank < boardRank) {
+      const passed = d.top.find((r) => r.rank > rank && !r.me);   // 방금 제친 사람 (바로 아래)
+      boardCheer(boardRank, rank, passed && passed.nick);
+    }
+    boardRank = rank;
+  });
+}
+// 너무 자주 묻지 않게 최소 12초 간격
+function boardChipLater(ms) {
+  if (boardChipT) return;
+  const wait = ms != null ? ms : Math.max(0, 12000 - (Date.now() - boardChipAt));
+  boardChipT = setTimeout(() => boardSubmit().then(boardChip), wait);
+}
+
+// 🎉 순위 상승 축하: 이벤트·인증서가 끝난 뒤에 화면 가득
+function boardCheer(from, to, passed) {
+  if (busy || $("#legend").classList.contains("open")) return later(() => boardCheer(from, to, passed), 500);
+  const top = to === 1;
+  const el = document.createElement("div");
+  el.className = "rank-up" + (top ? " first" : "");
+  el.innerHTML = `<div class="ru-card"><div class="ru-k">RANK UP</div>
+    <div class="ru-n"><s>${from.toLocaleString()}위</s><b>${to.toLocaleString()}위</b></div>
+    <div class="ru-t">${top ? "👑 1등 등극. 이제 당신이 쫓기는 쪽" : passed ? `'${boardEsc(passed)}' 제치고 올라왔다!` : "순위 상승!"}</div></div>`;
+  document.body.appendChild(el);
+  const colors = top ? ["#d49a00", "#f6c22b", "#ffffff", "#1a1a1a"] : ["#e03a1e", "#f6c22b", "#1a1a1a", "#ffffff", "#1f5fd6"];
+  fireworks(top ? 16 : 10, colors);
+  if (window.confetti) {   // 가운데 한 방 + 양옆에서 계속 뿌리기
+    confetti({ particleCount: top ? 260 : 160, spread: 110, startVelocity: 45, origin: { y: .6 }, colors });
+    const end = Date.now() + (top ? 2400 : 1600);
+    (function side() {
+      confetti({ particleCount: 7, angle: 60, spread: 60, origin: { x: 0, y: .8 }, colors });
+      confetti({ particleCount: 7, angle: 120, spread: 60, origin: { x: 1, y: .8 }, colors });
+      if (Date.now() < end) requestAnimationFrame(side);
+    })();
+  }
+  sfx.milestone(); snd("cheer"); buzz([40, 40, 40, 40, 160]);
+  later(() => el.remove(), 2800);
+}
+
+// 🚪 첫 화면: 닉네임 없으면 랭킹 TOP 5 보여주고 닉네임 받기 (연결 안 되면 그냥 시작 허용)
+function boardGateRow(r) {
+  const medal = ["🥇", "🥈", "🥉"][r.rank - 1] || r.rank;
+  return `<li><span class="rk">${medal}</span><span class="nk">${boardEsc(r.nick)}</span><span class="pr">${r.presses.toLocaleString()}번</span></li>`;
+}
+function boardGate() {
+  $("#gateNick").value = boardRandNick();
+  $("#gate").classList.add("open");
+  boardTop("presses").then((d) => {
+    if (!d) { $("#gateList").innerHTML = `<li class="msg">랭킹 서버가 졸고 있어요</li>`; $("#gateSkip").hidden = false; return; }
+    const top = d.top.slice(0, 5);
+    $("#gateList").innerHTML = top.map(boardGateRow).join("") + (top.length < 5 ? `<li class="empty"><span class="rk">${top.length + 1}</span><span class="nk">← 비어 있음. 지금 들어오면 ${top.length + 1}등</span></li>` : "");
+    $("#gateTotal").textContent = d.total ? `지금 ${d.total.toLocaleString()}명이 누르는 중` : "";
+  });
+}
+$("#gateDice").onclick = () => { $("#gateNick").value = boardRandNick(); $("#gateErr").textContent = ""; };
+$("#gateForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const typed = $("#gateNick").value;
+  $("#gateErr").textContent = "등록 중…";
+  boardRegister(typed).then((r) => {
+    if (r.ok) { $("#gate").classList.remove("open"); setHint(`${boardMe.nick}, 이제 눌러봐`); return; }
+    $("#gateErr").textContent = r.err;
+    if (r.net) $("#gateSkip").hidden = false;
+  });
+});
+$("#gateSkip").onclick = () => $("#gate").classList.remove("open");
+
 // 화면
 let boardBy = "presses";
 function boardRow(r, total) {
@@ -66,16 +163,10 @@ function boardOpen() { $("#boardForm").dataset.edit = ""; $("#boardNick").value 
 
 $("#boardForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const nick = $("#boardNick").value.replace(/\s+/g, " ").trim();
-  if (nick.length < 1 || nick.length > 12) { $("#boardErr").textContent = "닉네임은 1~12글자"; return; }
-  if (!BOARD_SEND) { $("#boardErr").textContent = "테스트·운영자 모드에선 등록 안 돼요"; return; }
-  const old = boardMe.nick;
-  boardMe.nick = nick; boardSent = "";
   $("#boardErr").textContent = "등록 중…";
-  boardSubmit().then((r) => {
-    if (r && r.ok) { boardPersist(); $("#boardErr").textContent = ""; $("#boardForm").dataset.edit = ""; boardRender(); return; }
-    boardMe.nick = old;
-    $("#boardErr").textContent = !r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "taken" ? "이미 누가 쓰는 닉네임이에요" : "지금은 등록이 안 돼요. 잠시 뒤 다시.";
+  boardRegister($("#boardNick").value).then((r) => {
+    if (r.ok) { $("#boardErr").textContent = ""; $("#boardForm").dataset.edit = ""; boardRender(); }
+    else $("#boardErr").textContent = r.err;
   });
 });
 $("#boardEdit").onclick = () => { $("#boardForm").dataset.edit = "1"; $("#boardNick").value = boardMe.nick; boardRender(); $("#boardNick").focus(); };
@@ -87,8 +178,10 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") $("#boar
 
 if (BOARD_ON) {
   $("#boardBtn").hidden = false;
-  btn.addEventListener("click", boardLater);
-  $("#resetBtn").addEventListener("click", boardLater);
+  btn.addEventListener("click", () => { boardLater(); boardChipLater(); });
+  $("#resetBtn").addEventListener("click", () => { boardLater(); boardRank = 0; boardChipLater(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) boardSubmit(true); });
   boardSubmit();
+  if (boardMe.nick) boardChip();
+  else if (BOARD_SEND) boardGate();
 }
