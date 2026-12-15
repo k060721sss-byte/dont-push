@@ -1,8 +1,8 @@
 // 🏆 랭킹판: 닉네임 + 누른 횟수 + 도감 수를 Supabase에 올리고 순위를 보여줌. main 다음에 불러옴
 // DB 만들기: supabase/board.sql 을 Supabase SQL Editor에서 실행.
 // 아래 두 값이 비어 있으면 랭킹 버튼이 숨겨지고 아무것도 보내지 않음.
-const BOARD_URL = "";   // 예: "https://abcd1234.supabase.co"
-const BOARD_KEY = "";   // Project Settings → API Keys 의 publishable(또는 anon) 키. 공개돼도 되는 키
+const BOARD_URL = "https://ggmfpxghefqoidxmfshr.supabase.co";
+const BOARD_KEY = "sb_publishable_gz6UzBNDq4B6FNfLDlUsEg_V0ocdHpn";   // 공개돼도 되는 publishable 키
 
 const BOARD_ON = !!(BOARD_URL && BOARD_KEY);
 const BOARD_SAVE = "dont-push-board";
