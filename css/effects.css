@@ -296,3 +296,21 @@ body.quake { animation: quake .5s steps(10) 1; }
   background: radial-gradient(ellipse 35% 45% at 50% 50%, rgba(0,0,0,.92), rgba(0,0,0,.6) 55%, transparent 75%); filter: blur(20px); }
 .pause-icon { position: fixed; left: 50%; top: 22%; translate: -50% -50%; z-index: 70; pointer-events: none; font-size: clamp(60px, 22vw, 140px);
   color: #fff; text-shadow: 0 0 20px rgba(0,0,0,.6); animation: bubbleIn .2s ease-out; }
+
+/* 🏆 랭킹 순위 상승 축하 (js/board.js boardCheer) */
+.rank-up { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: none; background: rgba(26,26,26,.35); animation: ruBg 2.8s ease forwards; }
+.ru-card {
+  background: var(--yellow); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink);
+  padding: 22px 30px 20px; text-align: center; min-width: min(82vw, 320px); rotate: -3deg;
+  animation: ruPop 2.8s cubic-bezier(.3,1.5,.5,1) forwards;
+}
+.ru-k { font: 700 16px var(--mono); letter-spacing: 6px; }
+.ru-n { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin: 4px 0; font-family: var(--display); }
+.ru-n s { font-size: 26px; opacity: .45; }
+.ru-n b { font-size: 64px; font-weight: 400; color: var(--red); line-height: 1.1; animation: ruNum .5s .35s cubic-bezier(.3,1.8,.5,1) both; }
+.ru-t { font-size: 18px; font-weight: 700; }
+.rank-up.first .ru-card { background: #1a1a1a; color: #f6c22b; box-shadow: 10px 10px 0 #d49a00; }
+.rank-up.first .ru-n b { color: #f6c22b; }
+@keyframes ruBg { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ruPop { 0% { scale: .2; opacity: 0; } 12% { scale: 1.08; opacity: 1; } 18%, 85% { scale: 1; opacity: 1; } 100% { scale: .9; opacity: 0; } }
+@keyframes ruNum { from { scale: 2.2; opacity: 0; } to { scale: 1; opacity: 1; } }

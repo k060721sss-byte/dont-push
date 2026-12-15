@@ -60,27 +60,19 @@ function boardRegister(nick) {
   });
 }
 
-// 🏆 화면 위 내 순위 칩: "12위 · 11위까지 34번". 순위가 오르면 반짝
+// 🏆 순위 감시: 화면엔 아무것도 안 띄우고, 순위가 오르면 크게 축하
 let boardRank = 0, boardChipT = 0, boardChipAt = 0;
 function boardChip() {
   boardChipT = 0; boardChipAt = Date.now();
   if (!boardMe.nick) return;
   boardTop("presses").then((d) => {
     if (!d || !d.me) return;
-    const me = d.me, list = d.top, chip = $("#rankChip");
-    let next = "";
-    if (me.rank === 1) next = "1등 지키는 중";
-    else {
-      const above = [...list].reverse().find((r) => r.rank < me.rank);   // 바로 위 사람
-      if (above && above.presses >= me.presses) next = `${above.rank}위까지 ${(above.presses - me.presses + 1).toLocaleString()}번`;
+    const rank = d.me.rank;
+    if (boardRank && rank < boardRank) {
+      const passed = d.top.find((r) => r.rank > rank && !r.me);   // 방금 제친 사람 (바로 아래)
+      boardCheer(boardRank, rank, passed && passed.nick);
     }
-    chip.innerHTML = `<b>🏆 ${me.rank.toLocaleString()}위</b>${next ? `<span>${next}</span>` : ""}`;
-    chip.hidden = false;
-    if (boardRank && me.rank < boardRank) {
-      chip.dataset.up = `▲${boardRank - me.rank}`;
-      chip.classList.remove("up"); void chip.offsetWidth; chip.classList.add("up");
-    }
-    boardRank = me.rank;
+    boardRank = rank;
   });
 }
 // 너무 자주 묻지 않게 최소 12초 간격
@@ -88,6 +80,23 @@ function boardChipLater(ms) {
   if (boardChipT) return;
   const wait = ms != null ? ms : Math.max(0, 12000 - (Date.now() - boardChipAt));
   boardChipT = setTimeout(() => boardSubmit().then(boardChip), wait);
+}
+
+// 🎉 순위 상승 축하: 이벤트·인증서가 끝난 뒤에 화면 가득
+function boardCheer(from, to, passed) {
+  if (busy || $("#legend").classList.contains("open")) return later(() => boardCheer(from, to, passed), 500);
+  const top = to === 1;
+  const el = document.createElement("div");
+  el.className = "rank-up" + (top ? " first" : "");
+  el.innerHTML = `<div class="ru-card"><div class="ru-k">RANK UP</div>
+    <div class="ru-n"><s>${from.toLocaleString()}위</s><b>${to.toLocaleString()}위</b></div>
+    <div class="ru-t">${top ? "👑 1등 등극. 이제 당신이 쫓기는 쪽" : passed ? `'${boardEsc(passed)}' 제치고 올라왔다!` : "순위 상승!"}</div></div>`;
+  document.body.appendChild(el);
+  const colors = top ? ["#d49a00", "#f6c22b", "#ffffff", "#1a1a1a"] : ["#e03a1e", "#f6c22b", "#1a1a1a", "#ffffff", "#1f5fd6"];
+  fireworks(top ? 12 : 7, colors);
+  if (window.confetti) confetti({ particleCount: top ? 220 : 120, spread: 100, origin: { y: .6 }, colors });
+  sfx.milestone(); snd("cheer"); buzz([40, 40, 40, 40, 160]);
+  later(() => el.remove(), 2800);
 }
 
 // 🚪 첫 화면: 닉네임 없으면 랭킹 TOP 5 보여주고 닉네임 받기 (연결 안 되면 그냥 시작 허용)
@@ -117,7 +126,6 @@ $("#gateForm").addEventListener("submit", (e) => {
   });
 });
 $("#gateSkip").onclick = () => $("#gate").classList.remove("open");
-$("#rankChip").onclick = () => boardOpen();
 
 // 화면
 let boardBy = "presses";
