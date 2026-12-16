@@ -372,7 +372,7 @@ function mythGlitch() {
 }
 
 // 신화 2 · 태초의 버튼 (약 26초, 우주 서사)
-//  우주 웅웅 속 한 점 → 빨라지는 심장 → 별들이 빨려 들어감 → 1초 정적 → 빅뱅 → 흑백 은하 → 낡은 버튼 탄생 → THE BUTTON
+//  우주 웅웅 속 한 점 → 빨라지는 심장 → 별들이 빨려 들어감 → 1초 정적 → 빅뱅 → 은하 → 낡은 버튼 탄생 → THE BUTTON
 function mythBigBang() {
   return new Promise((res) => {
     mythLoad();
@@ -405,21 +405,24 @@ function mythBigBang() {
     });
     at(9600 - 680, () => k.s("braam", { vol: 1 }));
 
-    // 빅뱅: 색 없이 하얗게 터지고, 어두운 흑백 은하가 천천히 퍼짐
+    // 빅뱅: 확 터지되, 한 점에서 불덩이가 번져 나가며 은하가 열린다 (화면 전체가 갑자기 밝아지지 않게)
     at(9600, () => {
       dot.remove(); flash(); later(flash, 120);
-      k.s("explosion_far", { vol: .9 }); k.s("boom_wide", { vol: .8 });
+      k.s("explosion_far", { vol: .95 }); k.s("boom_wide", { vol: .85 });
       k.quake(); buzz([600]);
       const [x, y] = [innerWidth / 2, innerHeight / 2];
-      [0, 200, 450].forEach((d, i) => later(() => k.shock(["#fff", "#cfd6e4", "#8a93a6"][i], x, y, 1800), d));
-      burst(x, y, ["#ffffff", "#e8ecf5", "#aab3c5"], 300, [2, 15], 4, [60, 150]);
+      [0, 150, 320, 520, 760].forEach((d, i) => later(() => k.shock(["#fff", "#ffd27a", "#ff5fa2", "#7ad3ff", "#b388ff"][i], x, y, 1800), d));
+      burst(x, y, ["#ffffff", "#ffd27a", "#ff5fa2", "#7ad3ff", "#b388ff"], 420, [2, 19], 4, [60, 160]);
+      later(() => burst(x, y, ["#ffffff", "#ffd27a", "#ff9a3c"], 260, [3, 13], 5, [70, 140]), 380);
       const gal = k.div("galaxy");
-      gal.animate([{ transform: "scale(1)", filter: "grayscale(1) brightness(.35)" }, { transform: "scale(1.5)", filter: "grayscale(.55) brightness(.8)" }],
-        { duration: 16000, easing: "linear", fill: "forwards" });
+      gal.animate([{ clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(60% at 50% 50%)", offset: .5 }, { clipPath: "circle(75% at 50% 50%)" }],
+        { duration: 5500, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" });
+      gal.animate([{ filter: "brightness(2.6) saturate(.4)" }, { filter: "brightness(1.1) saturate(1.2)", offset: .35 }, { filter: "brightness(.8) saturate(1)" }],
+        { duration: 9000, easing: "ease-out", fill: "forwards" });
       ["🪐", "🌍", "🌕", "☄️", "⭐", "🌑", "🌟", "🪐", "🌏"].forEach((p, i) => {
         const el = k.div("planet", p), a = (i / 9) * Math.PI * 2 + rand(-.3, .3), dist = Math.max(innerWidth, innerHeight) * .8;
-        el.animate([{ translate: "-50% -50%", scale: 0, filter: "grayscale(1) brightness(.5)" }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.4, filter: "grayscale(.7) brightness(.8)" }],
-          { duration: rand(5000, 8000), delay: i * 250, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
+        el.animate([{ translate: "-50% -50%", scale: 0 }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.4 }],
+          { duration: rand(3500, 6500), delay: i * 200, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
       });
     });
     at(10300, () => k.s("whoosh_long", { vol: .5 }));
