@@ -12,7 +12,10 @@ function ac() {
   if (!actx) {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
-    actx = new C(); master = actx.createGain(); master.gain.value = .6;
+    // 폰은 스피커가 작아 같은 소리도 작게 들림 → 마스터를 키움 (아래 리미터가 찢어짐을 막음)
+    const phone = matchMedia("(pointer: coarse)").matches;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iOS: 무음 스위치·벨소리 볼륨 대신 미디어 볼륨으로 재생
+    actx = new C(); master = actx.createGain(); master.gain.value = phone ? .95 : .6;
     // 리미터: 큰 소리가 겹쳐도 찢어지지 않게 꼭대기만 눌러줌
     const lim = actx.createDynamicsCompressor();
     lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .25;
