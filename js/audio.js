@@ -15,24 +15,28 @@ function ac() {
     if (!C) return null;
     // 폰은 스피커가 작아 같은 소리도 작게 들림 → 마스터를 키움 (아래 리미터가 찢어짐을 막음)
     const phone = TOUCH_DEV;
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iOS: 무음 스위치·벨소리 볼륨 대신 미디어 볼륨으로 재생
+    try { if (navigator.audioSession) navigator.audioSession.type = muted ? "ambient" : "playback"; } catch (e) {}   // iOS: 무음 스위치·벨소리 볼륨 대신 미디어 볼륨으로 재생
     actx = new C(); master = actx.createGain(); master.gain.value = phone ? .95 : .6;
     // 리미터: 큰 소리가 겹쳐도 찢어지지 않게 꼭대기만 눌러줌
     const lim = actx.createDynamicsCompressor();
     lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .25;
     master.connect(lim).connect(actx.destination); master.lim = lim;
   }
-  if (actx.state === "suspended") actx.resume();
+  if (actx.state !== "running" && actx.state !== "closed") actx.resume();   // iOS는 잠금·전화 뒤 "interrupted"가 됨
   return actx;
 }
-// 아이폰 무음 스위치를 켜도 소리 나게: 소리 없는 <audio>를 계속 틀어 두면 Web Audio도 '미디어' 채널로 나감
-// (위 audioSession은 iOS 16.4+만 되고, 그마저 안 먹는 기기가 있어 함께 씀). 첫 터치 때 시작, 탭을 숨기면 멈춤.
+// 아이폰 무음 스위치를 켜도 소리 나게. iOS 16.4+는 audioSession을 "playback"으로 두면 미디어 채널로 나감.
+// 그보다 옛 iOS만 소리 없는 <audio>를 계속 틀어 같은 효과를 냄 (잠금 화면 재생 위젯이 뜨므로 꼭 필요할 때만).
+// 게임 안에서 소리를 끄면 "ambient"로 내려 다른 앱 음악을 끊지 않음. 첫 터치·소리 버튼 때 맞춤, 탭을 숨기면 멈춤.
 const IOS_DEV = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let iosKeepAlive = null;
 function iosMediaChannel() {
   if (!IOS_DEV || document.hidden) return;
-  if (muted) { if (iosKeepAlive) iosKeepAlive.pause(); return; }   // 게임 안에서 소리 끄면 다른 앱 음악을 끊지 않게
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (navigator.audioSession) {
+    try { navigator.audioSession.type = muted ? "ambient" : "playback"; } catch (e) {}
+    return;
+  }
+  if (muted) { if (iosKeepAlive) iosKeepAlive.pause(); return; }
   if (!iosKeepAlive) {
     // 0.5초짜리 무음 WAV(8kHz·8bit)를 코드로 만들어 씀 (파일 불러오기 없음 → file://에서도 동작)
     const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
@@ -340,7 +344,7 @@ const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (
 
 const soundBtn = $("#soundBtn");
 function renderSound() { soundBtn.textContent = muted ? "🔇" : "🔊"; }
-soundBtn.onclick = () => { muted = !muted; try { localStorage.setItem(SOUND_KEY, muted ? "off" : "on"); } catch (e) {} renderSound(); if (!muted) sfx.press(); };
+soundBtn.onclick = () => { muted = !muted; try { localStorage.setItem(SOUND_KEY, muted ? "off" : "on"); } catch (e) {} renderSound(); iosMediaChannel(); if (!muted) sfx.press(); };
 renderSound();
 
 // 전설 음원을 미리 디코딩 (첫 화면이 뜬 뒤에)
