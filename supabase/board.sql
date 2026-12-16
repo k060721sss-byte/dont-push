@@ -1,4 +1,5 @@
 -- 누르지 마시오 랭킹판 (Supabase → SQL Editor에 통째로 붙여넣고 Run)
+-- 기록 링크 이어하기·도감 목록 저장은 board-2-restore.sql 을 이어서 실행.
 -- 표는 아무도 직접 못 건드리고, 아래 두 함수(dontpush_submit, dontpush_top)로만 읽고 씀.
 -- 다른 게임과 같은 Supabase 프로젝트를 같이 써도 되게 이름은 전부 dontpush_ 로 시작.
 

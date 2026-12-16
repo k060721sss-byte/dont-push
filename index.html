@@ -22,8 +22,8 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=14">
-<link rel="stylesheet" href="css/effects.css?v=14">
+<link rel="stylesheet" href="css/base.css?v=15">
+<link rel="stylesheet" href="css/effects.css?v=15">
 </head>
 <body>
 
@@ -102,7 +102,13 @@
       <div class="row"><input id="boardNick" maxlength="12" placeholder="닉네임 (12글자까지)"><button class="box-btn" type="submit">등록</button></div>
       <div class="err" id="boardErr"></div>
     </form>
-    <div class="mine" id="boardMine" hidden>내 닉네임 <b id="boardNickNow"></b> <button class="link-btn" id="boardEdit" type="button">바꾸기</button></div>
+    <div class="mine" id="boardMine" hidden>내 닉네임 <b id="boardNickNow"></b> <button class="link-btn" id="boardEdit" type="button">바꾸기</button>
+      <button class="link-btn" id="boardMove" type="button">다른 기기에서 이어하기</button></div>
+    <div class="linkbox" id="boardLinkBox" hidden>
+      <p>이 링크를 다른 폰·컴퓨터에서 열면 닉네임, 누른 횟수, 도감이 그대로 이어져요. <b>남에게 주면 내 기록을 가져가요!</b></p>
+      <div class="row"><input id="boardLink" readonly><button class="box-btn" id="boardCopy" type="button">복사</button></div>
+      <div class="ok" id="boardCopied"></div>
+    </div>
     <div class="tabs"><button class="tab" data-by="presses">누른 횟수 순</button><button class="tab" data-by="found">도감 순</button></div>
     <div class="board-head"><span>순위</span><span>닉네임</span><span>누른 횟수</span><span>도감</span></div>
     <ol id="boardList"></ol>
@@ -144,22 +150,22 @@
   <button class="box-btn" id="legendClose">인증서 저장하기</button>
 </div></div>
 
-<script src="js/config.js?v=14"></script>
+<script src="js/config.js?v=15"></script>
 <!-- 이벤트 (등급별 파일) -->
-<script src="events/common.js?v=14"></script>
-<script src="events/uncommon.js?v=14"></script>
-<script src="events/rare.js?v=14"></script>
-<script src="events/epic.js?v=14"></script>
-<script src="events/unique.js?v=14"></script>
-<script src="events/legend.js?v=14"></script>
-<script src="events/mythic.js?v=14"></script>
+<script src="events/common.js?v=15"></script>
+<script src="events/uncommon.js?v=15"></script>
+<script src="events/rare.js?v=15"></script>
+<script src="events/epic.js?v=15"></script>
+<script src="events/unique.js?v=15"></script>
+<script src="events/legend.js?v=15"></script>
+<script src="events/mythic.js?v=15"></script>
 <!-- 공통 도구 → 소리 → LED → 연출 → 본체 (순서 중요) -->
-<script src="js/tools.js?v=14"></script>
-<script src="js/audio.js?v=14"></script>
-<script src="js/sounds.js?v=14"></script>
-<script src="js/leds.js?v=14"></script>
-<script src="js/cinematics.js?v=14"></script>
-<script src="js/main.js?v=14"></script>
-<script src="js/board.js?v=14"></script>
+<script src="js/tools.js?v=15"></script>
+<script src="js/audio.js?v=15"></script>
+<script src="js/sounds.js?v=15"></script>
+<script src="js/leds.js?v=15"></script>
+<script src="js/cinematics.js?v=15"></script>
+<script src="js/main.js?v=15"></script>
+<script src="js/board.js?v=15"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // 🏆 랭킹판: 닉네임 + 누른 횟수 + 도감 수를 Supabase에 올리고 순위를 보여줌. main 다음에 불러옴
-// DB 만들기: supabase/board.sql 을 Supabase SQL Editor에서 실행.
+// DB 만들기: supabase/board.sql → supabase/board-2-restore.sql 순서로 Supabase SQL Editor에서 실행.
 // 아래 두 값이 비어 있으면 랭킹 버튼이 숨겨지고 아무것도 보내지 않음.
 const BOARD_URL = "https://ggmfpxghefqoidxmfshr.supabase.co";
 const BOARD_KEY = "sb_publishable_gz6UzBNDq4B6FNfLDlUsEg_V0ocdHpn";   // 공개돼도 되는 publishable 키
@@ -23,7 +23,7 @@ function boardCall(fn, body, keepalive) {
     body: JSON.stringify(body),
   }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 }
-const boardFound = () => EVENTS.filter((e) => save.found[e.id]).length;
+const boardIds = () => EVENTS.filter((e) => save.found[e.id]).map((e) => e.id);
 const boardEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // 기록 올리기: 닉네임이 있을 때만. 누를 때마다가 아니라 몇 초 모아서 한 번
@@ -31,10 +31,10 @@ let boardSent = "", boardTimer = 0;
 function boardSubmit(keepalive) {
   clearTimeout(boardTimer); boardTimer = 0;
   if (!BOARD_ON || !BOARD_SEND || !boardMe.nick) return Promise.resolve(null);
-  const body = { p_id: boardMe.id, p_secret: boardMe.secret, p_nick: boardMe.nick, p_presses: save.count, p_found: boardFound() };
-  const sig = `${body.p_nick}|${body.p_presses}|${body.p_found}`;
+  const body = { p_id: boardMe.id, p_secret: boardMe.secret, p_nick: boardMe.nick, p_presses: save.count, p_ids: boardIds() };
+  const sig = `${body.p_nick}|${body.p_presses}|${body.p_ids.length}`;
   if (sig === boardSent) return Promise.resolve({ ok: true });
-  return boardCall("dontpush_submit", body, keepalive).then((r) => { if (r && r.ok) boardSent = sig; return r; });
+  return boardCall("dontpush_save", body, keepalive).then((r) => { if (r && r.ok) boardSent = sig; return r; });
 }
 function boardLater() { if (!boardTimer) boardTimer = setTimeout(() => boardSubmit(), 8000); }
 
@@ -56,7 +56,7 @@ function boardRegister(nick) {
   return boardSubmit().then((r) => {
     if (r && r.ok) { boardPersist(); boardChipLater(0); return { ok: true }; }
     boardMe.nick = old;
-    return { err: !r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "taken" ? "이미 누가 쓰는 닉네임이에요" : "지금은 등록이 안 돼요. 잠시 뒤 다시.", net: !r };
+    return { err: !r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "taken" ? "이미 있는 닉네임이에요. 내 거면 원래 기기의 랭킹 → '다른 기기에서 이어하기' 링크로 열어주세요" : "지금은 등록이 안 돼요. 잠시 뒤 다시.", net: !r };
   });
 }
 
@@ -135,6 +135,32 @@ $("#gateForm").addEventListener("submit", (e) => {
 });
 $("#gateSkip").onclick = () => $("#gate").classList.remove("open");
 
+// 🔗 내 기록 링크: 다른 기기에서 열면 이 기록(닉네임·누른 횟수·도감)으로 이어짐
+const boardLink = () => `${location.origin}${location.pathname}#me=${boardMe.id}.${boardMe.secret}`;
+function boardFromLink() {
+  const m = location.hash.match(/^#me=([0-9a-f-]{36})\.([0-9a-f-]{36})$/i);
+  if (!m) return null;
+  history.replaceState(null, "", location.pathname + location.search);   // 주소창에서 열쇠 지우기
+  return boardCall("dontpush_load", { p_id: m[1], p_secret: m[2] }).then((r) => {
+    if (!r || !r.ok) { setHint(r ? "링크가 맞지 않아요" : "기록을 못 불러왔어요. 잠시 뒤 링크를 다시 열어주세요"); return false; }
+    boardMe = { id: m[1], secret: m[2], nick: r.nick }; boardPersist();
+    save.count = Math.max(save.count, r.presses);
+    (r.ids || []).forEach((id) => { if (EVENTS.some((e) => e.id === id)) save.found[id] = true; });
+    persist(); prevDigits = ""; render();
+    boardSent = ""; boardRank = 0;
+    setHint(`${r.nick}, 다시 왔구나`);
+    return true;
+  });
+}
+$("#boardMove").onclick = () => { $("#boardLinkBox").hidden = !$("#boardLinkBox").hidden; $("#boardLink").value = boardLink(); $("#boardCopied").textContent = ""; };
+$("#boardCopy").onclick = () => {
+  const url = boardLink(), done = (t) => ($("#boardCopied").textContent = t);
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) return navigator.share({ title: "누르지 마시오 · 내 기록", url }).catch(() => {});
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+    .then(() => done("복사됐어요. 다른 기기에서 열어주세요"))
+    .catch(() => { $("#boardLink").select(); done("위 주소를 길게 눌러 복사하세요"); });
+};
+
 // 화면
 let boardBy = "presses";
 function boardRow(r, total) {
@@ -159,7 +185,7 @@ function boardRender() {
     $("#boardTotal").textContent = `참가 ${d.total.toLocaleString()}명`;
   });
 }
-function boardOpen() { $("#boardForm").dataset.edit = ""; $("#boardNick").value = boardMe.nick; $("#boardErr").textContent = ""; $("#board").classList.add("open"); boardRender(); }
+function boardOpen() { $("#boardLinkBox").hidden = true; $("#boardForm").dataset.edit = ""; $("#boardNick").value = boardMe.nick; $("#boardErr").textContent = ""; $("#board").classList.add("open"); boardRender(); }
 
 $("#boardForm").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -181,7 +207,9 @@ if (BOARD_ON) {
   btn.addEventListener("click", () => { boardLater(); boardChipLater(); });
   $("#resetBtn").addEventListener("click", () => { boardLater(); boardRank = 0; boardChipLater(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) boardSubmit(true); });
-  boardSubmit();
-  if (boardMe.nick) boardChip();
-  else if (BOARD_SEND) boardGate();
+  const fromLink = BOARD_SEND && boardFromLink();
+  (fromLink || Promise.resolve(false)).then(() => {
+    boardSubmit().then(boardChip);
+    if (!boardMe.nick && BOARD_SEND) boardGate();
+  });
 }

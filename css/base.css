@@ -341,3 +341,13 @@ body {
 #gate .go { width: 100%; margin-top: 4px; background: var(--red); color: #fff; font-size: 18px; padding: 10px; }
 #gateSkip { display: block; margin: 12px auto 0; }
 #gateSkip[hidden] { display: none; }
+
+/* 내 기록 링크 */
+#boardMove { display: block; margin: 6px 0 0; padding: 0; }
+#board .linkbox { background: #fff; border: 2.5px dashed var(--ink); padding: 10px; margin-bottom: 12px; font-size: 13px; }
+#board .linkbox[hidden] { display: none; }
+#board .linkbox p { margin: 0 0 8px; line-height: 1.45; }
+#board .linkbox b { color: var(--red); }
+#board .linkbox .row { display: flex; gap: 8px; }
+#boardLink { flex: 1; min-width: 0; font: 12px var(--mono); padding: 6px 8px; border: 2.5px solid var(--ink); background: var(--paper); color: var(--ink); user-select: text; }
+#board .linkbox .ok { min-height: 16px; margin-top: 4px; color: var(--uncommon); }
