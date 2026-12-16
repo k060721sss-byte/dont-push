@@ -280,7 +280,7 @@ function cineKit() {
       timers.forEach(clearTimeout); layers.forEach((el) => el.remove()); sounds.forEach((h) => h.stop(400));
       $("#stage").style.zIndex = "1"; $("#stage").style.visibility = "";
       document.body.classList.remove("quake", "glitch", "tremor");
-      btn.innerHTML = "누르지<br>마시오"; btn.classList.remove("dim", "awake"); btn.style.filter = "";
+      btn.innerHTML = "누르지<br>마시오"; btn.classList.remove("dim", "awake", "ancient"); btn.style.filter = "";
       setHint("");
     },
   };
@@ -371,8 +371,8 @@ function mythGlitch() {
   });
 }
 
-// 신화 2 · 태초의 버튼 (약 21초, 우주 서사)
-//  우주 웅웅 속 한 점 → 빨라지는 심장 → 별들이 빨려 들어감 → 1초 정적 → 빅뱅 → 은하 → 버튼 탄생 → THE BUTTON
+// 신화 2 · 태초의 버튼 (약 26초, 우주 서사)
+//  우주 웅웅 속 한 점 → 빨라지는 심장 → 별들이 빨려 들어감 → 1초 정적 → 빅뱅 → 흑백 은하 → 낡은 버튼 탄생 → THE BUTTON
 function mythBigBang() {
   return new Promise((res) => {
     mythLoad();
@@ -405,40 +405,41 @@ function mythBigBang() {
     });
     at(9600 - 680, () => k.s("braam", { vol: 1 }));
 
-    // 빅뱅
+    // 빅뱅: 색 없이 하얗게 터지고, 어두운 흑백 은하가 천천히 퍼짐
     at(9600, () => {
       dot.remove(); flash(); later(flash, 120);
       k.s("explosion_far", { vol: .9 }); k.s("boom_wide", { vol: .8 });
       k.quake(); buzz([600]);
       const [x, y] = [innerWidth / 2, innerHeight / 2];
-      [0, 150, 320, 520].forEach((d, i) => later(() => k.shock(["#fff", "#ffd27a", "#ff5fa2", "#7ad3ff"][i], x, y, 1600), d));
-      burst(x, y, ["#ffffff", "#ffd27a", "#ff5fa2", "#7ad3ff", "#b388ff"], 360, [2, 17], 4, [60, 150]);
+      [0, 200, 450].forEach((d, i) => later(() => k.shock(["#fff", "#cfd6e4", "#8a93a6"][i], x, y, 1800), d));
+      burst(x, y, ["#ffffff", "#e8ecf5", "#aab3c5"], 300, [2, 15], 4, [60, 150]);
       const gal = k.div("galaxy");
-      gal.animate([{ transform: "scale(1)" }, { transform: "scale(1.5)" }], { duration: 11000, easing: "linear", fill: "forwards" });
+      gal.animate([{ transform: "scale(1)", filter: "grayscale(1) brightness(.35)" }, { transform: "scale(1.5)", filter: "grayscale(.55) brightness(.8)" }],
+        { duration: 16000, easing: "linear", fill: "forwards" });
       ["🪐", "🌍", "🌕", "☄️", "⭐", "🌑", "🌟", "🪐", "🌏"].forEach((p, i) => {
         const el = k.div("planet", p), a = (i / 9) * Math.PI * 2 + rand(-.3, .3), dist = Math.max(innerWidth, innerHeight) * .8;
-        el.animate([{ translate: "-50% -50%", scale: 0 }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.4 }],
-          { duration: rand(2600, 4200), delay: i * 120, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
+        el.animate([{ translate: "-50% -50%", scale: 0, filter: "grayscale(1) brightness(.5)" }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.4, filter: "grayscale(.7) brightness(.8)" }],
+          { duration: rand(5000, 8000), delay: i * 250, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
       });
     });
-    at(10300, () => k.s("whoosh_long", { vol: .7 }));
-    at(11500, () => k.s("sparkle", { vol: .5 }));
-    at(12300, () => k.s("pad_glass", { vol: .6 }));
+    at(10300, () => k.s("whoosh_long", { vol: .5 }));
+    at(11800, () => k.title("시간도, 빛도 없던 곳에", 2800, "low"));
+    at(13000, () => k.s("space_hum", { vol: .55 }));
+    at(15000, () => k.s("sub_fall", { vol: .5 }));
+    at(16000, () => k.title("긴 침묵이 흘렀다", 2600, "low"));
 
-    // 버튼 탄생
-    at(13300, () => k.s("magic_cast", { vol: .85 }));
-    at(13800, () => {
-      stage.style.zIndex = "46";
-      $(".panel").animate([{ scale: "0", rotate: "-720deg", filter: "brightness(6) blur(8px)" }, { scale: "1.1", rotate: "0deg", filter: "brightness(1.6) blur(0)", offset: .8 }, { scale: "1", rotate: "0deg", filter: "none" }],
-        { duration: 2300, easing: "cubic-bezier(.2,.7,.3,1)" });
-      tone(523, 3, { type: "triangle", vol: .07, at: .5, hold: true }); tone(659, 3, { type: "triangle", vol: .06, at: .7, hold: true });
-      tone(784, 3, { type: "triangle", vol: .06, at: .9, hold: true }); tone(1047, 2.8, { type: "sine", vol: .05, at: 1.1, hold: true });
+    // 낡은 태초의 버튼 등장 (먼지 속에서 서서히)
+    at(18300, () => k.s("heart", { vol: .5, rate: .8 }));
+    at(18800, () => {
+      stage.style.zIndex = "46"; btn.classList.add("ancient");
+      $(".panel").animate([{ opacity: 0, scale: ".7", filter: "brightness(.2) blur(10px)" }, { opacity: 1, scale: "1", filter: "none" }],
+        { duration: 3600, easing: "cubic-bezier(.3,.6,.3,1)" });
     });
-    at(16300 - 680, () => k.s("braam", { vol: .85 }));
-    at(16300, () => { k.s("boom_wide", { vol: .6 }); k.shock("#ffd27a"); k.title("THE BUTTON", 3400, "huge"); buzz([200]); });
-    at(17300, () => k.title("10,000명 중 1명만 목격한 탄생", 2900, "low"));
-    at(20400, () => k.barsOut());
-    at(21000, () => { k.clean(); res(); });
+    at(21300 - 680, () => k.s("braam", { vol: .7 }));
+    at(21300, () => { k.s("boom_wide", { vol: .5 }); k.shock("#cfd6e4"); k.title("THE BUTTON", 3400, "huge"); buzz([200]); });
+    at(22300, () => k.title("10,000명 중 1명만 목격한 탄생", 2900, "low"));
+    at(25400, () => k.barsOut());
+    at(26000, () => { k.clean(); res(); });
   });
 }
 
