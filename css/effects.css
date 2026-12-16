@@ -269,7 +269,6 @@ body.quake { animation: quake .5s steps(10) 1; }
 }
 @keyframes galaxyIn { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
 @keyframes galaxySpin { to { rotate: 360deg; } }
-.planet { position: fixed; left: 50%; top: 50%; z-index: 46; font-size: 34px; pointer-events: none; line-height: 1; }
 
 /* 화면 밖의 손가락: 액정에 눌린 손가락 끝(지문 무늬) */
 .fingertip, .smudge {

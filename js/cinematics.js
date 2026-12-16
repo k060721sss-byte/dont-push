@@ -428,11 +428,6 @@ function mythBigBang() {
         gal.animate([{ filter: "brightness(2.6) saturate(.4)" }, { filter: "brightness(1.1) saturate(1.2)", offset: .35 }, { filter: "brightness(.8) saturate(1)" }],
           { duration: 9000, easing: "ease-out", fill: "forwards" });
       }
-      ["🪐", "🌍", "🌕", "☄️", "⭐", "🌑", "🌟", "🪐", "🌏"].forEach((p, i) => {
-        const el = k.div("planet", p), a = (i / 9) * Math.PI * 2 + rand(-.3, .3), dist = Math.max(innerWidth, innerHeight) * .8;
-        el.animate([{ translate: "-50% -50%", scale: 0 }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.4 }],
-          { duration: rand(3500, 6500), delay: i * 200, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
-      });
     });
     at(10300, () => k.s("whoosh_long", { vol: .5 }));
     at(11800, () => k.title("시간도, 빛도 없던 곳에", 2800, "low"));
