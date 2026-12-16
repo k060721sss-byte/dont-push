@@ -8,12 +8,13 @@ const SOUND_KEY = "mystery-button-sound";
 let muted = false;
 try { muted = localStorage.getItem(SOUND_KEY) === "off"; } catch (e) {}
 let actx, master;
+const TOUCH_DEV = matchMedia("(pointer: coarse)").matches;   // 폰·태블릿: 작은 스피커는 저음이 거의 안 들림 → 중음 겹쳐 쌓음
 function ac() {
   if (!actx) {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
     // 폰은 스피커가 작아 같은 소리도 작게 들림 → 마스터를 키움 (아래 리미터가 찢어짐을 막음)
-    const phone = matchMedia("(pointer: coarse)").matches;
+    const phone = TOUCH_DEV;
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iOS: 무음 스위치·벨소리 볼륨 대신 미디어 볼륨으로 재생
     actx = new C(); master = actx.createGain(); master.gain.value = phone ? .95 : .6;
     // 리미터: 큰 소리가 겹쳐도 찢어지지 않게 꼭대기만 눌러줌
@@ -100,7 +101,24 @@ const cine = {
       o.type = "sine"; o.frequency.setValueAtTime(i ? 52 : 60, t); o.frequency.exponentialRampToValueAtTime(32, t + .25);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(i ? .55 : .75, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
       o.connect(g); toRoom(g, .4); o.start(t); o.stop(t + .32);
+      if (TOUCH_DEV) {   // 폰 스피커용: 저음 위에 '툭' 하는 중음을 얹음
+        const o2 = a.createOscillator(), g2 = a.createGain();
+        o2.type = "triangle"; o2.frequency.setValueAtTime(i ? 150 : 175, t); o2.frequency.exponentialRampToValueAtTime(70, t + .16);
+        g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(i ? .3 : .42, t + .01); g2.gain.exponentialRampToValueAtTime(.0001, t + .2);
+        o2.connect(g2).connect(master); o2.start(t); o2.stop(t + .22);
+      }
     });
+  },
+  // 폭발 직전 차오르는 소리 (폰에서도 들리는 중·고음 위주): 위로 쓸어 올라가는 잡음 + 음정
+  riser(dur = 3.6, vol = 1) {
+    if (muted) return; const a = ac(); if (!a) return;
+    const k = TOUCH_DEV ? 1 : .45;
+    noiseF(dur, { type: "bandpass", freq: 300, to: 5200, vol: .32 * k * vol });
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(1500, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09 * k * vol, t + dur * .9); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .05);
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(600, t); f.frequency.exponentialRampToValueAtTime(5000, t + dur);
+    o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + dur + .1);
   },
   // 비상 사이렌: 왼쪽엔 치솟았다가 "요요요" 미친 듯 떠는 옐프, 오른쪽엔 "삐뽀삐뽀" 하이-로,
   // 위에는 다급한 경보 비프까지 겹쳐 정신없게. 반환값.stop()으로 끔(음이 떨어지며 꺼짐)

@@ -297,25 +297,20 @@ function mythGlitch() {
   return new Promise((res) => {
     mythLoad();
     const k = cineKit(), { at } = k, panelEl = $(".panel");
-    at(600, () => { k.s("glitch_crush", { vol: .8 }); document.body.classList.add("glitch"); buzz([60]); });
-    at(780, () => document.body.classList.remove("glitch"));
-
-    // 1막: 터미널 경고
+    // 1막: 터미널 경고 (꺼진 화면에서 곧바로 시작 — 앞에 지지직·이름 공개 없음)
     let term;
-    at(1000, () => {
-      k.div("m-black"); term = k.div("terminal");
-      k.s("drone", { vol: .55 });
-    });
+    k.div("m-black"); term = k.div("terminal");
+    k.s("drone", { vol: .55 });
     const lines = ["> 비정상 입력 감지", `> 누른 횟수: ${save.count.toLocaleString()}`, "> 원인 추적 중… ██████████ 100%",
       "> 경고: 버튼이 현실 밖으로 나가려 합니다", "> reality.exe 응답 없음"];
     let typed = "";
-    lines.forEach((ln, i) => at(1300 + i * 800, () => {
+    lines.forEach((ln, i) => at(500 + i * 800, () => {
       const keys = snd("typing", { vol: .4 });
       [...ln].forEach((ch, j) => later(() => { typed += ch; if (term) term.textContent = typed + "█"; }, j * 20));
       later(() => { typed += "\n"; keys.stop(); }, ln.length * 20 + 40);
       tone(1200, .05, { vol: .05 });
     }));
-    at(3200, () => k.s("heart", { vol: .5 }));
+    at(2600, () => k.s("heart", { vol: .5 }));
 
     // 2막: 현실이 찢어짐
     at(5600 - 680, () => k.s("braam", { vol: .9 }));
@@ -365,9 +360,11 @@ function mythGlitch() {
       k.s("boom_wide", { vol: .9 }); k.s("sub_fall", { vol: .8 });
       flash(); k.quake(); buzz([400]);
       const [x, y] = k.center();
-      k.shock("#00e5ff", x, y, 1200); later(() => k.shock("#ff5fa2", x, y, 1400), 140); later(() => k.shock("#76ff03", x, y, 1600), 300);
+      k.shock("#00e5ff", x, y, 1200); later(() => k.shock("#ff5fa2", x, y, 1400), 140); if (!PHONE) later(() => k.shock("#76ff03", x, y, 1600), 300);
       burst(x, y, ["#c2185b", "#00e5ff", "#76ff03", "#ffffff"], 200, [3, 13], 5, [50, 110]);
-      panelEl.animate([{ scale: ".02", filter: "blur(12px) contrast(3)" }, { scale: "1.08", filter: "blur(0) contrast(1)", offset: .7 }, { scale: "1", filter: "none" }],
+      panelEl.animate(PHONE   // 폰: 매 프레임 blur·contrast를 다시 그리면 버벅임 → 크기·밝기만 (GPU 처리)
+        ? [{ scale: ".02", opacity: 0 }, { scale: "1.08", opacity: 1, offset: .7 }, { scale: "1", opacity: 1 }]
+        : [{ scale: ".02", filter: "blur(12px) contrast(3)" }, { scale: "1.08", filter: "blur(0) contrast(1)", offset: .7 }, { scale: "1", filter: "none" }],
         { duration: 1000, easing: "steps(10, end)" });
       btn.innerHTML = "누르지<br>마시오";
     });
@@ -396,7 +393,7 @@ function mythBigBang() {
     }));
     // 별들이 한 점으로 빨려 들어감
     at(5900, () => {
-      k.s("riser_tone", { vol: .7 });
+      k.s("riser_tone", { vol: .7 }); cine.riser(3.6);
       for (let i = 0; i < 50; i++) {
         const st = k.div("star-dot"), a = rand(0, Math.PI * 2), d = rand(.4, .8) * Math.max(innerWidth, innerHeight);
         st.animate([{ translate: `${Math.cos(a) * d}px ${Math.sin(a) * d}px`, opacity: 0 }, { opacity: 1, offset: .2 }, { translate: "0 0", opacity: 1 }],
@@ -421,10 +418,16 @@ function mythBigBang() {
       burst(x, y, ["#ffffff", "#ffd27a", "#ff5fa2", "#7ad3ff", "#b388ff"], 420, [2, 19], 4, [60, 160]);
       later(() => burst(x, y, ["#ffffff", "#ffd27a", "#ff9a3c"], 260, [3, 13], 5, [70, 140]), 380);
       const gal = k.div("galaxy");
-      gal.animate([{ clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(60% at 50% 50%)", offset: .5 }, { clipPath: "circle(75% at 50% 50%)" }],
-        { duration: 5500, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" });
-      gal.animate([{ filter: "brightness(2.6) saturate(.4)" }, { filter: "brightness(1.1) saturate(1.2)", offset: .35 }, { filter: "brightness(.8) saturate(1)" }],
-        { duration: 9000, easing: "ease-out", fill: "forwards" });
+      if (PHONE) {   // 폰: 거대한 판의 clip-path·filter를 매 프레임 다시 그리면 버벅임 → 크기(transform)만 키워 같은 모양으로 열림
+        gal.style.borderRadius = "50%";
+        gal.animate([{ transform: "scale(.02)" }, { transform: "scale(.8)", offset: .5 }, { transform: "scale(1)" }],
+          { duration: 5500, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" });
+      } else {
+        gal.animate([{ clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(60% at 50% 50%)", offset: .5 }, { clipPath: "circle(75% at 50% 50%)" }],
+          { duration: 5500, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" });
+        gal.animate([{ filter: "brightness(2.6) saturate(.4)" }, { filter: "brightness(1.1) saturate(1.2)", offset: .35 }, { filter: "brightness(.8) saturate(1)" }],
+          { duration: 9000, easing: "ease-out", fill: "forwards" });
+      }
       ["🪐", "🌍", "🌕", "☄️", "⭐", "🌑", "🌟", "🪐", "🌏"].forEach((p, i) => {
         const el = k.div("planet", p), a = (i / 9) * Math.PI * 2 + rand(-.3, .3), dist = Math.max(innerWidth, innerHeight) * .8;
         el.animate([{ translate: "-50% -50%", scale: 0 }, { translate: `calc(-50% + ${Math.cos(a) * dist}px) calc(-50% + ${Math.sin(a) * dist}px)`, scale: 3.4 }],
@@ -479,7 +482,7 @@ function mythGodHand() {
     const tip = k.div("fingertip");
     tip.style.left = cx + "px"; tip.style.top = cy + "px";
     at(6200, () => {
-      tip.animate([{ scale: ".1", filter: "blur(40px)", opacity: 0 }, { scale: ".9", filter: "blur(16px)", opacity: .85 }],
+      tip.animate([{ scale: ".1", filter: PHONE ? "blur(16px)" : "blur(40px)", opacity: 0 }, { scale: ".9", filter: "blur(16px)", opacity: .85 }],
         { duration: 4800, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
     });
     at(6400, () => k.s("heart", { vol: .75 }));
@@ -516,7 +519,7 @@ function mythGodHand() {
     // 손가락이 물러나고 지문만 남음
     at(14800, () => {
       tip.getAnimations().forEach((a) => a.cancel());
-      tip.animate([{ scale: "1.06 1", filter: "blur(0)", opacity: .92 }, { scale: ".2", filter: "blur(40px)", opacity: 0 }], { duration: 1400, easing: "ease-in", fill: "forwards" });
+      tip.animate([{ scale: "1.06 1", filter: "blur(0)", opacity: .92 }, { scale: ".2", filter: PHONE ? "blur(16px)" : "blur(40px)", opacity: 0 }], { duration: 1400, easing: "ease-in", fill: "forwards" });
       const sm = k.div("smudge"); sm.style.left = cx + "px"; sm.style.top = cy + "px";
       k.s("whoosh_deep", { vol: .7 });
     });

@@ -90,9 +90,9 @@ body.void { background-color: #120a0e; }
 /* 신화 등장: 브라운관 꺼지듯 화면이 접힘 */
 #crt { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: none; }
 #crt.on { display: block; }
-#crt::before, #crt::after { content: ""; position: absolute; left: 0; right: 0; height: 0; background: #000; animation: crtBar .45s cubic-bezier(.7,0,.9,.5) forwards; }
-#crt::before { top: 0; } #crt::after { bottom: 0; }
-@keyframes crtBar { to { height: 50.5%; } }
+#crt::before, #crt::after { content: ""; position: absolute; left: 0; right: 0; height: 50.5%; background: #000; scale: 1 0; will-change: scale; animation: crtBar .45s cubic-bezier(.7,0,.9,.5) forwards; }
+#crt::before { top: 0; transform-origin: top; } #crt::after { bottom: 0; transform-origin: bottom; }
+@keyframes crtBar { to { scale: 1 1; } }
 #crt i { position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: #fff; box-shadow: 0 0 14px 4px #ff5fa2; opacity: 0; animation: crtLine .55s .42s forwards; }
 @keyframes crtLine { 0% { opacity: 1; transform: scaleX(1); } 70% { opacity: 1; transform: scaleX(.02); } 100% { opacity: 0; transform: scaleX(0); } }
 
@@ -225,14 +225,15 @@ body.quake { animation: quake .5s steps(10) 1; }
 
 .title-card {
   position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 76; pointer-events: none;
-  color: #fff; font-family: var(--display); font-size: clamp(26px, 8vw, 54px); text-align: center; white-space: nowrap;
+  color: #fff; font-family: var(--display); font-size: clamp(26px, 8vw, 54px); text-align: center;
+  width: max-content; max-width: calc(100vw - 24px); word-break: keep-all; overflow-wrap: anywhere;   /* 폰에서 긴 자막이 화면 밖으로 잘리지 않게 줄바꿈 */
   text-shadow: 0 0 18px rgba(255,255,255,.45), 0 2px 0 #000, 0 0 12px rgba(0,0,0,.95), 0 0 4px #000; animation: titleCard linear forwards;
 }
 .title-card.low { top: 78%; font-size: clamp(15px, 4.4vw, 24px); white-space: normal; width: calc(100vw - 32px); }
-.title-card.high { top: 17%; }
+.title-card.high { top: 17%; font-size: clamp(22px, 6.4vw, 44px); }
 .title-card.mono { font-family: var(--mono); font-weight: 700; letter-spacing: .08em; }
 .title-card.huge {
-  font-family: var(--mono); font-weight: 700; font-size: clamp(48px, 17vw, 130px);
+  font-family: var(--mono); font-weight: 700; font-size: clamp(44px, 14vw, 130px);
   background: linear-gradient(90deg, #ff5fa2, #ffffff, #00e5ff); -webkit-background-clip: text; background-clip: text; color: transparent;
   text-shadow: none; filter: drop-shadow(0 0 18px rgba(255,95,162,.7));
 }

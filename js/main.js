@@ -127,14 +127,19 @@ function playEvent(ev, record) {
     if (record) { save.found[ev.id] = true; persist(); }
     const running = ev.run({ isNew });
     // 위장 이벤트는 룰렛만 그 등급처럼 돌고, 결과 공개는 run이 직접 함
-    if (!ev.disguise) {
-      revealFx(grade);
-      showResult(ev, isNew && record, record && !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE);
-    }
-    renderDex();
+    const announce = () => {
+      if (!ev.disguise) {
+        revealFx(grade);
+        showResult(ev, isNew && record, record && !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE);
+      }
+      renderDex();
+    };
+    // 영화 연출(신화·skipIntro)은 끝난 뒤에 공개 — 연출 중에 뒤에 이름이 떠서 김새지 않게
+    const late = grade === "mythic" || ev.skipIntro;
+    if (!(late && running && running.then)) announce();
     const after = () => { busy = false; if (record) checkMilestone(grade); };
     // run이 Promise를 돌려주면 끝날 때까지 버튼 잠금
-    if (running && running.then) running.finally(after);
+    if (running && running.then) running.then(() => { if (late) announce(); }, () => {}).finally(after);
     else after();
   };
 

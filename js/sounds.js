@@ -18,22 +18,56 @@ const SFX_FILES = [
   "g_common", "g_uncommon", "g_rare", "g_epic", "g_unique", "g_mythic",
   "m_glitch", "m_off", "m_scramble", "m_drop",
 ];
-const SFX = {};
-for (const n of SFX_FILES) { const a = new Audio(`assets/sfx/${n}.mp3`); a.preload = "auto"; SFX[n] = a; }
+/* 재생 방식: http(s)로 열면 Web Audio (미리 디코딩한 버퍼 → 겹쳐 울려도 버벅임 없고, 폰에서도 볼륨이 먹음).
+   file://은 fetch가 막히니 예전처럼 <audio>로 재생. 버퍼가 아직 안 불러와졌을 때도 <audio>로 대신 재생. */
+const WEB_OK = /^https?:$/.test(location.protocol);
+const SFX = {};                       // <audio> (file:// 용)
+const KNOWN = new Set(SFX_FILES);
+const SFX_BUF = {}, sfxLoading = {};  // 이름 → 디코딩된 버퍼
+const sfxUrl = (n) => n.startsWith("my_") ? `assets/sfx/myth/${n.slice(3)}.mp3` : `assets/sfx/${n}.mp3`;
+function bufLoad(name) {
+  if (!WEB_OK || SFX_BUF[name] || sfxLoading[name]) return;
+  const a = ac(); if (!a) return;
+  sfxLoading[name] = fetch(sfxUrl(name)).then((r) => r.arrayBuffer())
+    .then((b) => new Promise((ok, no) => a.decodeAudioData(b, ok, no)))
+    .then((buf) => { SFX_BUF[name] = buf; }).catch(() => { delete sfxLoading[name]; });
+}
+if (WEB_OK) later(() => SFX_FILES.forEach(bufLoad), 1200);   // 첫 화면이 뜬 뒤에 천천히 디코딩
+else for (const n of SFX_FILES) { const a = new Audio(sfxUrl(n)); a.preload = "auto"; SFX[n] = a; }
 const sndPlaying = new Set();
 
 // 파일 하나 재생. vol 0~1, at = 몇 ms 뒤에. 반환값.stop()으로 서서히 끔
 function snd(name, { vol = 1, at = 0, rate = 1 } = {}) {
-  const h = { el: null, dead: false, stop(fade = 150) { this.dead = true; sndFade(this.el, fade); } };
-  if (muted || !SFX[name]) return h;
+  const h = {
+    el: null, src: null, gain: null, dead: false,
+    stop(fade = 150) {
+      this.dead = true;
+      if (this.gain) {
+        const t = actx.currentTime, g = this.gain.gain;
+        g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade / 1000);
+        try { this.src.stop(t + fade / 1000 + .03); } catch (e) {}
+      } else sndFade(this.el, fade);
+    },
+  };
+  if (muted || !KNOWN.has(name)) return h;
   const go = () => {
     if (h.dead || muted) return;
-    const a = SFX[name].cloneNode();   // 겹쳐 울려도 서로 끊지 않게 매번 복제
-    a.volume = Math.max(0, Math.min(1, vol));
-    a.playbackRate = rate; a.preservesPitch = false;
-    a.onended = () => sndPlaying.delete(a);
-    sndPlaying.add(a); h.el = a;
-    a.play().catch(() => sndPlaying.delete(a));
+    const a = WEB_OK && SFX_BUF[name] && ac();
+    if (a) {
+      const s = a.createBufferSource(), g = a.createGain();
+      s.buffer = SFX_BUF[name]; s.playbackRate.value = rate; g.gain.value = Math.max(0, Math.min(1, vol));
+      s.connect(g).connect(master);
+      s.onended = () => { sndPlaying.delete(h); g.disconnect(); };
+      s.start(); h.src = s; h.gain = g; sndPlaying.add(h);
+      return;
+    }
+    if (WEB_OK) bufLoad(name);   // 아직 준비 안 됨: 이번엔 <audio>로, 다음부터 버퍼로
+    const el = SFX[name] ? SFX[name].cloneNode() : new Audio(sfxUrl(name));   // 겹쳐 울려도 서로 끊지 않게 매번 복제
+    el.volume = Math.max(0, Math.min(1, vol));
+    el.playbackRate = rate; el.preservesPitch = false;
+    el.onended = () => sndPlaying.delete(h);
+    sndPlaying.add(h); h.el = el;
+    el.play().catch(() => sndPlaying.delete(h));
   };
   at ? later(go, at) : go();
   return h;
@@ -43,10 +77,10 @@ function sndFade(a, ms) {
   const step = a.volume / Math.max(1, ms / 30);
   const t = setInterval(() => {
     a.volume = Math.max(0, a.volume - step);
-    if (a.volume <= 0) { clearInterval(t); a.pause(); sndPlaying.delete(a); }
+    if (a.volume <= 0) { clearInterval(t); a.pause(); }
   }, 30);
 }
-function sndStopAll() { sndPlaying.forEach((a) => a.pause()); sndPlaying.clear(); }
+function sndStopAll() { [...sndPlaying].forEach((h) => h.stop(0)); sndPlaying.clear(); }
 
 // 소리를 끄면 재생 중인 파일도 바로 멈춤
 $("#soundBtn").addEventListener("click", () => { if (muted) sndStopAll(); });
@@ -61,8 +95,11 @@ const MYTH_FILES = [
 ];
 function mythLoad() {
   for (const n of MYTH_FILES) {
-    if (SFX["my_" + n]) continue;
-    const a = new Audio(`assets/sfx/myth/${n}.mp3`); a.preload = "auto"; a.load(); SFX["my_" + n] = a;
+    const k = "my_" + n;
+    if (KNOWN.has(k)) { bufLoad(k); continue; }
+    KNOWN.add(k);
+    if (WEB_OK) bufLoad(k);
+    else { const a = new Audio(sfxUrl(k)); a.preload = "auto"; a.load(); SFX[k] = a; }
   }
 }
 
