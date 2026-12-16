@@ -325,6 +325,7 @@ function mythGlitch() {
       document.body.classList.add("glitch"); k.quake();
       cine.rumble(3.8, .6); buzz([40, 30, 40, 30, 40, 30, 300]);
       const tears = Array.from({ length: PHONE ? 5 : 10 }, () => k.div("tear"));
+      const inv = PHONE ? k.div("inv-flash") : null;   // 폰: body 전체 필터 대신 차이 블렌드 한 장으로 색상 반전 느낌
       // 패널을 가로 조각으로 잘라 이리저리 튀게
       const r = panelEl.getBoundingClientRect(), n = PHONE ? 4 : 6;
       for (let i = 0; i < n; i++) {
@@ -338,6 +339,7 @@ function mythGlitch() {
       let n2 = 0;
       tearT = setInterval(() => {
         tears.forEach((t) => { t.style.top = rand(0, 100) + "vh"; t.style.height = rand(1, 10) + "vh"; t.style.translate = rand(-40, 40) + "px 0"; t.style.display = Math.random() < .7 ? "block" : "none"; });
+        if (inv) inv.style.display = Math.random() < .35 ? "block" : "none";
         slices.forEach((sl) => { sl.style.translate = (Math.random() < .5 ? rand(-60, 60) : 0) + "px " + rand(-6, 6) + "px"; sl.style.filter = !PHONE && Math.random() < .3 ? `hue-rotate(${rand(0, 360)}deg) saturate(3)` : ""; });
         setHint(pick(["ERR0R", "NULL", "현실 없음", "0x0000DEAD", "버튼.버튼.버튼", "Ⓔⓡⓡⓞⓡ"]));
         if (++n2 % 6 === 0) k.s(pick(["glitch_burst", "glitch_crush"]), { vol: .55, rate: rand(.8, 1.2) });
@@ -348,7 +350,7 @@ function mythGlitch() {
     // 3막: 뚝. 완전 정적 → 재부팅
     at(9400, () => {
       clearInterval(tearT); document.body.classList.remove("glitch");
-      document.querySelectorAll(".tear, .slice").forEach((t) => t.remove());
+      document.querySelectorAll(".tear, .slice, .inv-flash").forEach((t) => t.remove());
       panelEl.style.visibility = "";
       k.hush(60); k.div("m-black"); setHint("");
       k.s("power_down", { vol: .7 });

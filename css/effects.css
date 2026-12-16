@@ -347,3 +347,4 @@ body:has(#btn.ancient) .panel { filter: sepia(.7) brightness(.78) contrast(.95);
   .tear { backdrop-filter: none; background: rgba(0,229,255,.28); mix-blend-mode: normal; }
   .tear:nth-of-type(odd) { background: rgba(255,95,162,.28); }
 }
+.inv-flash { position: fixed; inset: 0; z-index: 78; background: #fff; mix-blend-mode: difference; pointer-events: none; display: none; }
