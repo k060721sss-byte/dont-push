@@ -81,6 +81,7 @@
   <div class="sheet-body">
     <h2>지금 이 버튼 랭킹</h2>
     <p class="sub">누르지 말라고 했지만, 어차피 누를 거잖아요.<br>이름이라도 남기고 누르세요.</p>
+    <div class="podium" id="gatePodium"></div>
     <ol id="gateList"><li class="msg">불러오는 중…</li></ol>
     <div class="total" id="gateTotal"></div>
     <form id="gateForm" autocomplete="off">
@@ -102,8 +103,15 @@
       <div class="row"><input id="boardNick" maxlength="12" placeholder="닉네임 (12글자까지)"><button class="box-btn" type="submit">등록</button></div>
       <div class="err" id="boardErr"></div>
     </form>
-    <div class="mine" id="boardMine" hidden>내 닉네임 <b id="boardNickNow"></b> <button class="link-btn" id="boardEdit" type="button">바꾸기</button></div>
+    <div class="mine" id="boardMine" hidden>내 닉네임 <b id="boardNickNow"></b> <button class="link-btn" id="boardEdit" type="button">바꾸기</button>
+      <button class="link-btn" id="boardMove" type="button">다른 기기에서 이어하기</button></div>
+    <div class="linkbox" id="boardLinkBox" hidden>
+      <p>이 링크를 다른 폰·컴퓨터에서 열면 닉네임, 누른 횟수, 도감이 그대로 이어져요. <b>남에게 주면 내 기록을 가져가요!</b></p>
+      <div class="row"><input id="boardLink" readonly><button class="box-btn" id="boardCopy" type="button">복사</button></div>
+      <div class="ok" id="boardCopied"></div>
+    </div>
     <div class="tabs"><button class="tab" data-by="presses">누른 횟수 순</button><button class="tab" data-by="found">도감 순</button></div>
+    <div class="podium" id="boardPodium"></div>
     <div class="board-head"><span>순위</span><span>닉네임</span><span>누른 횟수</span><span>도감</span></div>
     <ol id="boardList"></ol>
     <div class="board-foot" id="boardTotal"></div>
