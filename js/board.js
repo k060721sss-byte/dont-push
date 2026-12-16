@@ -107,18 +107,32 @@ function boardCheer(from, to, passed) {
   later(() => el.remove(), 2800);
 }
 
-// 🚪 첫 화면: 닉네임 없으면 랭킹 TOP 5 보여주고 닉네임 받기 (연결 안 되면 그냥 시작 허용)
+// 🏆 시상대: 1·2·3등 (가운데 1등이 제일 높음). 빈자리는 '비어 있음'
+function boardPodium(list, by) {
+  const val = (r) => (by === "found" ? `도감 ${r.found}` : `${r.presses.toLocaleString()}번`);
+  const spot = (r, i) => {
+    const cls = ["p1", "p2", "p3"][i];
+    if (!r) return `<div class="pod ${cls} empty"><div class="who"><div class="nk">비어 있음</div><div class="v">지금 오면 ${i + 1}등</div></div><div class="step">${i + 1}</div></div>`;
+    return `<div class="pod ${cls}${r.me ? " me" : ""}"><div class="who">${i === 0 ? `<div class="crown">👑</div>` : ""}
+      <div class="nk">${boardEsc(r.nick)}</div><div class="v">${val(r)}</div></div><div class="step">${i + 1}</div></div>`;
+  };
+  return spot(list[1], 1) + spot(list[0], 0) + spot(list[2], 2);
+}
+
+// 🚪 첫 화면: 닉네임 없으면 랭킹(시상대 + 아래로 내려 전체) 보여주고 닉네임 받기 (연결 안 되면 그냥 시작 허용)
 function boardGateRow(r) {
-  const medal = ["🥇", "🥈", "🥉"][r.rank - 1] || r.rank;
+  const medal = r.rank;
   return `<li><span class="rk">${medal}</span><span class="nk">${boardEsc(r.nick)}</span><span class="pr">${r.presses.toLocaleString()}번</span></li>`;
 }
 function boardGate() {
   $("#gateNick").value = boardRandNick();
   $("#gate").classList.add("open");
   boardTop("presses").then((d) => {
-    if (!d) { $("#gateList").innerHTML = `<li class="msg">랭킹 서버가 졸고 있어요</li>`; $("#gateSkip").hidden = false; return; }
-    const top = d.top.slice(0, 5);
-    $("#gateList").innerHTML = top.map(boardGateRow).join("") + (top.length < 5 ? `<li class="empty"><span class="rk">${top.length + 1}</span><span class="nk">← 비어 있음. 지금 들어오면 ${top.length + 1}등</span></li>` : "");
+    if (!d) { $("#gatePodium").innerHTML = ""; $("#gateList").innerHTML = `<li class="msg">랭킹 서버가 졸고 있어요</li>`; $("#gateSkip").hidden = false; return; }
+    $("#gatePodium").innerHTML = boardPodium(d.top, "presses");
+    const rest = d.top.slice(3);
+    $("#gateList").innerHTML = rest.map(boardGateRow).join("") + (d.top.length >= 3 ? `<li class="empty"><span class="rk">${d.top.length + 1}</span><span class="nk">← 비어 있음. 지금 들어오면 ${d.top.length + 1}등</span></li>` : "");
+    $("#gateList").hidden = d.top.length < 3;
     $("#gateTotal").textContent = d.total ? `지금 ${d.total.toLocaleString()}명이 누르는 중` : "";
   });
 }
@@ -164,7 +178,7 @@ $("#boardCopy").onclick = () => {
 // 화면
 let boardBy = "presses";
 function boardRow(r, total) {
-  const medal = ["🥇", "🥈", "🥉"][r.rank - 1] || r.rank;
+  const medal = r.rank;
   return `<li class="${r.me ? "me" : ""}"><span class="rk">${medal}</span><span class="nk">${boardEsc(r.nick)}</span>
     <span class="pr">${r.presses.toLocaleString()}번</span><span class="fd">${r.found}/${total}</span></li>`;
 }
@@ -174,14 +188,16 @@ function boardRender() {
   $("#boardMine").hidden = !boardMe.nick || !$("#boardForm").hidden;
   $("#boardNickNow").textContent = boardMe.nick;
   document.querySelectorAll("#board .tab").forEach((t) => t.classList.toggle("on", t.dataset.by === boardBy));
-  $("#boardList").innerHTML = `<li class="msg">불러오는 중…</li>`;
+  $("#boardList").innerHTML = `<li class="msg">불러오는 중…</li>`; $("#boardPodium").innerHTML = "";
   const by = boardBy;
   boardSubmit().then(() => boardCall("dontpush_top", { p_by: by, p_id: boardMe.id })).then((d) => {
     if (by !== boardBy) return;
-    if (!d) { $("#boardList").innerHTML = `<li class="msg">순위를 못 불러왔어요. 잠시 뒤 다시.</li>`; return; }
-    const rows = d.top.map((r) => boardRow(r, total)).join("");
+    if (!d) { $("#boardPodium").innerHTML = ""; $("#boardList").innerHTML = `<li class="msg">순위를 못 불러왔어요. 잠시 뒤 다시.</li>`; return; }
+    $("#boardPodium").innerHTML = boardPodium(d.top, by);
+    const rows = d.top.slice(3).map((r) => boardRow(r, total)).join("");
     const mine = d.me && !d.top.some((r) => r.me) ? `<li class="gap">⋯</li>` + boardRow({ ...d.me, me: true }, total) : "";
-    $("#boardList").innerHTML = rows + mine || `<li class="msg">아직 아무도 없어요. 1등 자리 비어 있음.</li>`;
+    $("#boardList").innerHTML = rows + mine;
+    $(".board-head").hidden = !(rows + mine);
     $("#boardTotal").textContent = `참가 ${d.total.toLocaleString()}명`;
   });
 }
