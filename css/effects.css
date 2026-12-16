@@ -336,3 +336,14 @@ body:has(#btn.ancient) .panel { filter: sepia(.7) brightness(.78) contrast(.95);
 
 /* 폰: 은하 판을 작게, 계속 도는 회전은 빼서 GPU 부담을 줄임 */
 @media (pointer: coarse) { .galaxy { inset: -25vmax; animation: galaxyIn 1.2s ease-out; } }
+
+/* 폰: 화면 전체에 필터를 거는 고장 연출은 너무 무거움 → 이동·기울임만 남기고, 띠는 단색 반투명으로 */
+@media (pointer: coarse) {
+  @keyframes glitch {
+    0%   { transform: translate(4px,-3px) skewX(5deg); }
+    33%  { transform: translate(-5px,2px) skewX(-4deg); }
+    66%  { transform: translate(2px,4px); }
+  }
+  .tear { backdrop-filter: none; background: rgba(0,229,255,.28); mix-blend-mode: normal; }
+  .tear:nth-of-type(odd) { background: rgba(255,95,162,.28); }
+}

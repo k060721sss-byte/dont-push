@@ -172,7 +172,7 @@ function fireworks(times, colors, at) {
   for (let i = 0; i < times; i++) {
     setTimeout(() => {
       const x = at ? at.x : rand(.15, .85), y = at ? at.y : rand(.15, .5);
-      if (window.confetti) confetti({ particleCount: at && at.small ? 30 : 80, spread: 360, startVelocity: at && at.small ? 18 : 32, ticks: 90, origin: { x, y }, colors, shapes: ["square"], scalar: 1.1 });
+      if (window.confetti) confetti({ particleCount: (at && at.small ? 30 : 80) * (PHONE ? .5 : 1), spread: 360, startVelocity: at && at.small ? 18 : 32, ticks: PHONE ? 70 : 90, origin: { x, y }, colors, shapes: ["square"], scalar: 1.1 });
       else burst(x * innerWidth, y * innerHeight, colors);
     }, i * 260);
   }
@@ -338,7 +338,7 @@ function mythGlitch() {
       let n2 = 0;
       tearT = setInterval(() => {
         tears.forEach((t) => { t.style.top = rand(0, 100) + "vh"; t.style.height = rand(1, 10) + "vh"; t.style.translate = rand(-40, 40) + "px 0"; t.style.display = Math.random() < .7 ? "block" : "none"; });
-        slices.forEach((sl) => { sl.style.translate = (Math.random() < .5 ? rand(-60, 60) : 0) + "px " + rand(-6, 6) + "px"; sl.style.filter = Math.random() < .3 ? `hue-rotate(${rand(0, 360)}deg) saturate(3)` : ""; });
+        slices.forEach((sl) => { sl.style.translate = (Math.random() < .5 ? rand(-60, 60) : 0) + "px " + rand(-6, 6) + "px"; sl.style.filter = !PHONE && Math.random() < .3 ? `hue-rotate(${rand(0, 360)}deg) saturate(3)` : ""; });
         setHint(pick(["ERR0R", "NULL", "현실 없음", "0x0000DEAD", "버튼.버튼.버튼", "Ⓔⓡⓡⓞⓡ"]));
         if (++n2 % 6 === 0) k.s(pick(["glitch_burst", "glitch_crush"]), { vol: .55, rate: rand(.8, 1.2) });
       }, 70);
