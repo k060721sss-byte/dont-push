@@ -333,3 +333,6 @@ body.quake { animation: quake .5s steps(10) 1; }
     radial-gradient(circle at 60% 85%, rgba(200,190,170,.25), transparent 25%);
 }
 body:has(#btn.ancient) .panel { filter: sepia(.7) brightness(.78) contrast(.95); }
+
+/* 폰: 은하 판을 작게, 계속 도는 회전은 빼서 GPU 부담을 줄임 */
+@media (pointer: coarse) { .galaxy { inset: -25vmax; animation: galaxyIn 1.2s ease-out; } }

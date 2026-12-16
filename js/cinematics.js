@@ -179,10 +179,14 @@ function fireworks(times, colors, at) {
 }
 const cv = $("#fx"), ctx = cv.getContext("2d");
 let parts = [];
-function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+// 폰(터치 기기)은 화면 픽셀이 많아 연출이 버벅임 → canvas 해상도·파편 수를 줄임 (눈으로는 구분 어려움)
+const PHONE = matchMedia("(pointer: coarse)").matches;
+const FX_DPR = PHONE ? Math.min(devicePixelRatio, 1.5) : devicePixelRatio;
+function resize() { cv.width = innerWidth * FX_DPR; cv.height = innerHeight * FX_DPR; ctx.setTransform(FX_DPR, 0, 0, FX_DPR, 0, 0); }
 resize(); addEventListener("resize", resize);
 let ticking = false;
 function burst(x, y, colors, n = 70, speed = [2, 8], size = 5, life = [50, 90]) {
+  if (PHONE) { n = Math.round(n * .55); size += 1; }
   for (let i = 0; i < n; i++) {
     const a = rand(0, Math.PI * 2), s = rand(speed[0], speed[1]);
     parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, life: rand(life[0], life[1]), c: pick(colors), s: size });
@@ -320,9 +324,9 @@ function mythGlitch() {
       document.querySelectorAll(".m-black, .terminal").forEach((e) => e.remove());
       document.body.classList.add("glitch"); k.quake();
       cine.rumble(3.8, .6); buzz([40, 30, 40, 30, 40, 30, 300]);
-      const tears = Array.from({ length: 10 }, () => k.div("tear"));
+      const tears = Array.from({ length: PHONE ? 5 : 10 }, () => k.div("tear"));
       // 패널을 가로 조각으로 잘라 이리저리 튀게
-      const r = panelEl.getBoundingClientRect(), n = 6;
+      const r = panelEl.getBoundingClientRect(), n = PHONE ? 4 : 6;
       for (let i = 0; i < n; i++) {
         const sl = k.div("slice"); const copy = panelEl.cloneNode(true); copy.removeAttribute("id");
         Object.assign(sl.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px",
