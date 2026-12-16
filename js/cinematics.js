@@ -443,7 +443,7 @@ function mythBigBang() {
     // 낡은 태초의 버튼 등장 (먼지 속에서 서서히)
     at(18300, () => k.s("heart", { vol: .5, rate: .8 }));
     at(18800, () => {
-      stage.style.zIndex = "46"; btn.classList.add("ancient");
+      stage.style.zIndex = "46"; btn.classList.add("ancient"); btn.innerHTML = "☉";
       $(".panel").animate([{ opacity: 0, scale: ".7", filter: "brightness(.2) blur(10px)" }, { opacity: 1, scale: "1", filter: "none" }],
         { duration: 3600, easing: "cubic-bezier(.3,.6,.3,1)" });
     });
@@ -525,7 +525,8 @@ function mythGodHand() {
     });
     at(16300, () => k.title("누가 눌렀냐고?", 2000, "low"));
     at(18500 - 410, () => k.s("sub_drop", { vol: .9 }));
-    at(18500, () => { k.title("당신이다.", 2300, "huge"); k.s("boom_short", { vol: .9 }); buzz([150]); });
+    at(18400, () => k.div("you-dim"));   // 배경을 어둡게 눌러 글자가 또렷하게 보이도록
+    at(18500, () => { k.title("당신이다.", 2300, "you"); k.s("boom_short", { vol: .9 }); buzz([150]); });
     at(20700, () => k.barsOut());
     at(21300, () => { k.clean(); res(); });
   });

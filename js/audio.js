@@ -263,6 +263,7 @@ const sfx = {
         speechSynthesis.cancel(); speechSynthesis.speak(u);
       } catch (e) {}
     };
+    if (playBuf("assets/legend-voice.mp3", 1.4)) return;
     if (LEGEND_VOICE.ok === false) return tts();
     LEGEND_VOICE.currentTime = 0;
     LEGEND_VOICE.play().catch(tts);
@@ -287,15 +288,31 @@ SCREAM.preload = "auto";
 //  legend-crack-1~3: break/rock (seed 7)
 //  legend-split: impact/suck + thunder/clap + break/rock 을 0.9초 지점의 쩍에 맞춰 섞음
 //  legend-gold: pad/strings + sparkle/magic → gong/hit + logo/bloom 을 2.05초 착지에 맞춰 섞음
-const sfxFile = (src) => { const au = new Audio(src); au.preload = "auto"; return au; };
+const sfxFile = (src) => { const au = new Audio(src); au.preload = "auto"; au.dataset.u = src; return au; };
 const LEGEND_SFX = {
   crack: [1, 2, 3].map((k) => sfxFile(`assets/legend-crack-${k}.mp3`)),
   split: sfxFile("assets/legend-split.mp3"),
   gold: sfxFile("assets/legend-gold.mp3"),
   wake: sfxFile("assets/legend-wake.mp3"),   // sting/reveal (seed 7): 차오르는 숨 → 0.72초에 낮은 쿵
 };
+// 전설 음원은 Web Audio로 재생 (폰은 사용자가 누른 지 한참 뒤에 <audio>를 틀면 막혀서 소리가 안 났음)
+const FILE_BUF = {};
+function fileBuf(url) {
+  if (!/^https?:$/.test(location.protocol) || FILE_BUF[url]) return;
+  const a = ac(); if (!a) return;
+  FILE_BUF[url] = "loading";
+  fetch(url).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => a.decodeAudioData(b, ok, no)))
+    .then((buf) => { FILE_BUF[url] = buf; }).catch(() => { delete FILE_BUF[url]; });
+}
+function playBuf(url, vol = 1) {
+  const buf = FILE_BUF[url]; if (!buf || buf === "loading") return false;
+  const a = ac(); if (!a) return false;
+  const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; g.gain.value = vol;
+  s.connect(g).connect(master); s.start(); return true;
+}
 function playFile(au, vol = 1) {
   if (muted) return;
+  if (au.dataset.u && playBuf(au.dataset.u, vol)) return;
   try { au.currentTime = 0; au.volume = vol; au.play().catch(() => {}); } catch (e) {}
 }
 const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
@@ -304,3 +321,7 @@ const soundBtn = $("#soundBtn");
 function renderSound() { soundBtn.textContent = muted ? "🔇" : "🔊"; }
 soundBtn.onclick = () => { muted = !muted; try { localStorage.setItem(SOUND_KEY, muted ? "off" : "on"); } catch (e) {} renderSound(); if (!muted) sfx.press(); };
 renderSound();
+
+// 전설 음원을 미리 디코딩 (첫 화면이 뜬 뒤에)
+later(() => { ["assets/legend-voice.mp3", "assets/legend-wake.mp3", "assets/legend-split.mp3", "assets/legend-gold.mp3",
+  "assets/legend-crack-1.mp3", "assets/legend-crack-2.mp3", "assets/legend-crack-3.mp3"].forEach(fileBuf); }, 1500);
