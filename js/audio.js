@@ -25,6 +25,27 @@ function ac() {
   if (actx.state === "suspended") actx.resume();
   return actx;
 }
+// 아이폰 무음 스위치를 켜도 소리 나게: 소리 없는 <audio>를 계속 틀어 두면 Web Audio도 '미디어' 채널로 나감
+// (위 audioSession은 iOS 16.4+만 되고, 그마저 안 먹는 기기가 있어 함께 씀). 첫 터치 때 시작, 탭을 숨기면 멈춤.
+const IOS_DEV = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let iosKeepAlive = null;
+function iosMediaChannel() {
+  if (!IOS_DEV || document.hidden) return;
+  if (muted) { if (iosKeepAlive) iosKeepAlive.pause(); return; }   // 게임 안에서 소리 끄면 다른 앱 음악을 끊지 않게
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (!iosKeepAlive) {
+    // 0.5초짜리 무음 WAV(8kHz·8bit)를 코드로 만들어 씀 (파일 불러오기 없음 → file://에서도 동작)
+    const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); b.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, "data"); b.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+    iosKeepAlive = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+    iosKeepAlive.loop = true; iosKeepAlive.setAttribute("playsinline", ""); iosKeepAlive.setAttribute("x-webkit-airplay", "deny");
+  }
+  if (iosKeepAlive.paused) iosKeepAlive.play().catch(() => {});
+}
+["touchend", "pointerdown", "keydown"].forEach((t) => addEventListener(t, iosMediaChannel, { capture: true, passive: true }));
+document.addEventListener("visibilitychange", () => { if (document.hidden && iosKeepAlive) iosKeepAlive.pause(); });
 // 음 하나: freq(Hz), dur(초). slide = 끝 주파수 배율, hold = 끝까지 크게 유지
 function tone(freq, dur, { type = "square", vol = .1, at = 0, slide = 0, hold = false } = {}) {
   if (muted) return; const a = ac(); if (!a) return;
