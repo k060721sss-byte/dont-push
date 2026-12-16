@@ -341,3 +341,47 @@ body {
 #gate .go { width: 100%; margin-top: 4px; background: var(--red); color: #fff; font-size: 18px; padding: 10px; }
 #gateSkip { display: block; margin: 12px auto 0; }
 #gateSkip[hidden] { display: none; }
+
+/* 내 기록 링크 */
+#boardMove { display: block; margin: 6px 0 0; padding: 0; }
+#board .linkbox { background: #fff; border: 2.5px dashed var(--ink); padding: 10px; margin-bottom: 12px; font-size: 13px; }
+#board .linkbox[hidden] { display: none; }
+#board .linkbox p { margin: 0 0 8px; line-height: 1.45; }
+#board .linkbox b { color: var(--red); }
+#board .linkbox .row { display: flex; gap: 8px; }
+#boardLink { flex: 1; min-width: 0; font: 12px var(--mono); padding: 6px 8px; border: 2.5px solid var(--ink); background: var(--paper); color: var(--ink); user-select: text; }
+#board .linkbox .ok { min-height: 16px; margin-top: 4px; color: var(--uncommon); }
+
+/* 🏆 시상대 (첫 화면·랭킹판 공용) */
+.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 6px; margin: 6px 0 12px; }
+.podium:empty { display: none; }
+.pod { display: flex; flex-direction: column; align-items: stretch; min-width: 0; text-align: center; }
+.pod .who { padding: 0 2px 6px; min-width: 0; }
+.pod .crown { font-size: 26px; line-height: 1; animation: crownBob 1.6s ease-in-out infinite; }
+.pod .nk { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pod .v { font: 12px var(--mono); opacity: .75; margin-top: 1px; }
+.pod .step {
+  border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  display: grid; place-items: center; font: 400 34px var(--display); color: var(--ink);
+  position: relative; overflow: hidden;
+}
+.pod.p1 .step { height: 96px; font-size: 46px; background: linear-gradient(160deg, #ffe27a, #f6c22b 45%, #d49a00); }
+.pod.p2 .step { height: 70px; background: linear-gradient(160deg, #f4f5f7, #c9ccd3 50%, #9ea3ad); }
+.pod.p3 .step { height: 54px; background: linear-gradient(160deg, #f3c39a, #d98c4f 50%, #a8612c); }
+.pod.p1 .nk { font-size: 16px; }
+.pod .step::after {   /* 반짝 지나가는 빛 */
+  content: ""; position: absolute; inset: -40% auto -40% -60%; width: 40%; rotate: 20deg;
+  background: rgba(255,255,255,.55); animation: podShine 3.2s ease-in-out infinite;
+}
+.pod.p2 .step::after { animation-delay: .5s; } .pod.p3 .step::after { animation-delay: 1s; }
+.pod.empty .step { background: repeating-linear-gradient(45deg, var(--paper-2) 0 6px, var(--paper) 6px 12px); color: #a39d8f; box-shadow: none; border-style: dashed; }
+.pod.empty .step::after { display: none; }
+.pod.empty .nk { color: #a39d8f; font-weight: 400; }
+.pod.empty .v { color: var(--red); opacity: 1; }
+.pod.me .nk { background: var(--yellow); border: 2px solid var(--ink); padding: 0 4px; }
+@keyframes podShine { 0%, 55% { left: -60%; } 85%, 100% { left: 130%; } }
+@keyframes crownBob { 0%, 100% { translate: 0 0; rotate: -6deg; } 50% { translate: 0 -4px; rotate: 6deg; } }
+
+/* 첫 화면: 4등 아래는 안에서 내려 보기 */
+#gateList { max-height: 168px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+#gateList[hidden], .board-head[hidden] { display: none; }
