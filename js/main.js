@@ -190,6 +190,8 @@ function renderDex() {
   }).join("");
 }
 
+// 도감 카드에서 효과를 미리 볼 수 있는 등급
+const PREVIEW_GRADES = ["epic", "unique"];
 function openCard(id, no) {
   const e = EVENTS.find((x) => x.id === id);
   if (!e) return;
@@ -213,6 +215,7 @@ function openCard(id, no) {
       <div class="card-meta">
         확률 ${pct(each)} (약 ${one}번에 1번) · ${info.label} 등급 ${CHANCE[e.grade]}%
       </div>
+      ${PREVIEW_GRADES.includes(e.grade) ? `<button class="card-play" data-id="${e.id}">▶ 효과 미리보기</button>` : ""}
     </div>`;
   $("#card").classList.add("open");
 }
@@ -233,6 +236,12 @@ $("#dexList").addEventListener("click", (ev) => {
 $("#dexList").addEventListener("keydown", (ev) => {
   const item = ev.target.closest(".dex-item");
   if (item && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ADMIN ? adminRun(item.dataset.id) : openCard(item.dataset.id, +item.dataset.no); }
+});
+$("#cardBody").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".card-play");
+  if (!b || busy) return;
+  $("#card").classList.remove("open");
+  adminRun(b.dataset.id);
 });
 $("#cardClose").onclick = () => $("#card").classList.remove("open");
 $("#card").addEventListener("click", (ev) => { if (ev.target.id === "card") $("#card").classList.remove("open"); });

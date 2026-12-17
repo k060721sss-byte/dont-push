@@ -220,6 +220,8 @@ body {
 .card-top .ds { margin-top: 10px; font-size: 14px; opacity: .7; }
 .card-detail p { margin: 0; font-size: 16px; line-height: 1.75; }
 .card-meta { margin-top: 16px; font-size: 11.5px; line-height: 1.6; opacity: .5; }
+.card-play { display: block; width: 100%; margin-top: 16px; padding: 12px; font-family: var(--display); font-size: 18px; color: var(--ink); background: var(--yellow); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+.card-play:active { transform: translate(3px, 3px); box-shadow: none; }
 .card-top.locked { background: repeating-linear-gradient(45deg, var(--paper-2) 0 6px, var(--paper) 6px 12px); color: #8a8578; }
 .card-top.locked .em { font-family: var(--display); }
 .link-btn { font-family: var(--mono); font-size: 12px; background: none; border: 0; text-decoration: underline; cursor: pointer; color: var(--ink); opacity: .6; }
