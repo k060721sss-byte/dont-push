@@ -175,7 +175,7 @@ function renderDex() {
     const list = EVENTS.filter((e) => e.grade === g);
     const items = list.map((e) => {
       no++;
-      const ok = ADMIN || save.found[e.id];
+      const ok = shownInDex(e);
       return `<div class="dex-item ${ok ? "" : "locked"}" data-id="${e.id}" data-no="${no}" role="button" tabindex="0">
         <div class="no">No.${String(no).padStart(2, "0")}</div>
         <div class="em">${ok ? e.emoji : "?"}</div>
@@ -192,10 +192,11 @@ function renderDex() {
 
 // 도감 카드에서 효과를 미리 볼 수 있는 등급
 const PREVIEW_GRADES = ["epic", "unique"];
+const shownInDex = (e) => ADMIN || save.found[e.id] || PREVIEW_GRADES.includes(e.grade);   // 에픽·유니크는 미발견이어도 이름·설명 공개
 function openCard(id, no) {
   const e = EVENTS.find((x) => x.id === id);
   if (!e) return;
-  const ok = ADMIN || save.found[e.id];
+  const ok = shownInDex(e);
   const info = GRADES[e.grade];
   const each = CHANCE[e.grade] / EVENTS.filter((x) => x.grade === e.grade).length;
   const pct = (v) => (v >= 1 ? +v.toFixed(2) : +v.toPrecision(2)) + "%";
@@ -240,6 +241,7 @@ $("#dexList").addEventListener("keydown", (ev) => {
 $("#cardBody").addEventListener("click", (ev) => {
   const b = ev.target.closest(".card-play");
   if (!b || busy) return;
+  ac(); sfx.press();   // 폰(특히 iOS)은 터치하는 그 순간에 소리를 깨워야 나중 연출 소리가 남
   $("#card").classList.remove("open");
   adminRun(b.dataset.id);
 });
