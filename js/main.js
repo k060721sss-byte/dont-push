@@ -96,7 +96,7 @@ function checkMilestone(grade) {
 let dodged = false;
 btn.addEventListener("pointerdown", (e) => {
   dodged = false;
-  if (Date.now() < runawayUntil && e.pointerType !== "mouse" && Math.random() < 0.8) { dodged = true; dodge(); e.preventDefault(); }
+  if (Date.now() < runawayUntil && e.pointerType !== "mouse" && Math.random() < 0.8) { dodged = true; dodge(e.clientX, e.clientY); e.preventDefault(); }
 });
 btn.addEventListener("click", (e) => { if (dodged) { dodged = false; e.stopImmediatePropagation(); } }, true);
 

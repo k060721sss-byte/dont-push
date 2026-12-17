@@ -80,19 +80,34 @@ function runaway(ms) {
     setHint("휴… 잡혔다");
   }, ms);
 }
-function dodge() {
+const SHY_LINES = ["꺄…!", "부끄러워…", "저, 저기…", "이러지 마요…", "쳐다보지 마…", "아앗…"];
+let shyAt = 0;
+// 수줍게: 순간이동 대신 포인터 반대쪽으로 살금살금 물러나고, 얼굴 붉히며 떨고, 가끔 한마디
+function dodge(px, py) {
   if (!btn.classList.contains("runaway")) return;
-  snd("dodge", { vol: .6, rate: rand(.9, 1.15) });
   const r = btn.getBoundingClientRect();
-  btn.style.left = rand(8, innerWidth - r.width - 8) + "px";
-  btn.style.top = rand(70, innerHeight - r.height - 20) + "px";
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let vx = cx - (px ?? cx + rand(-1, 1)), vy = cy - (py ?? cy + rand(-1, 1));
+  const len = Math.hypot(vx, vy) || 1;
+  const step = r.width * rand(.5, .9);
+  let x = r.left + vx / len * step + rand(-20, 20), y = r.top + vy / len * step + rand(-20, 20);
+  // 구석에 몰리면 반대편으로 쏙 숨는다
+  const maxX = innerWidth - r.width - 8, maxY = innerHeight - r.height - 20;
+  if (x < 8 || x > maxX) x = x < 8 ? Math.min(maxX, r.left + step * 1.5) : Math.max(8, r.left - step * 1.5);
+  if (y < 70 || y > maxY) y = y < 70 ? Math.min(maxY, r.top + step * 1.5) : Math.max(70, r.top - step * 1.5);
+  btn.style.left = Math.max(8, Math.min(maxX, x)) + "px";
+  btn.style.top = Math.max(70, Math.min(maxY, y)) + "px";
+  btn.classList.add("shy");
+  clearTimeout(dodge.t); dodge.t = setTimeout(() => btn.classList.remove("shy"), 900);
+  snd("dodge", { vol: .35, rate: rand(1.2, 1.5) });
+  if (Date.now() - shyAt > 1800) { shyAt = Date.now(); speak(pick(SHY_LINES), 1100); }
 }
-// PC: 마우스가 가까이 오면 도망 / 휴대폰: 누르려 하면 반쯤 확률로 도망
+// PC: 마우스가 가까이 오기 전부터 눈치 보며 물러남 / 휴대폰: 누르려 하면 대부분 물러남
 document.addEventListener("pointermove", (e) => {
   if (Date.now() > runawayUntil || e.pointerType !== "mouse") return;
   const r = btn.getBoundingClientRect();
   const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-  if (Math.hypot(dx, dy) < r.width * 0.75) dodge();
+  if (Math.hypot(dx, dy) < r.width * 0.95) dodge(e.clientX, e.clientY);
 });
 
 function fakeAlert() {
