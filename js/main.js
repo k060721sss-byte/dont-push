@@ -175,7 +175,7 @@ function renderDex() {
     const list = EVENTS.filter((e) => e.grade === g);
     const items = list.map((e) => {
       no++;
-      const ok = shownInDex(e);
+      const ok = ADMIN || save.found[e.id];
       return `<div class="dex-item ${ok ? "" : "locked"}" data-id="${e.id}" data-no="${no}" role="button" tabindex="0">
         <div class="no">No.${String(no).padStart(2, "0")}</div>
         <div class="em">${ok ? e.emoji : "?"}</div>
@@ -190,13 +190,10 @@ function renderDex() {
   }).join("");
 }
 
-// 도감 카드에서 효과를 미리 볼 수 있는 등급
-const PREVIEW_GRADES = ["epic", "unique"];
-const shownInDex = (e) => ADMIN || save.found[e.id] || PREVIEW_GRADES.includes(e.grade);   // 에픽·유니크는 미발견이어도 이름·설명 공개
 function openCard(id, no) {
   const e = EVENTS.find((x) => x.id === id);
   if (!e) return;
-  const ok = shownInDex(e);
+  const ok = ADMIN || save.found[e.id];
   const info = GRADES[e.grade];
   const each = CHANCE[e.grade] / EVENTS.filter((x) => x.grade === e.grade).length;
   const pct = (v) => (v >= 1 ? +v.toFixed(2) : +v.toPrecision(2)) + "%";
@@ -216,7 +213,6 @@ function openCard(id, no) {
       <div class="card-meta">
         확률 ${pct(each)} (약 ${one}번에 1번) · ${info.label} 등급 ${CHANCE[e.grade]}%
       </div>
-      ${PREVIEW_GRADES.includes(e.grade) ? `<button class="card-play" data-id="${e.id}">▶ 효과 미리보기</button>` : ""}
     </div>`;
   $("#card").classList.add("open");
 }
@@ -224,6 +220,7 @@ function openCard(id, no) {
 function adminRun(id) {
   const e = EVENTS.find((x) => x.id === id);
   if (!e || busy) return;
+  ac(); sfx.press();   // 폰(특히 iOS)은 터치하는 순간에 소리를 깨워야 연출 소리가 남
   $("#dex").classList.remove("open");
   btn.style.transform = ""; setHint(""); clearResult();
   later(() => playEvent(e, false), 250);
@@ -237,13 +234,6 @@ $("#dexList").addEventListener("click", (ev) => {
 $("#dexList").addEventListener("keydown", (ev) => {
   const item = ev.target.closest(".dex-item");
   if (item && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ADMIN ? adminRun(item.dataset.id) : openCard(item.dataset.id, +item.dataset.no); }
-});
-$("#cardBody").addEventListener("click", (ev) => {
-  const b = ev.target.closest(".card-play");
-  if (!b || busy) return;
-  ac(); sfx.press();   // 폰(특히 iOS)은 터치하는 그 순간에 소리를 깨워야 나중 연출 소리가 남
-  $("#card").classList.remove("open");
-  adminRun(b.dataset.id);
 });
 $("#cardClose").onclick = () => $("#card").classList.remove("open");
 $("#card").addEventListener("click", (ev) => { if (ev.target.id === "card") $("#card").classList.remove("open"); });
