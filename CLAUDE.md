@@ -47,6 +47,7 @@
 - `run`: 효과가 끝나면 화면을 반드시 원래대로 되돌릴 것 (크기·색·클래스·추가한 요소). 연달아 실행돼도 꼬이지 않게.
 - `run`이 Promise를 돌려주면 끝날 때까지 버튼이 잠긴다.
 - `skipIntro: true`: 전설 이벤트가 자체 연출을 가질 때, 공통 등장 연출(`legendIntro`)을 건너뜀 (예: `events/legend.js`의 `godhand`).
+- `prep: () => ...`: 룰렛이 돌기 시작할 때 미리 부르는 준비 함수 (예: `events/legend.js`의 `godhand`가 효과음을 미리 불러옴).
 - `disguise: { grade: "rare", wait: 1100 }`: 룰렛을 다른 등급처럼 돌려 속이고, 결과 공개는 `run`이 직접 한다 (예: `events/unique.js`의 `peek`).
 - 새 등급 파일을 만들면 `index.html` 아래 `<script>` 목록(이벤트 파일들 사이)에도 추가하고 `?v=`를 올릴 것.
 - 이벤트 전용 CSS는 `css/effects.css`에, 여러 이벤트가 쓸 효과 함수는 `js/tools.js`에 둔다.

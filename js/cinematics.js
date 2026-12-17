@@ -273,9 +273,9 @@ function cineKit() {
     // 가운데 자막 (cls: "low" 아래쪽 작게, "huge" 제목 크게)
     title(html, ms = 2200, cls = "") { const t = div("title-card " + cls, html); t.style.animationDuration = ms + "ms"; later(() => t.remove(), ms); return t; },
     // 충격파 고리
-    shock(color = "#fff", x, y, ms = 900) {
+    shock(color = "#fff", x, y, ms = 900, z) {
       const r = btn.getBoundingClientRect();
-      const s = div("shock"); s.style.left = (x ?? r.left + r.width / 2) + "px"; s.style.top = (y ?? r.top + r.height / 2) + "px";
+      const s = div("shock"); if (z) s.style.zIndex = z; s.style.left = (x ?? r.left + r.width / 2) + "px"; s.style.top = (y ?? r.top + r.height / 2) + "px";
       s.style.borderColor = color; s.style.animationDuration = ms + "ms"; later(() => s.remove(), ms);
     },
     quake() { document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); },
@@ -450,80 +450,106 @@ function mythBigBang() {
   });
 }
 
-// 신화 3 · 화면 밖의 손가락 (약 21초, 스릴러)
-//  거대한 그림자가 화면을 스침 → 흐릿한 손끝이 다가옴·심장 빨라짐 → 정적 → 꾹! 액정 금 → 지문만 남음 → "당신이다."
+// 신화 3 · 화면 밖의 손가락 (약 20.6초, 스릴러)
+//  거대한 그림자가 화면을 스침 → 먼 곳의 손끝이 점점 다가옴·심장이 빨라짐(박동마다 화면이 움찔) → 정적 → 꾹! 액정 금 → 지문만 남음 → "당신이다."
+//  소리 맞춤: braam은 앞 0.6초가 무음이라 정적 직후(11030)에 틀어야 11650에 쾅 하고 닿는다 (손가락 닿는 순간 11680).
 function mythGodHand() {
   return new Promise((res) => {
     mythLoad();
-    const k = cineKit(), { at } = k, stage = $("#stage");
+    const k = cineKit(), { at } = k, stage = $("#stage"), panelEl = $(".panel");
+    // 막: 0.7초에 걸쳐 어두워짐 (갑자기 뚝 어두워지지 않게)
     const dim = k.div("m-black"); dim.style.opacity = ".6";
+    dim.animate([{ opacity: 0 }, { opacity: .6 }], { duration: 700, easing: "ease-out" });
     k.bars(); k.s("drone", { vol: .55 }); setHint("…누군가 보고 있다");
     at(800, () => k.s("thunder_far", { vol: .55 }));
     at(1200, () => k.title("화면 너머에서 무언가 다가온다", 2800, "low"));
 
-    // 거대한 그림자가 화면 앞을 지나감
-    const pass = (dir, ms, snd2) => {
+    // 거대한 그림자가 화면 앞을 지나감. 효과음 정점이 그림자가 한가운데 올 때(ms/2)에 오도록 시작 시각을 맞춤
+    const pass = (dir, ms, snd2, o = {}) => {
       const sh = k.div("shadow-pass");
       sh.animate([{ translate: `${dir > 0 ? -120 : 120}vw 0` }, { translate: `${dir > 0 ? 120 : -120}vw 0` }], { duration: ms, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
-      k.s(snd2, { vol: .9, at: ms * .25 });
-      later(() => $(".panel").animate([{ rotate: "0deg" }, { rotate: `${dir * 1.5}deg` }, { rotate: "0deg" }], { duration: 600 }), ms * .45);
+      k.s(snd2, { vol: .9, ...o });
+      later(() => panelEl.animate([{ rotate: "0deg" }, { rotate: `${dir * 1.5}deg` }, { rotate: "0deg" }], { duration: 600 }), ms * .45);
       later(() => sh.remove(), ms + 50);
     };
-    at(2600, () => pass(1, 2000, "whoosh_deep"));
-    at(4700, () => pass(-1, 1400, "whoosh_long"));
+    at(2600, () => pass(1, 2000, "whoosh_deep", { at: 500 }));              // 정점 0.5초 → 3600 (그림자 한가운데)
+    at(4700, () => pass(-1, 1400, "whoosh_long", { rate: 1.8 }));           // 2.6초짜리를 1.4초로 압축: 정점 ≈ 5510 (그림자 한가운데 5400)
 
-    // 손끝이 다가옴
+    // 손끝이 다가옴: 처음엔 멀리서 희미하게(느리게), 심장이 빨라질수록 확 가까워짐 (이전엔 8초쯤 이미 다 와서 2초 넘게 가만히 있었음)
     const [cx, cy] = k.center();
     const tip = k.div("fingertip");
     tip.style.left = cx + "px"; tip.style.top = cy + "px";
+    const FAR = PHONE ? "blur(16px)" : "blur(40px)", MID = PHONE ? "blur(14px)" : "blur(28px)";
     at(6200, () => {
-      tip.animate([{ scale: ".1", filter: PHONE ? "blur(16px)" : "blur(40px)", opacity: 0 }, { scale: ".9", filter: "blur(16px)", opacity: .85 }],
-        { duration: 4800, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+      tip.animate([
+        { scale: ".1", filter: FAR, opacity: 0, easing: "cubic-bezier(.3,0,.5,1)" },
+        { scale: ".4", filter: MID, opacity: .4, offset: .69, easing: "cubic-bezier(.55,0,.9,.5)" },   // 9500: 여기서부터 가속
+        { scale: ".84", filter: "blur(10px)", opacity: .85 },
+      ], { duration: 4800, easing: "linear", fill: "forwards" });
     });
     at(6400, () => k.s("heart", { vol: .75 }));
     at(8200, () => k.s("rise_drum", { vol: .75 }));
-    at(9400, () => k.s("heart", { vol: .9, rate: 1.3 }));
-    [9900, 10250, 10520, 10740].forEach((ms) => at(ms, () => { cine.heartbeat(); buzz([30]); }));
-    at(11000, () => { k.hush(60); setHint(""); });   // 정적
+    // 박동: 파일 심장소리가 끝난 뒤(≈9400)부터 점점 빨라지는 한 가지 박자만. 박동마다 화면이 움찔
+    const pulse = () => {
+      dim.animate([{ opacity: .6 }, { opacity: .85, offset: .22 }, { opacity: .6 }], { duration: 300 });
+      panelEl.animate([{ scale: "1" }, { scale: "1.014", offset: .22 }, { scale: "1" }], { duration: 300 });
+    };
+    [9700, 10050, 10350, 10600, 10800].forEach((ms) => at(ms, () => { cine.heartbeat(); buzz([30]); pulse(); }));
+    at(11000, () => { k.hush(60); setHint(""); });   // 정적 (rise_drum 정점 10950 직후)
 
     // 꾹! 액정이 눌림
-    at(11500 - 680, () => k.s("braam", { vol: 1 }));
+    at(11030, () => k.s("braam", { vol: 1 }));       // 정적 뒤에 시작해야 안 끊김 (11000에 hush가 먼저 돌기 때문). 정점 0.62초 → 11650
+    let cracks = null;
     at(11500, () => {
       tip.getAnimations().forEach((a) => a.cancel());
-      tip.animate([{ scale: ".9", filter: "blur(16px)", opacity: .85 }, { scale: "1.06 1", filter: "blur(0)", opacity: .92 }],
+      tip.animate([{ scale: ".84", filter: "blur(10px)", opacity: .85 }, { scale: "1.06 1", filter: "blur(0)", opacity: .95 }],
         { duration: 180, easing: "cubic-bezier(.7,0,1,.6)", fill: "forwards" });
-      later(() => {
+      later(() => {   // 11680: 닿는 순간
         dim.remove(); stage.style.zIndex = "46";
         k.s("glass_break", { vol: 1 }); k.s("boom_wide", { vol: .85 });
         document.documentElement.animate([{ scale: "1" }, { scale: ".94" }, { scale: ".97", offset: .6 }, { scale: "1" }], { duration: 1800, easing: "ease-out" });
         btn.animate([{ scale: "1" }, { scale: "1.25 .55", offset: .12 }, { scale: "1.25 .55", offset: .6 }, { scale: "1" }], { duration: 1800, easing: "ease-out" });
         flash(); k.quake(); buzz([700]); sfx.press();
-        [0, 130, 280, 460].forEach((dl, i) => later(() => k.shock(i % 2 ? "#ff5fa2" : "#ffffff", cx, cy, 1400), dl));
-        const NS = "http://www.w3.org/2000/svg", svg = k.add(document.createElementNS(NS, "svg"));
+        [0, 130, 280, 460].forEach((dl, i) => later(() => k.shock(i % 2 ? "#ff5fa2" : "#ffffff", cx, cy, 1400, 59), dl));   // 손가락(58) 위, 금(60) 아래
+        // 금은 손가락보다 앞(유리 쪽)에 있어야 보임. 정리 때 같이 지우지 않고 결과 화면까지 남겼다가 따로 지움
+        const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"); cracks = svg;
+        document.body.appendChild(svg);
         svg.setAttribute("class", "crack-glass"); svg.setAttribute("width", innerWidth); svg.setAttribute("height", innerHeight);
         for (let i = 0; i < 14; i++) {
           let x = cx, y = cy, d = `M${x} ${y}`; const a = (i / 14) * Math.PI * 2 + rand(-.2, .2);
           for (let st = 0; st < 8; st++) { const len = rand(40, 110), b = a + rand(-.35, .35); x += Math.cos(b) * len; y += Math.sin(b) * len; d += ` L${x} ${y}`; }
-          const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p);
+          const p = document.createElementNS(NS, "path"); p.setAttribute("d", d);
+          // 금이 한꺼번에 '짠' 나타나지 않고 가운데에서 뻗어 나감
+          p.setAttribute("pathLength", "1"); p.style.strokeDasharray = "1";
+          p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: rand(180, 320), delay: rand(0, 60), easing: "cubic-bezier(.1,.7,.3,1)", fill: "backwards" });
+          svg.appendChild(p);
         }
-      }, 170);
+      }, 180);
     });
+    // 누르는 중: 손가락이 아주 천천히 더 꾹 눌림 (가만히 멈춰 있지 않게)
+    at(11700, () => tip.animate([{ scale: "1.06 1" }, { scale: "1.1 1.02" }], { duration: 2300, easing: "ease-out", fill: "forwards" }));
+    at(12300, () => k.title("화면 밖에서 누군가 버튼을 눌렀다", 2800, "high"));
     at(12500, () => k.s("glass_break", { vol: .35, rate: 1.5 }));   // 파편이 떨어지는 잔소리
-    at(12400, () => k.title("화면 밖에서 누군가 버튼을 눌렀다", 2800, "high"));
 
     // 손가락이 물러나고 지문만 남음
-    at(14800, () => {
+    at(14000, () => {
       tip.getAnimations().forEach((a) => a.cancel());
-      tip.animate([{ scale: "1.06 1", filter: "blur(0)", opacity: .92 }, { scale: ".2", filter: PHONE ? "blur(16px)" : "blur(40px)", opacity: 0 }], { duration: 1400, easing: "ease-in", fill: "forwards" });
+      tip.animate([{ scale: "1.1 1.02", filter: "blur(0)", opacity: .95 }, { scale: ".2", filter: FAR, opacity: 0 }], { duration: 1400, easing: "ease-in", fill: "forwards" });
       const sm = k.div("smudge"); sm.style.left = cx + "px"; sm.style.top = cy + "px";
-      k.s("whoosh_deep", { vol: .7 });
+      k.s("whoosh_deep", { vol: .7, at: 100 });
     });
-    at(16300, () => k.title("누가 눌렀냐고?", 2000, "low"));
-    at(18500 - 410, () => k.s("sub_drop", { vol: .9 }));
-    at(18400, () => k.div("you-dim"));   // 배경을 어둡게 눌러 글자가 또렷하게 보이도록
-    at(18500, () => { k.title("당신이다.", 2300, "you"); k.s("boom_short", { vol: .9 }); buzz([150]); });
-    at(20700, () => k.barsOut());
-    at(21300, () => { k.clean(); res(); });
+    at(15500, () => k.title("누가 눌렀냐고?", 2000, "low"));
+    at(17700 - 410, () => k.s("sub_drop", { vol: .9 }));
+    at(17600, () => k.div("you-dim"));   // 배경을 어둡게 눌러 글자가 또렷하게 보이도록
+    at(17700, () => { k.title("당신이다.", 2300, "you"); k.s("boom_short", { vol: .9 }); buzz([150]); });
+    // 끝: 어두운 막이 서서히 걷히고 → 띠가 물러남 → 결과 공개 (막이 뚝 사라지며 갑자기 환해지지 않게)
+    at(19800, () => $(".you-dim") && $(".you-dim").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" }));
+    at(19900, () => k.barsOut());
+    at(20600, () => {
+      k.clean(); res();
+      // "화면에 금이 갔다": 결과 화면 위에 금을 잠깐 남겼다가 걷음
+      if (cracks) { const c = cracks; later(() => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, fill: "forwards" }).finished.then(() => c.remove(), () => c.remove()), 3000); }
+    });
   });
 }
 

@@ -118,6 +118,7 @@ btn.addEventListener("click", () => {
 // 이벤트 하나를 룰렛·등장 연출부터 결과 공개까지 실행. record = 도감·마일스톤에 기록할지 (운영자 실행은 false)
 function playEvent(ev, record) {
   const grade = ev.grade;
+  if (ev.prep) ev.prep();   // 이벤트가 미리 준비할 게 있으면 (예: 효과음 불러오기) 룰렛 시작과 함께
   // disguise: 룰렛을 다른 등급처럼 돌려서 속이는 이벤트 (진짜 결과는 run 안에서 공개)
   const shown = ev.disguise ? ev.disguise.grade : grade;
 
