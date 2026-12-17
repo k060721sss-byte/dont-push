@@ -1,5 +1,5 @@
 // 🏆 랭킹판: 닉네임 + 누른 횟수 + 도감 수를 Supabase에 올리고 순위를 보여줌. main 다음에 불러옴
-// DB 만들기: supabase/board.sql → supabase/board-2-restore.sql 순서로 Supabase SQL Editor에서 실행.
+// DB 만들기: supabase/board.sql → supabase/board-2-restore.sql → supabase/board-3-nick.sql 순서로 Supabase SQL Editor에서 실행.
 // 아래 두 값이 비어 있으면 랭킹 버튼이 숨겨지고 아무것도 보내지 않음.
 const BOARD_URL = "https://ggmfpxghefqoidxmfshr.supabase.co";
 const BOARD_KEY = "sb_publishable_gz6UzBNDq4B6FNfLDlUsEg_V0ocdHpn";   // 공개돼도 되는 publishable 키
@@ -34,7 +34,15 @@ function boardSubmit(keepalive) {
   const body = { p_id: boardMe.id, p_secret: boardMe.secret, p_nick: boardMe.nick, p_presses: save.count, p_ids: boardIds() };
   const sig = `${body.p_nick}|${body.p_presses}|${body.p_ids.length}`;
   if (sig === boardSent) return Promise.resolve({ ok: true });
-  return boardCall("dontpush_save", body, keepalive).then((r) => { if (r && r.ok) boardSent = sig; return r; });
+  return boardCall("dontpush_save", body, keepalive).then((r) => {
+    if (r && r.ok) boardSent = sig;
+    // 예전에 등록한 닉네임이 금칙어에 걸리면: 닉네임만 비우고 새로 받음 (기록은 그대로)
+    if (r && r.err === "banned" && boardMe.nick === body.p_nick && !keepalive) {
+      boardMe.nick = ""; boardPersist(); boardGate();
+      $("#gateErr").textContent = "지금 닉네임은 쓸 수 없게 됐어요. 새 닉네임을 정해주세요";
+    }
+    return r;
+  });
 }
 function boardLater() { if (!boardTimer) boardTimer = setTimeout(() => boardSubmit(), 8000); }
 
@@ -46,17 +54,42 @@ const NICK_A = ["참을성없는", "손이빠른", "말안듣는", "심심한", 
 const NICK_B = ["너구리", "고양이", "오리", "감자", "펭귄", "다람쥐", "두더지", "고슴도치", "판다", "햄스터", "수달", "부엉이", "문어", "카피바라"];
 const boardRandNick = () => pick(NICK_A) + pick(NICK_B);
 
+// 🚫 닉네임 금칙어. 서버(supabase/board-3-nick.sql의 dontpush_banned)에도 같은 목록이 있음. 고치면 둘 다 고칠 것
+// PART: 정리한 닉네임 안에 들어 있으면 차단 / EXACT: 정리한 닉네임 전체가 똑같을 때만 / OK: 지우고 검사(정상 단어)
+const NICK_PART = `시발 씨발 씨바 시바 싸발 씹 씨팔 시팔 개새 개색 개세 새끼 색기 새기 병신 븅신 빙신 좆 존나 졸라 지랄 염병 엠병 니미 느금 느개비
+ 니애미 니엄 애미 애비 엄창 꺼져 닥쳐 미친년 미친놈 또라이 썅 쌍년 쌍놈 걸레 창녀 창놈 후레자식 등신 머저리
+ ㅅㅂ ㅆㅂ ㅄ ㅂㅅ ㅈㄹ ㅈㄴ ㄱㅅㄲ ㅅㄲ ㅆㄹㄱ ㄴㄱㅁ ㅁㅊ
+ 섹스 쎅스 섹쓰 섹시 쎅시 자지 보지 잦이 딸딸 딸치 자위 야동 오랄 펠라 사까시 섹파 조건만남 원나잇 노콘 질싸 얼싸 입싸 강간 윤간 몰카 성노예
+ 애널 풀발 꼴리 꼴림 젖꼭 유두 음경 음란 변태 69
+ 김치녀 된장녀 맘충 틀딱 급식충 짱깨 쪽바리 깜둥 흑형 똥남아 애자 정신병자 일베 메갈 운지 홍어 전라디언 개쌍도 화냥 페미년
+ fuck fuk fck shit bitch btch cunt dick pussy porn sex slut whore nigg fag penis vagina boob tits horny milf hentai xxx
+ 운영자 관리자 개발자 admin 공식 오분만 5분만`.split(/\s+/).filter(Boolean);
+const NICK_EXACT = ["미친", "개", "똥", "고자", "성기", "한남", "cock", "rape", "anal", "cum"];
+const NICK_OK = ["시발점", "시발역"];
+// 정리한 모양 여러 개: 원래 / 숫자 뺀 것(ㅅ1ㅂ) / 숫자·기호를 영어로(sh1t, $ex) / 각각 같은 글자 반복 줄인 것(fuuuck → fuck, ㅅㅅㅂ → ㅅㅂ)
+function nickForms(nick) {
+  const low = String(nick).toLowerCase().normalize("NFC");
+  const strip = (t) => t.replace(/[^a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ]/g, "");
+  const leet = low.replace(/[013457@$!|]/g, (c) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s", "!": "i", "|": "i" }[c]));
+  const base = [strip(low), strip(low).replace(/[0-9]/g, ""), strip(leet)];
+  const forms = new Set();
+  for (let f of base) { NICK_OK.forEach((w) => (f = f.split(w).join(""))); forms.add(f); forms.add(f.replace(/(.)\1+/g, "$1")); }
+  return [...forms];
+}
+const nickBad = (nick) => nickForms(nick).some((f) => NICK_PART.some((w) => f.includes(w)) || NICK_EXACT.includes(f));
+
 // 닉네임 등록 (랭킹판·첫 화면 공용). 결과: { ok } 또는 { err: 문구 }
 function boardRegister(nick) {
   nick = String(nick).replace(/\s+/g, " ").trim();
   if (nick.length < 1 || nick.length > 12) return Promise.resolve({ err: "닉네임은 1~12글자" });
+  if (nickBad(nick)) return Promise.resolve({ err: "쓸 수 없는 말이 들어 있어요. 다른 닉네임을 써주세요" });
   if (!BOARD_SEND) return Promise.resolve({ err: "테스트·운영자 모드에선 등록 안 돼요" });
   const old = boardMe.nick;
   boardMe.nick = nick; boardSent = "";
   return boardSubmit().then((r) => {
     if (r && r.ok) { boardPersist(); boardChipLater(0); return { ok: true }; }
     boardMe.nick = old;
-    return { err: !r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "taken" ? "이미 있는 닉네임이에요. 내 거면 원래 기기의 랭킹 → '다른 기기에서 이어하기' 링크로 열어주세요" : "지금은 등록이 안 돼요. 잠시 뒤 다시.", net: !r };
+    return { err: !r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "banned" ? "쓸 수 없는 말이 들어 있어요. 다른 닉네임을 써주세요" : r.err === "taken" ? "이미 있는 닉네임이에요. 내 거면 원래 기기의 랭킹 → '다른 기기에서 이어하기' 링크로 열어주세요" : "지금은 등록이 안 돼요. 잠시 뒤 다시.", net: !r };
   });
 }
 
