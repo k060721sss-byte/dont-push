@@ -38,7 +38,7 @@ function tappable(el) {
   });
 }
 
-function emojiRain(emoji, n) {
+function emojiRain(emoji, n, life = 5000) {
   for (let i = 0; i < n; i++) {
     const el = document.createElement("div");
     el.className = "rain"; el.textContent = emoji;
@@ -48,7 +48,7 @@ function emojiRain(emoji, n) {
     el.style.animationDelay = rand(0, 1) + "s";
     document.body.appendChild(el);
     tappable(el);
-    setTimeout(() => el.remove(), 5000);
+    setTimeout(() => el.remove(), life);
   }
 }
 
@@ -61,12 +61,12 @@ function stamp(text, color, wide) {
   setTimeout(() => el.remove(), 1700);
 }
 
-function speak(text) {
+function speak(text, ms = 3000) {
   btn.querySelector(".bubble")?.remove();
   const b = document.createElement("div");
   b.className = "bubble"; b.textContent = text;
   btn.appendChild(b);
-  setTimeout(() => b.remove(), 3000);
+  setTimeout(() => b.remove(), ms);
 }
 
 let runawayUntil = 0;
@@ -281,4 +281,146 @@ function screenFilterFor(filter, ms) {
   root.style.transition = "filter .35s";
   root.style.filter = filter;
   later(() => { root.style.filter = ""; later(() => { root.style.transition = ""; }, 400); }, ms);
+}
+
+
+/* =========================================================
+   🎬 에픽·유니크 연출 도구
+   에픽(3~7초 쇼)·유니크(6~12초 미니 연출)는 전부 showRun 틀 안에서 만든다.
+     run: () => showRun((k) => { k.div("클래스"); k.at(1000, …); k.at(3000, k.end); })
+   k가 만든 요소·타이머·소리·애니메이션을 기억했다가 끝날 때(또는 오류가 날 때) 한꺼번에 치운다 → 연달아 실행돼도 꼬이지 않음.
+   ========================================================= */
+function fxKit() {
+  const els = [], timers = [], ivs = [], undo = [], sounds = [], anims = [];
+  const guard = (fn) => () => { try { fn(); } catch (e) { console.error(e); } };
+  const k = {
+    at(ms, fn) { const t = setTimeout(guard(fn), ms); timers.push(t); return t; },       // ms 뒤에 실행
+    every(ms, fn) { const t = setInterval(guard(fn), ms); ivs.push(t); return t; },       // ms마다 반복
+    add(el) { document.body.appendChild(el); els.push(el); return el; },                  // 만든 요소 등록 (끝나면 제거)
+    div(cls, html = "", style) {                                                           // 요소 만들어 body에 붙임
+      const d = document.createElement("div"); d.className = cls; if (html) d.innerHTML = html;
+      if (style) Object.assign(d.style, style);
+      return k.add(d);
+    },
+    on(fn) { undo.push(fn); },                                                             // 끝날 때 실행할 되돌리기 (등록의 역순)
+    snd(name, o) { const h = snd(name, o); sounds.push(h); return h; },                   // 끝날 때 같이 끄는 소리 (반복·긴 소리용)
+    anim(el, kf, o) { const a = el.animate(kf, o); anims.push(a); return a; },             // 끝날 때 취소되는 애니메이션 (fill: forwards 써도 안 남음)
+    clean() {
+      timers.splice(0).forEach(clearTimeout); ivs.splice(0).forEach(clearInterval);
+      sounds.splice(0).forEach((h) => h.stop(250));
+      anims.splice(0).forEach((a) => { try { a.cancel(); } catch (e) {} });
+      undo.splice(0).reverse().forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+      els.splice(0).forEach((e) => e.remove());
+    },
+  };
+  return k;
+}
+// build(k)를 실행하고 Promise를 돌려줌 (끝날 때까지 버튼 잠김). k.end()로 끝냄. maxMs 넘기면 강제 종료
+function showRun(build, maxMs = 30000) {
+  return new Promise((done) => {
+    const k = fxKit(); let over = false;
+    const end = () => { if (over) return; over = true; clearTimeout(guard); k.clean(); done(); };
+    k.end = end;
+    const guard = setTimeout(end, maxMs);
+    try { build(k); } catch (e) { console.error(e); end(); }
+  });
+}
+function btnCenter() { const r = btn.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+// 화면을 서서히 어둡게 (color = "r,g,b"). 반환 요소의 off()로 서서히 밝아짐
+function fxDim(k, level = .6, { color = "0,0,0", ms = 500 } = {}) {
+  const el = k.div("fx-dim");
+  el.style.background = `rgba(${color},${level})`; el.style.transition = `opacity ${ms}ms`; el.style.opacity = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = 1; }));
+  el.off = () => { el.style.opacity = 0; };
+  return el;
+}
+// 버튼에만 조명이 비치고 둘레는 어두움
+function fxSpot(k, { dark = .78, r = 1.1, ms = 600 } = {}) {
+  const [x, y] = btnCenter(), R = btn.getBoundingClientRect().width * r / 2;
+  const el = k.div("fx-dim");
+  el.style.background = `radial-gradient(circle at ${x}px ${y}px, transparent 0, rgba(255,240,200,.06) ${R}px, rgba(0,0,0,${dark}) ${R * 1.9}px)`;
+  el.style.transition = `opacity ${ms}ms`; el.style.opacity = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = 1; }));
+  el.off = () => { el.style.opacity = 0; };
+  return el;
+}
+// 반짝이는 별이 있는 밤하늘 막. drift = 별이 옆으로 흘러감
+function fxSky(k, { n = 40, z = 34, bg = "linear-gradient(#050818, #0d1b3d)", drift = false } = {}) {
+  const el = k.div("fx-sky" + (drift ? " drift" : ""));
+  el.style.zIndex = z; el.style.background = bg; el.style.opacity = 0;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("i"), sz = rand(1, 3.2);
+    Object.assign(s.style, { left: rand(0, 100) + "%", top: rand(0, 100) + "%", width: sz + "px", height: sz + "px",
+      animationDelay: rand(0, 2) + "s", animationDuration: rand(1, 2.6) + "s" });
+    if (drift) s.style.setProperty("--dd", rand(8, 20) + "s");
+    el.appendChild(s);
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = 1; }));
+  el.off = () => { el.style.opacity = 0; };
+  return el;
+}
+// 위에서 비추는 빛기둥 (콘서트·퀴즈쇼 무대 조명)
+function fxCones(k, { n = 2, color = "255,255,255" } = {}) {
+  return Array.from({ length: n }, (_, i) => {
+    const c = k.div("fx-cone");
+    c.style.left = (n === 1 ? 50 : 18 + i * 64 / (n - 1)) + "%"; c.style.setProperty("--c", color);
+    c.style.setProperty("--a", (i % 2 ? -1 : 1) * 17 + "deg"); c.style.animationDelay = (i * -.8) + "s";
+    return c;
+  });
+}
+// 그 자리에서 떠오르며 사라지는 글자 (데미지 숫자·점수 등)
+function fxFloat(k, text, x, y, { color = "#fff", size = 22, ms = 900, rise = 60 } = {}) {
+  const el = k.div("fx-float", text);
+  Object.assign(el.style, { left: x + "px", top: y + "px", color, fontSize: size + "px" });
+  el.animate([{ translate: "-50% 0", opacity: 0, scale: .5 }, { translate: `-50% ${-rise * .3}px`, opacity: 1, scale: 1.15, offset: .2 },
+    { translate: `-50% ${-rise}px`, opacity: 0, scale: 1 }], { duration: ms, easing: "ease-out" }).finished.then(() => el.remove(), () => el.remove());
+  return el;
+}
+// 충격파 고리
+function fxRing(k, x, y, color = "#fff", ms = 900) {
+  const s = k.div("shock"); Object.assign(s.style, { left: x + "px", top: y + "px", borderColor: color, animationDuration: ms + "ms" });
+  k.at(ms, () => s.remove());
+}
+// 아래서 쏘아 올려 (fx, fy = 화면 비율) 터지는 폭죽 한 발
+function fxRocket(k, fx, fy, colors, delay = 0) {
+  k.at(delay, () => {
+    const x = fx * innerWidth, y = fy * innerHeight;
+    const el = k.div("fx-rocket", "", { left: x + "px" });
+    tone(420, .62, { type: "sawtooth", vol: .02, slide: 3 });
+    k.anim(el, [{ translate: "0 0" }, { translate: `0 ${y - innerHeight}px` }], { duration: 620, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" })
+      .finished.then(() => {
+        el.remove();
+        fireworks(1, colors, { x: fx, y: fy });
+        burst(x, y, colors, 44, [2, 8], 4, [30, 60]);
+        snd("firework", { vol: rand(.55, .85), rate: rand(.9, 1.15) }); noise(.25, { vol: .12, hp: 4000 });
+      }, () => {});
+  });
+}
+// 별똥별 한 줄기 (머리가 왼쪽 아래로 날아감)
+function fxMeteor(k, delay, { big = false } = {}) {
+  k.at(delay, () => {
+    const W = innerWidth, H = innerHeight, ang = 28 + rand(-6, 6), len = big ? 280 : rand(100, 190);
+    const el = k.div("fx-meteor");
+    Object.assign(el.style, { width: len + "px", height: (big ? 7 : 3) + "px", left: rand(W * .3, W * 1.05) + "px", top: rand(-30, H * .32) + "px", rotate: -ang + "deg" });
+    const d = rand(W * .55, W * .95), a = ang * Math.PI / 180;
+    k.anim(el, [{ translate: "0 0", opacity: 0 }, { opacity: 1, offset: .15 }, { translate: `${-d * Math.cos(a)}px ${d * Math.sin(a)}px`, opacity: 0 }],
+      { duration: big ? 1100 : rand(550, 900), easing: "ease-in" });
+    tone(rand(1800, 2800), .45, { type: "sine", vol: .03, slide: .35 });
+  });
+}
+// 버튼에 얼굴을 그림. mood: "happy" | "sad" | "love"(볼터치) | "rich"($ 눈) 등 클래스. 입은 btn에 "talking" 클래스를 붙이면 뻐끔뻐끔
+const FACE_CLASSES = ["face", "talking", "sad", "love", "rich", "happy", "scared"];
+function btnFace(k, mood = "happy") {
+  clearTimeout(relabelTimer);
+  btn.innerHTML = `<i class="eyes"><b></b><b></b></i><i class="mouth"></i><i class="cheek l"></i><i class="cheek r"></i>`;
+  btn.classList.remove(...FACE_CLASSES); btn.classList.add("face", ...mood.split(" "));
+  k.on(() => { btn.innerHTML = BTN_LABEL; btn.classList.remove(...FACE_CLASSES); });
+}
+// 노래방 자막: 글자가 노랗게 차오름 (ms 동안)
+function fxLyric(k, text, ms, bottom = "24vh") {
+  const el = k.div("fx-lyric", `${text}<span class="hl">${text}</span>`, { bottom });
+  el.querySelector(".hl").style.animationDuration = ms + "ms";
+  k.at(ms + 350, () => el.remove());
+  return el;
 }
