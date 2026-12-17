@@ -63,7 +63,6 @@
 ## 확인 방법
 
 - 로컬 서버: `.claude/launch.json`의 `site` (python http.server, 포트 5500).
-- 주소 뒤에 `?test=<등급>`을 붙이면 그 등급만 나온다. 예: `index.html?test=legend`
 - 수정 후 콘솔 오류, 연출이 끝난 뒤 남는 요소가 없는지, 버튼이 다시 눌리는지 확인.
 
 ## 여러 대화에서 동시에 작업할 때

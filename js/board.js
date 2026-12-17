@@ -6,7 +6,7 @@ const BOARD_KEY = "sb_publishable_gz6UzBNDq4B6FNfLDlUsEg_V0ocdHpn";   // 공개�
 
 const BOARD_ON = !!(BOARD_URL && BOARD_KEY);
 const BOARD_SAVE = "dont-push-board";
-const BOARD_SEND = !ADMIN && !TEST_GRADE;   // 운영자·테스트 모드 기록은 안 올림
+const BOARD_SEND = !ADMIN;   // 운영자 모드 기록은 안 올림
 
 const boardUuid = () => (crypto.randomUUID ? crypto.randomUUID()
   : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));

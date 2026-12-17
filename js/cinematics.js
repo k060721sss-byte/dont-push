@@ -205,12 +205,12 @@ function tick() {
 }
 
 /* 🏅 전체 유저 중 몇 번째 발견인지 세기 (무료 카운터 Abacus: https://abacus.jasoncameron.dev)
-   등급이 공개되는 순간 +1, 인증서에 "전체 N번째" 표시. ?admin·?test는 세지 않고 현재 값만 봄.
+   등급이 공개되는 순간 +1, 인증서에 "전체 N번째" 표시. ?admin은 세지 않고 현재 값만 봄.
    실패하거나 4초 넘게 걸리면 줄을 숨김 (게임은 그대로). 6개월 동안 아무도 안 뽑으면 카운터가 사라짐. */
 const RANK_API = "https://abacus.jasoncameron.dev";
 const RANK_NS = "k06-dontpush";
 function countFind(grade) {
-  const mode = ADMIN || TEST_GRADE ? "get" : "hit";
+  const mode = ADMIN ? "get" : "hit";
   const ctl = new AbortController();
   later(() => ctl.abort(), 4000);
   return fetch(`${RANK_API}/${mode}/${RANK_NS}/${grade}`, { signal: ctl.signal, cache: "no-store" })

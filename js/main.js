@@ -13,7 +13,6 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
    🎲 뽑기 로직
    ========================================================= */
 function rollGrade() {
-  if (TEST_GRADE && GRADES[TEST_GRADE]) return TEST_GRADE;
   const total = Object.values(CHANCE).reduce((a, b) => a + b, 0);
   let r = Math.random() * total;
   for (const [g, w] of Object.entries(CHANCE)) { if ((r -= w) < 0) return g; }
@@ -245,6 +244,5 @@ $("#resetBtn").onclick = () => {
   if (confirm("누른 횟수와 도감을 전부 지울까요?")) { save = { count: 0, found: {} }; persist(); render(); }
 };
 
-if (TEST_GRADE) setHint(`[테스트 모드: ${TEST_GRADE}]`);
 if (ADMIN) { setHint("[운영자 모드] 도감에서 이벤트를 누르면 바로 실행"); }
 render();
