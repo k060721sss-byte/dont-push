@@ -162,26 +162,6 @@ addEvents("epic", [
       k.at(7200, k.end);
     }) },
 
-  { id: "dance",   emoji: "🕺", name: "버튼 댄스",      desc: "버튼이 춤을 춘다",
-    detail: "버튼이 춤을 췄다. 흔들고, 점프하고, 돌고, 문워크까지 했다. 리듬감이 놀라웠다. 오디션 프로그램에 나가면 1차는 무조건 통과다. 2차는 손발이 없어서 탈락이다. 바닥 조명은 신경 안 써도 알아서 깜빡인다.",
-    run: () => showRun((k) => {
-      const B = 500, base = "0 -8px", cols = ["#ff5fa2", "#f6c22b", "#00e5ff", "#b8f27a", "#b36bff"];
-      k.snd("disco", { vol: .75 }); k.at(5000, () => k.snd("disco", { vol: .75 }));   // 음원이 5초라 한 번 더 이어 붙임
-      btnFace(k, "happy"); btn.classList.add("talking");
-      fxDim(k, .4, { color: "30,0,60" });
-      const floor = k.div("fx-floor");
-      for (let i = 0; i < 24; i++) floor.insertAdjacentHTML("beforeend", `<i style="animation-delay:${(i % 6) * -.17}s;background:${cols[(i * 3) % cols.length]}"></i>`);
-      k.div("fx-dancers", "<i>💃</i><i>🕺</i><i>💃</i><i>🕺</i><i>💃</i>");
-      let c = 0; k.every(B / 2, () => ledsAll(cols[c++ % cols.length])); k.on(() => { ledsOff(); ledsShow(false); });
-      const go = (at, kf, o) => k.at(at, () => k.anim(btn, kf, { easing: "ease-in-out", ...o }));
-      go(0, [{ rotate: "0deg", translate: base }, { rotate: "-14deg", translate: "-26px -8px", offset: .25 }, { rotate: "0deg", translate: base, offset: .5 }, { rotate: "14deg", translate: "26px -8px", offset: .75 }, { rotate: "0deg", translate: base }], { duration: 2 * B, iterations: 2 });     // 흔들흔들
-      go(4 * B, [{ translate: base, scale: "1.12 .88" }, { translate: "0 -80px", scale: ".92 1.1", offset: .5 }, { translate: base, scale: "1.12 .88" }], { duration: B, iterations: 4 });                       // 점프 ×4
-      go(8 * B, [{ rotate: "0deg", translate: base, scale: "1" }, { rotate: "360deg", translate: "0 -60px", scale: "1.2", offset: .5 }, { rotate: "720deg", translate: base, scale: "1" }], { duration: 2 * B });   // 회전
-      go(10 * B, [{ translate: base, rotate: "-8deg" }, { translate: "-110px -8px", rotate: "-8deg", offset: .5 }, { translate: base, rotate: "0deg" }], { duration: 2 * B });                                    // 문워크
-      k.at(12 * B, () => { btn.classList.remove("talking"); k.anim(btn, [{ scale: "1" }, { scale: "1.3", rotate: "-6deg" }, { scale: "1.2", rotate: "-6deg" }], { duration: 500, fill: "forwards" }); stamp("짠!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .6 }); });
-      k.at(12 * B + 1100, k.end);
-    }) },
-
   { id: "money",   emoji: "💸", name: "돈벼락",         desc: "하늘에서 돈이 쏟아진다",
     detail: "돈벼락을 맞았다. 잔액은 순식간에 수십억이 됐다. 전부 이모지다. 은행에 가져가도 받아주지 않는다. 하지만 '돈벼락 맞아본 사람'이라는 경력은 진짜다.",
     run: () => showRun((k) => {
