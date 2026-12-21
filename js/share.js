@@ -61,16 +61,16 @@ function drawBrag(s) {
   T("MODEL NO. DONT-PUSH-01 · EVENT DEX", L, y, `700 22px ${MONO}`, "#1a1a1a99");
   y += 66;
   const head = s.nick ? trf("{n}의 도감", { n: s.nick }) : tr("나의 이벤트 도감");
-  T(head, L, y, `${fit(head, CW, 64)}px ${PX}`, INK);
+  T(head, L, y, `700 ${fit(head, CW, 64, 700)}px ${PX}`, INK);
   y += 64;
-  g.font = `30px ${PX}`; const tw = g.measureText(s.title).width + 36;
-  box(L, y - 24, tw, 48, RED, 3.5); T(s.title, L + 18, y + 1, `30px ${PX}`, "#fff");
+  g.font = `700 30px ${PX}`; const tw = g.measureText(s.title).width + 36;
+  box(L, y - 24, tw, 48, RED, 3.5); T(s.title, L + 18, y + 1, `700 30px ${PX}`, "#fff");
 
   // 발견 수 + 퍼센트 + 게이지
   y += 104;
-  T(`${s.found}`, L, y, `120px ${PX}`, INK);
-  g.font = `120px ${PX}`; const nw = g.measureText(`${s.found}`).width;
-  T(` / ${s.total}`, L + nw, y + 22, `52px ${PX}`, "#1a1a1aa0");
+  T(`${s.found}`, L, y, `700 120px ${PX}`, INK);
+  g.font = `700 120px ${PX}`; const nw = g.measureText(`${s.found}`).width;
+  T(` / ${s.total}`, L + nw, y + 22, `700 52px ${PX}`, "#1a1a1aa0");
   T(`${s.pct}%`, R, y + 10, `700 72px ${MONO}`, RED, "right");
   y += 82;
   box(L, y, CW, 34, "#fff", 4);
@@ -102,7 +102,7 @@ function drawBrag(s) {
     const col = v(`--${gr}`) || INK, done = all.length && got === all.length;
     box(x, y, chipW, 76, done ? col : "#fff", 3);
     g.fillStyle = col; if (!done) g.fillRect(x + 1.5, y + 1.5, chipW - 3, 8);
-    T(info.label, x + chipW / 2, y + 30, `${fit(info.label, chipW - 14, 24)}px ${PX}`, done ? "#fff" : col, "center");
+    T(info.label, x + chipW / 2, y + 30, `700 ${fit(info.label, chipW - 14, 24, 700)}px ${PX}`, done ? "#fff" : col, "center");
     T(`${got}/${all.length}`, x + chipW / 2, y + 56, `700 21px ${MONO}`, done ? "#fff" : INK, "center");
   });
 
@@ -118,14 +118,14 @@ function drawBrag(s) {
     const x = L + i * (sw + 8);
     box(x, y, sw, 100, "#fff", 3.5);
     T(k, x + sw / 2, y + 30, `22px ${PX}`, "#1a1a1a99", "center");
-    g.font = `40px ${PX}`;
+    g.font = `700 40px ${PX}`;
     const z = Math.min(40, Math.floor(40 * (sw - 24) / Math.max(1, g.measureText(val).width)));
-    T(val, x + sw / 2, y + 68, `${z}px ${PX},${EMO}`, INK, "center");
+    T(val, x + sw / 2, y + 68, `700 ${z}px ${PX},${EMO}`, INK, "center");
   });
 
   // 하단: 초대 문구
   y += 126;
-  T(tr("너도 눌러봐 →"), L, y, `32px ${PX}`, INK);
+  T(tr("너도 눌러봐 →"), L, y, `700 32px ${PX}`, INK);
   T("5bunman.kr/dont-push", R, y, `700 30px ${MONO}`, RED, "right");
   return new Promise((r) => cv.toBlob(r, "image/png"));
 }
@@ -136,7 +136,7 @@ async function bragOpen() {
   $("#bragImg").removeAttribute("src");
   $("#bragShare").disabled = true; $("#bragShare").textContent = tr("그리는 중…");
   $("#brag").classList.add("open");
-  await Promise.all(["40px Galmuri11", '700 30px "Space Mono"'].map((f) => document.fonts.load(f, "도감가1").catch(() => 0)));
+  await Promise.all(["40px Galmuri11", "700 40px Galmuri11", '700 30px "Space Mono"'].map((f) => document.fonts.load(f, "도감가1").catch(() => 0)));
   const s = bragStats(), blob = await drawBrag(s);
   if (!blob) { $("#bragShare").textContent = tr("이미지를 못 만들었어요"); return; }
   bragFile = new File([blob], "dont-push_dex.png", { type: "image/png" });
