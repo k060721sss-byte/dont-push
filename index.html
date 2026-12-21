@@ -7,6 +7,9 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  // 머문 시간 보정: 화면을 보고 있는 동안 15초마다 신호를 보낸다.
+  // GA는 창을 닫을 때 보내는 마지막 신호로 머문 시간을 세는데, 폰·인앱 브라우저에선 그 신호가 자주 사라져서 0~2초로 찍힌다.
+  setInterval(function(){ if (!document.hidden) gtag('event', 'still_here'); }, 15000);
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -21,9 +24,9 @@
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=18">
-<link rel="stylesheet" href="css/effects.css?v=18">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=20">
+<link rel="stylesheet" href="css/effects.css?v=20">
 </head>
 <body>
 
@@ -152,22 +155,25 @@
   <button class="box-btn" id="legendClose">인증서 저장하기</button>
 </div></div>
 
-<script src="js/config.js?v=18"></script>
+<script src="js/lang.js?v=20"></script>
+<script src="js/lang-en.js?v=20"></script>
+<script src="js/config.js?v=20"></script>
 <!-- 이벤트 (등급별 파일) -->
-<script src="events/common.js?v=18"></script>
-<script src="events/uncommon.js?v=18"></script>
-<script src="events/rare.js?v=18"></script>
-<script src="events/epic.js?v=18"></script>
-<script src="events/unique.js?v=18"></script>
-<script src="events/legend.js?v=18"></script>
-<script src="events/mythic.js?v=18"></script>
+<script src="events/common.js?v=20"></script>
+<script src="events/uncommon.js?v=20"></script>
+<script src="events/rare.js?v=20"></script>
+<script src="events/epic.js?v=20"></script>
+<script src="events/unique.js?v=20"></script>
+<script src="events/legend.js?v=20"></script>
+<script src="events/mythic.js?v=20"></script>
+<script src="events/en.js?v=20"></script>
 <!-- 공통 도구 → 소리 → LED → 연출 → 본체 (순서 중요) -->
-<script src="js/tools.js?v=18"></script>
-<script src="js/audio.js?v=18"></script>
-<script src="js/sounds.js?v=18"></script>
-<script src="js/leds.js?v=18"></script>
-<script src="js/cinematics.js?v=18"></script>
-<script src="js/main.js?v=18"></script>
-<script src="js/board.js?v=19"></script>
+<script src="js/tools.js?v=20"></script>
+<script src="js/audio.js?v=20"></script>
+<script src="js/sounds.js?v=20"></script>
+<script src="js/leds.js?v=20"></script>
+<script src="js/cinematics.js?v=20"></script>
+<script src="js/main.js?v=20"></script>
+<script src="js/board.js?v=20"></script>
 </body>
 </html>

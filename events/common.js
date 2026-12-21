@@ -72,9 +72,9 @@ addEvents("common", [
     detail: "레코드판이 긁혔다. 모든 것이 멈췄다. 영화에서 주인공이 파티장에 잘못 들어갔을 때 나는 바로 그 소리다. 축하한다, 오늘의 주인공은 당신이다.",
     run: () => {
       snd("scratch");
-      btn.innerHTML = "어…";
+      btn.innerHTML = tr("어…");
       setHint("……");
-      later(() => { btn.innerHTML = "누르지<br>마시오"; }, 1600);
+      later(() => { btn.innerHTML = BTN_LABEL; }, 1600);
     } },
 
   { id: "clap",    emoji: "👏", name: "기립박수",       desc: "이유 없이 박수를 받는다",
@@ -122,10 +122,10 @@ addEvents("common", [
 
   { id: "fortune", emoji: "🥠", name: "오늘의 운세",    desc: "버튼이 점을 봐준다",
     detail: "버튼이 당신의 운세를 봤다. 적중률은 정확히 50%다. 맞거나, 틀리거나. 점술 역사상 가장 정직한 점괘다.",
-    run: () => { snd("appear", { vol: .6 }); setHint("🥠 " + pick([
+    run: () => { snd("appear", { vol: .6 }); setHint("🥠 " + tr(pick([
       "오늘은 버튼을 덜 누르면 행운이 온다", "동쪽에서 귀인이 온다 (택배 기사님)", "점심 메뉴 선택에 신중할 것",
-      "오늘의 행운의 숫자: " + rand(1, 100).toFixed(0), "생각보다 잘하고 있다", "물을 한 잔 마셔라",
-    ])); } },
+      "오늘의 행운의 숫자: {n}", "생각보다 잘하고 있다", "물을 한 잔 마셔라",
+    ])).replace("{n}", rand(1, 100).toFixed(0))); } },
 
   { id: "critter", emoji: "🦆", name: "동물 지나감",    desc: "누군가 화면을 가로지른다",
     detail: "동물이 화면을 가로질렀다. 염소일 때도, 고양이일 때도, 오리 가족이나 달팽이일 때도 있다. 왜 왔는지, 어디로 가는지 아무도 모른다. 동물 자신도 모른다. 이것이 바로 인생이다.",
@@ -144,7 +144,7 @@ addEvents("common", [
   { id: "math",    emoji: "🧮", name: "수학 문제",      desc: "갑자기 시험이 시작된다",
     detail: "버튼이 수학 문제를 냈다. 정답은 버튼이 스스로 말했다. 당신은 아무것도 안 했지만 수학 시험에서 만점을 받은 기분을 느꼈다.",
     run: () => { const a = Math.floor(rand(2, 20)), b = Math.floor(rand(2, 20));
-      snd("beep", { vol: .4 }); setHint(`문제: ${a} + ${b} = ?`); later(() => { snd("appear", { vol: .5 }); setHint(`정답: ${a + b}. 참 잘했어요 💯`); }, 1800); } },
+      snd("beep", { vol: .4 }); setHint(trf("문제: {a} + {b} = ?", { a, b })); later(() => { snd("appear", { vol: .5 }); setHint(trf("정답: {s}. 참 잘했어요 💯", { s: a + b })); }, 1800); } },
 
   { id: "heart",   emoji: "💗", name: "하트 뿅뿅",      desc: "버튼이 당신을 좋아한다",
     detail: "하트가 솟아올랐다. 버튼이 당신을 좋아한다는 공식 증거다. 증거는 1.5초 뒤 사라졌지만, 마음은 남는다(버튼 쪽은 모름).",

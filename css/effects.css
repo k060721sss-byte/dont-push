@@ -274,6 +274,7 @@ body.quake { animation: quake .5s steps(10) 1; }
   pointer-events: none; z-index: 74; opacity: 0;
 }
 .fingertip {
+  z-index: 58;   /* 액정(금 z60) 뒤쪽에서 누르는 손가락 — 금이 손가락 위로 보여야 함 */
   background:
     repeating-radial-gradient(ellipse 60% 48% at 50% 52%, transparent 0 7px, rgba(110,50,30,.28) 7px 10px),
     radial-gradient(ellipse at 45% 40%, #f6d0b8, #e2a888 55%, #b9785b);
