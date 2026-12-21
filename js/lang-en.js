@@ -12,7 +12,7 @@ Object.assign(EN, {
   "누르지": "DON'T",
   "마시오": "PUSH",
   "누르지<br>마시오": "DON'T<br>PUSH",
-  "MODEL NO. DONT-PUSH-01 · 결과 보증 안 됨": "MODEL NO. DONT-PUSH-01 · RESULTS NOT GUARANTEED",
+  "MODEL NO. DONT-PUSH-01 · 결과 보증 안 됨": "MODEL NO. DONT-PUSH-01 · NO GUARANTEES",
   "경고": "WARNING",
   "버튼 과열 감지. 폭발 3초 전": "Button overheating. Explosion in 3 seconds.",
   "…뻥이야 😜": "…jk 😜",
