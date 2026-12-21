@@ -204,6 +204,12 @@ body {
   color: #8a8578;
 }
 .dex-item.locked .em { font-family: var(--display); color: #a39d8f; }
+.dex-brag { display: block; width: 100%; margin: -6px 0 6px; background: var(--yellow); }
+#brag { z-index: 110; }
+#brag .sheet { max-width: 400px; }
+#bragImg { display: block; width: 100%; aspect-ratio: 1080 / 1350; border: 2.5px solid var(--ink); background: var(--paper-2); }
+#bragShare { display: block; width: 100%; margin-top: 14px; }
+#bragShare:disabled { opacity: .6; }
 .dex-foot { display: flex; justify-content: flex-end; margin-top: 18px; }
 .dex-item { cursor: pointer; transition: transform .08s, box-shadow .08s; }
 .dex-item:hover { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 var(--ink); }
