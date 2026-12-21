@@ -42,21 +42,21 @@ function boardLater() { if (!boardTimer) boardTimer = setTimeout(() => boardSubm
 function boardTop(by) { return boardCall("dontpush_top", { p_by: by || "presses", p_id: boardMe.id }); }
 
 // 🎲 닉네임 추천 (12글자 이하)
-const NICK_A = ["참을성없는", "손이빠른", "말안듣는", "심심한", "퇴근못한", "눈치없는", "배고픈", "졸린", "용감한", "수상한", "삐딱한", "중독된", "검지센", "멈출수없는"];
-const NICK_B = ["너구리", "고양이", "오리", "감자", "펭귄", "다람쥐", "두더지", "고슴도치", "판다", "햄스터", "수달", "부엉이", "문어", "카피바라"];
-const boardRandNick = () => pick(NICK_A) + pick(NICK_B);
+const NICK_A = LANG === "en" ? ["Bored", "Sleepy", "Hungry", "Sneaky", "Dizzy", "Salty", "Itchy", "Jumpy", "Cranky", "Shady", "Lazy", "Angry", "Tipsy", "Sweaty"] : ["참을성없는", "손이빠른", "말안듣는", "심심한", "퇴근못한", "눈치없는", "배고픈", "졸린", "용감한", "수상한", "삐딱한", "중독된", "검지센", "멈출수없는"];
+const NICK_B = LANG === "en" ? ["Otter", "Panda", "Potato", "Owl", "Duck", "Mole", "Newt", "Moose", "Llama", "Goat", "Toad", "Squid", "Pigeon", "Moth"] : ["너구리", "고양이", "오리", "감자", "펭귄", "다람쥐", "두더지", "고슴도치", "판다", "햄스터", "수달", "부엉이", "문어", "카피바라"];
+const boardRandNick = () => { for (let i = 0; i < 20; i++) { const n = pick(NICK_A) + pick(NICK_B); if (n.length <= 12) return n; } return pick(NICK_B); };
 
 // 닉네임 등록 (랭킹판·첫 화면 공용). 결과: { ok } 또는 { err: 문구 }
 function boardRegister(nick) {
   nick = String(nick).replace(/\s+/g, " ").trim();
-  if (nick.length < 1 || nick.length > 12) return Promise.resolve({ err: "닉네임은 1~12글자" });
-  if (!BOARD_SEND) return Promise.resolve({ err: "테스트·운영자 모드에선 등록 안 돼요" });
+  if (nick.length < 1 || nick.length > 12) return Promise.resolve({ err: tr("닉네임은 1~12글자") });
+  if (!BOARD_SEND) return Promise.resolve({ err: tr("테스트·운영자 모드에선 등록 안 돼요") });
   const old = boardMe.nick;
   boardMe.nick = nick; boardSent = "";
   return boardSubmit().then((r) => {
     if (r && r.ok) { boardPersist(); boardChipLater(0); return { ok: true }; }
     boardMe.nick = old;
-    return { err: !r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "taken" ? "이미 있는 닉네임이에요. 내 거면 원래 기기의 랭킹 → '다른 기기에서 이어하기' 링크로 열어주세요" : "지금은 등록이 안 돼요. 잠시 뒤 다시.", net: !r };
+    return { err: tr(!r ? "연결이 안 돼요. 잠시 뒤 다시." : r.err === "taken" ? "이미 있는 닉네임이에요. 내 거면 원래 기기의 랭킹 → '다른 기기에서 이어하기' 링크로 열어주세요" : "지금은 등록이 안 돼요. 잠시 뒤 다시."), net: !r };
   });
 }
 
@@ -89,8 +89,8 @@ function boardCheer(from, to, passed) {
   const el = document.createElement("div");
   el.className = "rank-up" + (top ? " first" : "");
   el.innerHTML = `<div class="ru-card"><div class="ru-k">RANK UP</div>
-    <div class="ru-n"><s>${from.toLocaleString()}위</s><b>${to.toLocaleString()}위</b></div>
-    <div class="ru-t">${top ? "👑 1등 등극. 이제 당신이 쫓기는 쪽" : passed ? `'${boardEsc(passed)}' 제치고 올라왔다!` : "순위 상승!"}</div></div>`;
+    <div class="ru-n"><s>${trf("{n}위", { n: from.toLocaleString() })}</s><b>${trf("{n}위", { n: to.toLocaleString() })}</b></div>
+    <div class="ru-t">${top ? tr("👑 1등 등극. 이제 당신이 쫓기는 쪽") : passed ? trf("'{who}' 제치고 올라왔다!", { who: boardEsc(passed) }) : tr("순위 상승!")}</div></div>`;
   document.body.appendChild(el);
   const colors = top ? ["#d49a00", "#f6c22b", "#ffffff", "#1a1a1a"] : ["#e03a1e", "#f6c22b", "#1a1a1a", "#ffffff", "#1f5fd6"];
   fireworks(top ? 16 : 10, colors);
@@ -109,10 +109,10 @@ function boardCheer(from, to, passed) {
 
 // 🏆 시상대: 1·2·3등 (가운데 1등이 제일 높음). 빈자리는 '비어 있음'
 function boardPodium(list, by) {
-  const val = (r) => (by === "found" ? `도감 ${r.found}` : `${r.presses.toLocaleString()}번`);
+  const val = (r) => (by === "found" ? trf("도감 {n}", { n: r.found }) : trf("{n}번", { n: r.presses.toLocaleString() }));
   const spot = (r, i) => {
     const cls = ["p1", "p2", "p3"][i];
-    if (!r) return `<div class="pod ${cls} empty"><div class="who"><div class="nk">비어 있음</div><div class="v">지금 오면 ${i + 1}등</div></div><div class="step">${i + 1}</div></div>`;
+    if (!r) return `<div class="pod ${cls} empty"><div class="who"><div class="nk">${tr("비어 있음")}</div><div class="v">${trf("지금 오면 {n}등", { n: i + 1 })}</div></div><div class="step">${i + 1}</div></div>`;
     return `<div class="pod ${cls}${r.me ? " me" : ""}"><div class="who">${i === 0 ? `<div class="crown">👑</div>` : ""}
       <div class="nk">${boardEsc(r.nick)}</div><div class="v">${val(r)}</div></div><div class="step">${i + 1}</div></div>`;
   };
@@ -122,27 +122,27 @@ function boardPodium(list, by) {
 // 🚪 첫 화면: 닉네임 없으면 랭킹(시상대 + 아래로 내려 전체) 보여주고 닉네임 받기 (연결 안 되면 그냥 시작 허용)
 function boardGateRow(r) {
   const medal = r.rank;
-  return `<li><span class="rk">${medal}</span><span class="nk">${boardEsc(r.nick)}</span><span class="pr">${r.presses.toLocaleString()}번</span></li>`;
+  return `<li><span class="rk">${medal}</span><span class="nk">${boardEsc(r.nick)}</span><span class="pr">${trf("{n}번", { n: r.presses.toLocaleString() })}</span></li>`;
 }
 function boardGate() {
   $("#gateNick").value = boardRandNick();
   $("#gate").classList.add("open");
   boardTop("presses").then((d) => {
-    if (!d) { $("#gatePodium").innerHTML = ""; $("#gateList").innerHTML = `<li class="msg">랭킹 서버가 졸고 있어요</li>`; $("#gateSkip").hidden = false; return; }
+    if (!d) { $("#gatePodium").innerHTML = ""; $("#gateList").innerHTML = `<li class="msg">${tr("랭킹 서버가 졸고 있어요")}</li>`; $("#gateSkip").hidden = false; return; }
     $("#gatePodium").innerHTML = boardPodium(d.top, "presses");
     const rest = d.top.slice(3);
-    $("#gateList").innerHTML = rest.map(boardGateRow).join("") + (d.top.length >= 3 ? `<li class="empty"><span class="rk">${d.top.length + 1}</span><span class="nk">← 비어 있음. 지금 들어오면 ${d.top.length + 1}등</span></li>` : "");
+    $("#gateList").innerHTML = rest.map(boardGateRow).join("") + (d.top.length >= 3 ? `<li class="empty"><span class="rk">${d.top.length + 1}</span><span class="nk">${trf("← 비어 있음. 지금 들어오면 {n}등", { n: d.top.length + 1 })}</span></li>` : "");
     $("#gateList").hidden = d.top.length < 3;
-    $("#gateTotal").textContent = d.total ? `지금 ${d.total.toLocaleString()}명이 누르는 중` : "";
+    $("#gateTotal").textContent = d.total ? trf("지금 {n}명이 누르는 중", { n: d.total.toLocaleString() }) : "";
   });
 }
 $("#gateDice").onclick = () => { $("#gateNick").value = boardRandNick(); $("#gateErr").textContent = ""; };
 $("#gateForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const typed = $("#gateNick").value;
-  $("#gateErr").textContent = "등록 중…";
+  $("#gateErr").textContent = tr("등록 중…");
   boardRegister(typed).then((r) => {
-    if (r.ok) { $("#gate").classList.remove("open"); setHint(`${boardMe.nick}, 이제 눌러봐`); return; }
+    if (r.ok) { $("#gate").classList.remove("open"); setHint(trf("{n}, 이제 눌러봐", { n: boardMe.nick })); return; }
     $("#gateErr").textContent = r.err;
     if (r.net) $("#gateSkip").hidden = false;
   });
@@ -156,23 +156,23 @@ function boardFromLink() {
   if (!m) return null;
   history.replaceState(null, "", location.pathname + location.search);   // 주소창에서 열쇠 지우기
   return boardCall("dontpush_load", { p_id: m[1], p_secret: m[2] }).then((r) => {
-    if (!r || !r.ok) { setHint(r ? "링크가 맞지 않아요" : "기록을 못 불러왔어요. 잠시 뒤 링크를 다시 열어주세요"); return false; }
+    if (!r || !r.ok) { setHint(r ? tr("링크가 맞지 않아요") : tr("기록을 못 불러왔어요. 잠시 뒤 링크를 다시 열어주세요")); return false; }
     boardMe = { id: m[1], secret: m[2], nick: r.nick }; boardPersist();
     save.count = Math.max(save.count, r.presses);
     (r.ids || []).forEach((id) => { if (EVENTS.some((e) => e.id === id)) save.found[id] = true; });
     persist(); prevDigits = ""; render();
     boardSent = ""; boardRank = 0;
-    setHint(`${r.nick}, 다시 왔구나`);
+    setHint(trf("{n}, 다시 왔구나", { n: r.nick }));
     return true;
   });
 }
 $("#boardMove").onclick = () => { $("#boardLinkBox").hidden = !$("#boardLinkBox").hidden; $("#boardLink").value = boardLink(); $("#boardCopied").textContent = ""; };
 $("#boardCopy").onclick = () => {
   const url = boardLink(), done = (t) => ($("#boardCopied").textContent = t);
-  if (navigator.share && matchMedia("(pointer: coarse)").matches) return navigator.share({ title: "누르지 마시오 · 내 기록", url }).catch(() => {});
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) return navigator.share({ title: tr("누르지 마시오 · 내 기록"), url }).catch(() => {});
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-    .then(() => done("복사됐어요. 다른 기기에서 열어주세요"))
-    .catch(() => { $("#boardLink").select(); done("위 주소를 길게 눌러 복사하세요"); });
+    .then(() => done(tr("복사됐어요. 다른 기기에서 열어주세요")))
+    .catch(() => { $("#boardLink").select(); done(tr("위 주소를 길게 눌러 복사하세요")); });
 };
 
 // 화면
@@ -180,7 +180,7 @@ let boardBy = "presses";
 function boardRow(r, total) {
   const medal = r.rank;
   return `<li class="${r.me ? "me" : ""}"><span class="rk">${medal}</span><span class="nk">${boardEsc(r.nick)}</span>
-    <span class="pr">${r.presses.toLocaleString()}번</span><span class="fd">${r.found}/${total}</span></li>`;
+    <span class="pr">${trf("{n}번", { n: r.presses.toLocaleString() })}</span><span class="fd">${r.found}/${total}</span></li>`;
 }
 function boardRender() {
   const total = EVENTS.length;
@@ -188,24 +188,24 @@ function boardRender() {
   $("#boardMine").hidden = !boardMe.nick || !$("#boardForm").hidden;
   $("#boardNickNow").textContent = boardMe.nick;
   document.querySelectorAll("#board .tab").forEach((t) => t.classList.toggle("on", t.dataset.by === boardBy));
-  $("#boardList").innerHTML = `<li class="msg">불러오는 중…</li>`; $("#boardPodium").innerHTML = "";
+  $("#boardList").innerHTML = `<li class="msg">${tr("불러오는 중…")}</li>`; $("#boardPodium").innerHTML = "";
   const by = boardBy;
   boardSubmit().then(() => boardCall("dontpush_top", { p_by: by, p_id: boardMe.id })).then((d) => {
     if (by !== boardBy) return;
-    if (!d) { $("#boardPodium").innerHTML = ""; $("#boardList").innerHTML = `<li class="msg">순위를 못 불러왔어요. 잠시 뒤 다시.</li>`; return; }
+    if (!d) { $("#boardPodium").innerHTML = ""; $("#boardList").innerHTML = `<li class="msg">${tr("순위를 못 불러왔어요. 잠시 뒤 다시.")}</li>`; return; }
     $("#boardPodium").innerHTML = boardPodium(d.top, by);
     const rows = d.top.slice(3).map((r) => boardRow(r, total)).join("");
     const mine = d.me && !d.top.some((r) => r.me) ? `<li class="gap">⋯</li>` + boardRow({ ...d.me, me: true }, total) : "";
     $("#boardList").innerHTML = rows + mine;
     $(".board-head").hidden = !(rows + mine);
-    $("#boardTotal").textContent = `참가 ${d.total.toLocaleString()}명`;
+    $("#boardTotal").textContent = trf("참가 {n}명", { n: d.total.toLocaleString() });
   });
 }
 function boardOpen() { $("#boardLinkBox").hidden = true; $("#boardForm").dataset.edit = ""; $("#boardNick").value = boardMe.nick; $("#boardErr").textContent = ""; $("#board").classList.add("open"); boardRender(); }
 
 $("#boardForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  $("#boardErr").textContent = "등록 중…";
+  $("#boardErr").textContent = tr("등록 중…");
   boardRegister($("#boardNick").value).then((r) => {
     if (r.ok) { $("#boardErr").textContent = ""; $("#boardForm").dataset.edit = ""; boardRender(); }
     else $("#boardErr").textContent = r.err;

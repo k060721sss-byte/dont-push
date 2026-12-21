@@ -2,7 +2,7 @@
 addEvents("uncommon", [
   { id: "label",   emoji: "🏷️", name: "이름표 바뀜",   desc: "버튼 글씨가 바뀐다",
     detail: "버튼이 스스로 이름을 바꿨다. 정체성을 고민하는 버튼. 이것은 단순한 글자 변경이 아니라 한 버튼의 성장 서사다.",
-    run: () => { snd("appear", { vol: .7 }); btn.innerHTML = pick(["제발<br>누르세요", "그만<br>좀..", "아야", "한 번만<br>더?", "PUSH<br>ME", "누르지<br>마시오오", "누르지<br>맛이오", "느르지<br>마시오"]); later(() => btn.innerHTML = "누르지<br>마시오", 2500); } },
+    run: () => { snd("appear", { vol: .7 }); btn.innerHTML = tr(pick(["제발<br>누르세요", "그만<br>좀..", "아야", "한 번만<br>더?", "PUSH<br>ME", "누르지<br>마시오오", "누르지<br>맛이오", "느르지<br>마시오"])); later(() => btn.innerHTML = BTN_LABEL, 2500); } },
 
   { id: "hue",     emoji: "🎨", name: "버튼 염색",     desc: "빨간 버튼이 아니게 된다",
     detail: "빨간 버튼이 빨간색을 포기했다. 수십 년간 이어진 '누르지 마시오 버튼은 빨간색' 전통을 깬 역사적 순간이다.",

@@ -13,7 +13,7 @@ function shake() {
   document.body.classList.add("shake");
 }
 function setScale(s) { btn.style.transform = `scale(${s})`; }
-function setHint(text) { $("#hint").textContent = text; }
+function setHint(text) { $("#hint").textContent = tr(text); }
 
 // 연출 이모지를 누르면(탭) 팡 터짐. 터지면 true
 function tappable(el) {
@@ -55,7 +55,7 @@ function emojiRain(emoji, n, life = 5000) {
 // 도장 쾅! 찍히는 큰 글씨
 function stamp(text, color, wide) {
   const el = document.createElement("div");
-  el.className = "stamp" + (wide ? " wide" : ""); el.textContent = text;
+  el.className = "stamp" + (wide ? " wide" : ""); el.textContent = tr(text);
   el.style.setProperty("--c", color);
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 1700);
@@ -64,7 +64,7 @@ function stamp(text, color, wide) {
 function speak(text, ms = 3000) {
   btn.querySelector(".bubble")?.remove();
   const b = document.createElement("div");
-  b.className = "bubble"; b.textContent = text;
+  b.className = "bubble"; b.textContent = tr(text);
   btn.appendChild(b);
   setTimeout(() => b.remove(), ms);
 }
@@ -97,7 +97,7 @@ document.addEventListener("pointermove", (e) => {
 
 function fakeAlert() {
   const box = $("#alert"), cd = $("#alertCd"), msg = $("#alertMsg");
-  msg.textContent = "버튼 과열 감지. 폭발 3초 전"; cd.textContent = "3";
+  msg.textContent = tr("버튼 과열 감지. 폭발 3초 전"); cd.textContent = "3";
   box.classList.add("open");
   snd("beep", { vol: .7 });
   let n = 3;
@@ -106,7 +106,7 @@ function fakeAlert() {
     if (n > 0) { cd.textContent = n; shake(); snd("beep", { vol: .8, rate: 1 + (3 - n) * .12 }); }
     else {
       clearInterval(t);
-      cd.textContent = "0"; msg.textContent = "…뻥이야 😜"; snd("pfft");
+      cd.textContent = "0"; msg.textContent = tr("…뻥이야 😜"); snd("pfft");
       setTimeout(() => box.classList.remove("open"), 1200);
     }
   }, 1000);
@@ -116,7 +116,7 @@ function fakeAlert() {
 function cloneButtons(n) {
   for (let i = 0; i < n; i++) {
     const c = document.createElement("button");
-    c.className = "clone"; c.textContent = pick(["가짜", "나야", "진짜", "?"]);
+    c.className = "clone"; c.textContent = pick([tr("가짜"), tr("나야"), tr("진짜"), "?"]);
     c.style.left = rand(8, innerWidth - 80) + "px";
     c.style.top = rand(70, innerHeight - 90) + "px";
     c.onclick = () => { shake(); snd("bubble", { rate: rand(.85, 1.2) }); c.remove(); };
@@ -128,6 +128,7 @@ function cloneButtons(n) {
 
 // 한 글자씩 타이핑되는 문구
 function typeText(text) {
+  text = tr(text);
   const el = document.createElement("div");
   el.className = "typer"; document.body.appendChild(el);
   const keys = snd("typing", { vol: .5 });   // 타닥타닥 (다 쳐지면 멈춤)
@@ -198,13 +199,13 @@ function popUp(emoji, n = 8, ms = 1400) {
 
 
 /* ---- 3차 추가 도구 (이벤트 100종용) ---- */
-const BTN_LABEL = "누르지<br>마시오";
+const BTN_LABEL = tr("누르지<br>마시오");
 
 // 버튼 글씨를 잠깐 바꿨다가 원래대로
 let relabelTimer;
 function relabel(html, ms = 2000) {
   clearTimeout(relabelTimer);
-  btn.innerHTML = html;
+  btn.innerHTML = tr(html);
   relabelTimer = later(() => { btn.innerHTML = BTN_LABEL; }, ms);
 }
 
@@ -371,7 +372,7 @@ function fxCones(k, { n = 2, color = "255,255,255" } = {}) {
 }
 // 그 자리에서 떠오르며 사라지는 글자 (데미지 숫자·점수 등)
 function fxFloat(k, text, x, y, { color = "#fff", size = 22, ms = 900, rise = 60 } = {}) {
-  const el = k.div("fx-float", text);
+  const el = k.div("fx-float", tr(text));
   Object.assign(el.style, { left: x + "px", top: y + "px", color, fontSize: size + "px" });
   el.animate([{ translate: "-50% 0", opacity: 0, scale: .5 }, { translate: `-50% ${-rise * .3}px`, opacity: 1, scale: 1.15, offset: .2 },
     { translate: `-50% ${-rise}px`, opacity: 0, scale: 1 }], { duration: ms, easing: "ease-out" }).finished.then(() => el.remove(), () => el.remove());
@@ -419,6 +420,7 @@ function btnFace(k, mood = "happy") {
 }
 // 노래방 자막: 글자가 노랗게 차오름 (ms 동안)
 function fxLyric(k, text, ms, bottom = "24vh") {
+  text = tr(text);
   const el = k.div("fx-lyric", `${text}<span class="hl">${text}</span>`, { bottom });
   el.querySelector(".hl").style.animationDuration = ms + "ms";
   k.at(ms + 350, () => el.remove());

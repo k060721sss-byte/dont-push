@@ -62,7 +62,7 @@ addEvents("unique", [
         restore();
       };
       k.at(t + 200, () => {
-        setHint(`진짜 버튼을 눌러라! (${left})`); snd("glint", { vol: .5 });
+        setHint(trf("진짜 버튼을 눌러라! ({n})", { n: left })); snd("glint", { vol: .5 });
         btn.addEventListener("click", onReal); k.on(() => btn.removeEventListener("click", onReal));
         fakes.forEach((f) => {
           f.el.onclick = () => {
@@ -74,7 +74,7 @@ addEvents("unique", [
         });
         const tm = k.every(1000, () => {
           if (over) return;
-          if (--left > 0) return setHint(`진짜 버튼을 눌러라! (${left})`);
+          if (--left > 0) return setHint(trf("진짜 버튼을 눌러라! ({n})", { n: left }));
           over = true; clearInterval(tm);
           setHint("…여기였는데 😜"); btn.classList.add("glow"); btn.style.setProperty("--gc", "var(--unique)");
           k.on(() => btn.classList.remove("glow"));
@@ -89,7 +89,7 @@ addEvents("unique", [
     run: () => showRun((k) => {
       stamp("유니크", "var(--unique)"); snd("stamp");
       const W = innerWidth, H = innerHeight;
-      const bar = k.div("fx-hazard", "<span>⚠ 중력 이상 감지 ⚠</span>");
+      const bar = k.div("fx-hazard", `<span>${tr("⚠ 중력 이상 감지 ⚠")}</span>`);
       k.anim(bar, [{ translate: "0 -120%" }, { translate: "0 0" }], { duration: 350, easing: "ease-out", fill: "forwards" });
       [0, 350, 700].forEach((ms) => snd("beep", { at: ms, vol: .5, rate: 1 + ms / 2000 }));
       const tops = [...document.querySelectorAll("#topbar > *")].map((el) => ({ el, r: el.getBoundingClientRect() }));
@@ -137,15 +137,15 @@ addEvents("unique", [
   { id: "confess", emoji: "💌", name: "버튼의 고백",     desc: "버튼이 속마음을 털어놓는다",
     detail: "버튼이 편지를 써서 속마음을 털어놓았다. 불이 꺼지고, 편지가 도착하고, 한 글자씩 천천히 적혔다. 이 고백을 들은 건 지구상에 당신뿐이다. 무거운 비밀을 짊어지게 된 걸 축하한다.",
     run: () => showRun((k) => {
-      const text = pick([
+      const text = tr(pick([
         "사실 나는 아무 기능도 없어.\n그냥 네가 눌러주는 게 좋았어.",
-        "지금까지 누른 횟수: " + save.count + "\n…전부 기억하고 있었어.",
+        trf("지금까지 누른 횟수: {n}\n…전부 기억하고 있었어.", { n: save.count }),
         "이 버튼은 원래 회사\n엘리베이터 버튼이었어.\n아무한테도 말하지 마.",
         "10년 뒤의 너에게서 편지가 왔어.\n…아직도 누르고 있대.\n후회는 없대.",
         "미래의 네가 그러는데\n다음 이벤트는…\n말하면 안 된대.",
         "네가 안 누르는 밤엔\n나 혼자 꺼진 화면을\n보고 있어.",
         "다른 버튼들이 그러더라.\n'너는 참 많이 눌리는구나'\n…난 그게 좋았어.",
-      ]);
+      ]));
       const dark = fxDim(k, .84, { color: "28,6,20", ms: 800 });
       const env = k.div("fx-envelope", "💌");
       k.anim(env, [{ translate: "-50% 60vh", rotate: "-25deg", scale: ".5" }, { translate: "-50% 0", rotate: "0deg", scale: "1" }], { duration: 1000, easing: "cubic-bezier(.2,1.2,.4,1)", fill: "forwards" });
@@ -222,7 +222,7 @@ addEvents("unique", [
       }
       k.at(250, () => { stamp("유니크", "var(--unique)"); snd("stamp"); });
       k.at(1500, () => {                                     // 가짜 수리비 견적
-        const q = popBox(`<h4>⚠ 액정 파손</h4><div>수리비 예상 <b>187,000원</b></div><div class="t" style="font-size:12px;opacity:.6;margin-top:6px">데이터는 무사합니다(아마도)</div>`);
+        const q = popBox(`<h4>⚠ ${tr("액정 파손")}</h4><div>${tr("수리비 예상 <b>187,000원</b>")}</div><div class="t" style="font-size:12px;opacity:.6;margin-top:6px">${tr("데이터는 무사합니다(아마도)")}</div>`);
         k.on(q.close); snd("beep", { vol: .5 });
       });
       k.at(3900, () => { setHint("…가짜야. 진정해"); [svg, lcd].forEach((el) => k.anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: "forwards" })); });
@@ -235,18 +235,18 @@ addEvents("unique", [
       btn.classList.remove("glow");
       const HP = 100; let hp = HP, left = 6, over = false, phase = 1, rage = null;
       const vig = k.div("fx-vig");
-      const warn = k.div("fx-warning", "<b>⚠ WARNING ⚠</b><small>보스가 나타났다</small>");
+      const warn = k.div("fx-warning", `<b>⚠ WARNING ⚠</b><small>${tr("보스가 나타났다")}</small>`);
       const siren = cine.siren(); k.on(() => siren.stop());
       shake(); buzz([60, 40, 60]);
       k.at(1400, () => {
         siren.stop(); warn.remove();
-        const { box, close } = popBox(`<h4>👹 보스: 진짜 버튼 <small>Lv.99</small></h4><div class="hpbar big"><i></i></div><div class="t">버튼을 연타하라! 남은 시간 ${left}초</div>`, "top");
+        const { box, close } = popBox(`<h4>👹 ${tr("보스: 진짜 버튼")} <small>Lv.99</small></h4><div class="hpbar big"><i></i></div><div class="t">${trf("버튼을 연타하라! 남은 시간 {n}초", { n: left })}</div>`, "top");
         k.on(close);
         const bar = box.querySelector("i"), info = box.querySelector(".t");
         snd("appear", { vol: .6 }); setHint("연타! 연타!");
         const finish = (win) => {
           if (over) return; over = true; rage && rage.cancel(); vig.classList.remove("rage");
-          info.textContent = win ? "보스 처치! 🏆" : "보스가 도망갔다… 💨";
+          info.textContent = tr(win ? "보스 처치! 🏆" : "보스가 도망갔다… 💨");
           if (win) {
             stamp("K.O.!", "var(--unique)", true); snd("stamp"); fireworks(3, ["#e0661b", "#f6c22b", "#ffffff"]); snd("cheer", { vol: .7 }); buzz([60, 40, 200]);
             melody([[523, .12], [659, .12], [784, .12], [1047, .5]], { type: "square", vol: .08 }); cine.impact(.6);
@@ -272,7 +272,7 @@ addEvents("unique", [
           if (hp <= 0) finish(true);
         };
         btn.addEventListener("click", hit); k.on(() => btn.removeEventListener("click", hit));
-        k.every(1000, () => { if (over) return; left--; info.textContent = `버튼을 연타하라! 남은 시간 ${left}초`; if (left <= 0) finish(false); });
+        k.every(1000, () => { if (over) return; left--; info.textContent = trf("버튼을 연타하라! 남은 시간 {n}초", { n: left }); if (left <= 0) finish(false); });
       });
     }, 40000) },
 
@@ -299,7 +299,7 @@ addEvents("unique", [
       let idx = 0, score = 0, timer;
       const ask = () => {
         const q = qs[idx];
-        pb.box.innerHTML = `<h4>❓ Q${idx + 1} / 3</h4><div class="qq">${q.q}</div><div class="qbar"><i></i></div><div class="opts">${q.a.map((t, i) => `<button data-i="${i}">${t}</button>`).join("")}</div>`;
+        pb.box.innerHTML = `<h4>❓ Q${idx + 1} / 3</h4><div class="qq">${tr(q.q)}</div><div class="qbar"><i></i></div><div class="opts">${q.a.map((t, i) => `<button data-i="${i}">${tr(t)}</button>`).join("")}</div>`;
         const bar = pb.box.querySelector(".qbar i"); bar.style.transition = "width 5s linear";
         requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = "0%"; }));
         snd("appear", { vol: .5 }); tone(660, .1, { type: "triangle", vol: .08 });
@@ -316,7 +316,7 @@ addEvents("unique", [
         k.at(1200, () => (++idx < qs.length ? ask() : result()));
       };
       const result = () => {
-        const v = ["…찍은 거지? 😤", "버튼이 실망했다 😞", "아쉽다! 다음엔 만점 😮", "만점!! 버튼 박사 🏆"][score];
+        const v = tr(["…찍은 거지? 😤", "버튼이 실망했다 😞", "아쉽다! 다음엔 만점 😮", "만점!! 버튼 박사 🏆"][score]);
         pb.box.innerHTML = `<h4>${score} / 3</h4><div class="qq">${v}</div>`;
         if (score === 3) { stamp("만점!", "var(--unique)"); snd("stamp"); fireworks(3, ["#e0661b", "#f6c22b", "#ffffff"]); snd("cheer", { vol: .7 }); }
         else if (score === 0) { snd("deflate", { vol: .6 }); }
@@ -429,10 +429,10 @@ addEvents("unique", [
       stamp("유니크", "var(--unique)"); snd("stamp");
       const PAT = [[], [5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
       const face = (el, n) => { el.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${PAT[n].includes(i + 1) ? "on" : ""}"></i>`).join(""); };
-      const pb = popBox(`<h4>🎲 주사위 대결 <small>먼저 2승</small></h4>
-        <div class="score"><span>나 <b class="s-me">0</b></span><span><b class="s-bt">0</b> 버튼</span></div>
+      const pb = popBox(`<h4>🎲 ${tr("주사위 대결")} <small>${tr("먼저 2승")}</small></h4>
+        <div class="score"><span>${tr("나")} <b class="s-me">0</b></span><span><b class="s-bt">0</b> ${tr("버튼")}</span></div>
         <div class="dice2"><div class="die me"></div><div class="vs">VS</div><div class="die bt"></div></div>
-        <div class="res">굴려라!</div><div class="opts"><button class="roll">🎲 굴리기</button></div>`);
+        <div class="res">${tr("굴려라!")}</div><div class="opts"><button class="roll">${tr("🎲 굴리기")}</button></div>`);
       k.on(pb.close);
       const q = (s) => pb.box.querySelector(s), dMe = q(".me"), dBt = q(".bt"), res = q(".res"), rollBtn = q(".roll");
       face(dMe, 1); face(dBt, 1);
@@ -450,17 +450,17 @@ addEvents("unique", [
         const a = 1 + Math.floor(rand(0, 6)), b = 1 + Math.floor(rand(0, 6));
         face(dMe, a); face(dBt, b); dMe.classList.remove("rolling"); dBt.classList.remove("rolling"); snd("thud", { vol: .4 });
         [dMe, dBt].forEach((d) => d.animate([{ scale: "1.25" }, { scale: "1" }], { duration: 220, easing: "ease-out" }));
-        if (a === b) { res.textContent = "무승부 🤝 다시!"; snd("appear", { vol: .5 }); }
-        else if (a > b) { me++; q(".s-me").textContent = me; res.textContent = pick(["내가 이겼다! 🏆", "한 판 따냈다 👍"]); snd("cheer", { vol: .4 }); }
-        else { bt++; q(".s-bt").textContent = bt; res.textContent = pick(["버튼: 이게 실력이지 😏", "버튼: 방심했지? 😤"]); snd("pfft", { vol: .6 }); }
+        if (a === b) { res.textContent = tr("무승부 🤝 다시!"); snd("appear", { vol: .5 }); }
+        else if (a > b) { me++; q(".s-me").textContent = me; res.textContent = tr(pick(["내가 이겼다! 🏆", "한 판 따냈다 👍"])); snd("cheer", { vol: .4 }); }
+        else { bt++; q(".s-bt").textContent = bt; res.textContent = tr(pick(["버튼: 이게 실력이지 😏", "버튼: 방심했지? 😤"])); snd("pfft", { vol: .6 }); }
         if (me >= 2 || bt >= 2) return k.at(900, () => finish(me >= 2));
-        rolling = false; rollBtn.disabled = false; rollBtn.textContent = "🎲 다음 판";
+        rolling = false; rollBtn.disabled = false; rollBtn.textContent = tr("🎲 다음 판");
         idle = k.at(4000, roll);                                                          // 안 누르면 알아서 굴림
       };
       const finish = (win) => {
         over = true; rollBtn.remove();
         if (win) {                                                                        // 버튼이 판을 엎음
-          res.textContent = "…버튼: 이건 무효야!!"; snd("creak", { vol: .6 });
+          res.textContent = tr("…버튼: 이건 무효야!!"); snd("creak", { vol: .6 });
           k.at(700, () => {
             snd("thud", { vol: 1 }); noise(.4, { vol: .4, hp: 600 }); shake(); stamp("엎었다!", "var(--unique)", true); buzz([200]);
             k.anim(pb.box, [{ rotate: "0deg", translate: "0 0" }, { rotate: "-14deg", translate: "-20px -50px", offset: .25 }, { rotate: "80deg", translate: "60px 110vh" }], { duration: 1000, easing: "ease-in", fill: "forwards" });
@@ -468,7 +468,7 @@ addEvents("unique", [
           });
           k.at(2400, k.end);
         } else {
-          res.textContent = "버튼 승리! 💃"; btnFace(k, "happy"); snd("cheer", { vol: .5 });
+          res.textContent = tr("버튼 승리! 💃"); btnFace(k, "happy"); snd("cheer", { vol: .5 });
           k.anim(btn, [{ translate: "0 -8px", rotate: "0deg" }, { translate: "0 -60px", rotate: "-14deg" }, { translate: "0 -8px", rotate: "14deg" }, { translate: "0 -8px", rotate: "0deg" }], { duration: 600, iterations: 3 });
           k.at(2200, k.end);
         }

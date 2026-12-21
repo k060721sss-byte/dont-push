@@ -51,7 +51,7 @@ function legendIntro() {
     let siren;
     at(2100, () => {                                                                 // 깨어났다! 동시에 주변이 떨리기 시작
       btn.classList.remove("dim"); btn.classList.add("awake");
-      btn.innerHTML = `<span class="wake">깨어<br>났다</span>`;
+      btn.innerHTML = `<span class="wake">${tr("깨어<br>났다")}</span>`;
       cine.heartbeat(); cine.impact(.6); cine.rumble(1.6, .45); buzz([120]);
       const r = btn.getBoundingClientRect();
       [0, 120].forEach((d) => at(d, () => { const ring = div("wake-ring"); ring.style.left = r.left + r.width / 2 + "px"; ring.style.top = r.top + r.height / 2 + "px"; }));
@@ -116,7 +116,7 @@ function legendIntro() {
     /* ---------- 3막: 강림 ---------- */
     let g;
     at(8400, () => {                                                                 // 천천히 올라옴 + 합창
-      g = div("gold-btn", "누르지<br>마시오");
+      g = div("gold-btn", BTN_LABEL);
       sfx.legendGold();
       void g.offsetWidth; g.classList.add("peek");
     });
@@ -127,8 +127,8 @@ function legendIntro() {
         burst(W / 2, H / 2, ["#f6c22b", "#fff6c8", "#d49a00", "#1a1a1a"], 140, [4, 13], 6, [50, 100]);
       });
     });
-    at(10800, () => { div("gold-name", "최초의 버튼"); sfx.press(); });
-    at(11400, () => { div("gold-say", "…네가 나를 깨웠구나"); sfx.wake(); });
+    at(10800, () => { div("gold-name", tr("최초의 버튼")); sfx.press(); });
+    at(11400, () => { div("gold-say", tr("…네가 나를 깨웠구나")); sfx.wake(); });
     at(15300, () => {                                                                // 음성(3.7초)이 끝나면 결과 공개: 전설 도장·폭죽·인증서
       layers.filter((el) => /gold-(say|name)/.test(el.className)).forEach((el) => el.remove());
       res();
@@ -143,7 +143,7 @@ function legendIntro() {
         layers.forEach((el) => el.remove());
         stage.style.visibility = "";
         screws.forEach((sc) => sc.getAnimations().forEach((an) => an.cancel()));
-        btn.innerHTML = "누르지<br>마시오"; btn.classList.remove("awake", "dim");
+        btn.innerHTML = BTN_LABEL; btn.classList.remove("awake", "dim");
         document.body.classList.remove("quake", "tremor");
       });
     });
@@ -163,7 +163,7 @@ function mythicIntro() {
       if (Math.random() < .3) shake();
     }, 55);
     later(() => { clearInterval(t); ledsOff(); $("#crt").classList.add("on"); sfx.crtOff(); }, 1000);
-    later(() => { $("#crt").classList.remove("on"); btn.innerHTML = "누르지<br>마시오"; res(); }, 2500);
+    later(() => { $("#crt").classList.remove("on"); btn.innerHTML = BTN_LABEL; res(); }, 2500);
   });
 }
 
@@ -223,7 +223,7 @@ function legendary() {
   const rank = countFind("legend");
   const gold = ["#d49a00", "#f6c22b", "#1a1a1a", "#e03a1e", "#ffffff"];
   document.body.classList.add("festival");
-  stamp("전설", "var(--legend)");
+  stamp(GRADES.legend.label, "var(--legend)");
   fireworks(12, gold);
   if (window.confetti) {
     const end = Date.now() + 2500;
@@ -235,7 +235,7 @@ function legendary() {
   }
   emojiRain("👑", 15);
   setTimeout(() => showCert({
-    grade: "legend", title: "당신은<br>1,000명 중 1명", seal: "전설<br>인증", rank,
+    grade: "legend", n: 1000, seal: tr("전설<br>인증"), rank,
   }), 2100);
 }
 
@@ -243,11 +243,11 @@ function legendary() {
 function mythic() {
   const rank = countFind("mythic");
   document.body.classList.add("void");
-  stamp("신화", "var(--mythic)"); snd("stamp");
+  stamp(GRADES.mythic.label, "var(--mythic)"); snd("stamp");
   fireworks(16, ["#c2185b", "#ff5fa2", "#ffffff", "#00e5ff", "#f6c22b"]);
   emojiRain("💎", 15);
   setTimeout(() => showCert({
-    grade: "mythic", title: "당신은<br>10,000명 중 1명", seal: "신화<br>인증", rank,
+    grade: "mythic", n: 10000, seal: tr("신화<br>인증"), rank,
   }), 1500);
 }
 
@@ -271,7 +271,7 @@ function cineKit() {
     bars() { kit.lb = [div("lb lb-top"), div("lb lb-bot")]; },
     barsOut() { (kit.lb || []).forEach((b) => b.classList.add("out")); },
     // 가운데 자막 (cls: "low" 아래쪽 작게, "huge" 제목 크게)
-    title(html, ms = 2200, cls = "") { const t = div("title-card " + cls, html); t.style.animationDuration = ms + "ms"; later(() => t.remove(), ms); return t; },
+    title(html, ms = 2200, cls = "") { const t = div("title-card " + cls, tr(html)); t.style.animationDuration = ms + "ms"; later(() => t.remove(), ms); return t; },
     // 충격파 고리
     shock(color = "#fff", x, y, ms = 900, z) {
       const r = btn.getBoundingClientRect();
@@ -284,7 +284,7 @@ function cineKit() {
       timers.forEach(clearTimeout); layers.forEach((el) => el.remove()); sounds.forEach((h) => h.stop(400));
       $("#stage").style.zIndex = "1"; $("#stage").style.visibility = "";
       document.body.classList.remove("quake", "glitch", "tremor");
-      btn.innerHTML = "누르지<br>마시오"; btn.classList.remove("dim", "awake", "ancient"); btn.style.filter = "";
+      btn.innerHTML = BTN_LABEL; btn.classList.remove("dim", "awake", "ancient"); btn.style.filter = "";
       setHint("");
     },
   };
@@ -301,8 +301,8 @@ function mythGlitch() {
     let term;
     k.div("m-black"); term = k.div("terminal");
     k.s("drone", { vol: .55 });
-    const lines = ["> 비정상 입력 감지", `> 누른 횟수: ${save.count.toLocaleString()}`, "> 원인 추적 중… ██████████ 100%",
-      "> 경고: 버튼이 현실 밖으로 나가려 합니다", "> reality.exe 응답 없음"];
+    const lines = [tr("> 비정상 입력 감지"), trf("> 누른 횟수: {n}", { n: save.count.toLocaleString() }), tr("> 원인 추적 중… ██████████ 100%"),
+      tr("> 경고: 버튼이 현실 밖으로 나가려 합니다"), tr("> reality.exe 응답 없음")];
     let typed = "";
     lines.forEach((ln, i) => at(500 + i * 800, () => {
       const keys = snd("typing", { vol: .4 });
@@ -336,7 +336,7 @@ function mythGlitch() {
         tears.forEach((t) => { t.style.top = rand(0, 100) + "vh"; t.style.height = rand(1, 10) + "vh"; t.style.translate = rand(-40, 40) + "px 0"; t.style.display = Math.random() < .7 ? "block" : "none"; });
         if (inv) inv.style.display = Math.random() < .35 ? "block" : "none";
         slices.forEach((sl) => { sl.style.translate = (Math.random() < .5 ? rand(-60, 60) : 0) + "px " + rand(-6, 6) + "px"; sl.style.filter = !PHONE && Math.random() < .3 ? `hue-rotate(${rand(0, 360)}deg) saturate(3)` : ""; });
-        setHint(pick(["ERR0R", "NULL", "현실 없음", "0x0000DEAD", "버튼.버튼.버튼", "Ⓔⓡⓡⓞⓡ"]));
+        setHint(pick(["ERR0R", "NULL", tr("현실 없음"), "0x0000DEAD", tr("버튼.버튼.버튼"), "Ⓔⓡⓡⓞⓡ"]));
         if (++n2 % 6 === 0) k.s(pick(["glitch_burst", "glitch_crush"]), { vol: .55, rate: rand(.8, 1.2) });
       }, 70);
     });
@@ -366,7 +366,7 @@ function mythGlitch() {
         ? [{ scale: ".02", opacity: 0 }, { scale: "1.08", opacity: 1, offset: .7 }, { scale: "1", opacity: 1 }]
         : [{ scale: ".02", filter: "blur(12px) contrast(3)" }, { scale: "1.08", filter: "blur(0) contrast(1)", offset: .7 }, { scale: "1", filter: "none" }],
         { duration: 1000, easing: "steps(10, end)" });
-      btn.innerHTML = "누르지<br>마시오";
+      btn.innerHTML = BTN_LABEL;
     });
     at(16100, () => { k.s("sparkle", { vol: .45 }); k.title("SYSTEM RESTORED", 2000, "low mono"); });
     at(18300, () => { k.title("현실 패치 v2.0.1 적용 완료<br>변경사항: 버튼 1개 추가", 2600, "low mono"); tone(880, .08, { vol: .06 }); tone(1320, .12, { vol: .06, at: .1 }); });
@@ -555,7 +555,13 @@ function mythGodHand() {
 
 // 전설·신화 공용 인증서 카드
 let lastCert = null; // 인증서 이미지로 저장할 때 쓰는 정보
-function showCert({ grade, title, seal, rank }) {
+// 인증서 제목: 한국어 "당신은 / 1,000명 중 [1명]", 영어 "You are / [1] in 1,000" (big = 크게 금색으로 쓰는 부분)
+function certTitle(n) {
+  const N = n.toLocaleString();
+  return LANG === "en" ? { l1: "You are", pre: "", big: "1", post: " in " + N } : { l1: "당신은", pre: N + "명 중 ", big: "1명", post: "" };
+}
+function showCert({ grade, n, seal, rank }) {
+  const title = certTitle(n);
   const sheet = $("#legend .sheet");
   const badge = $("#certRank");
   badge.hidden = true;
@@ -566,19 +572,19 @@ function showCert({ grade, title, seal, rank }) {
     if (!r.dry) mine.rank = r.n;
     $("#certNo").textContent = "No. " + String(r.n).padStart(4, "0");
     badge.innerHTML = r.dry
-      ? `[테스트] 지금까지 ${r.n.toLocaleString()}명 발견 · 기록 안 함`
-      : `전체 유저 중 <b>${r.n.toLocaleString()}</b>번째 ${GRADES[grade].label} 발견자`;
+      ? trf("[테스트] 지금까지 {n}명 발견 · 기록 안 함", { n: r.n.toLocaleString() })
+      : trf("전체 유저 중 <b>{n}</b>번째 {g} 발견자", { n: r.n.toLocaleString(), g: GRADES[grade].label });
     badge.hidden = false;
   });
   sheet.style.setProperty("--c", GRADES[grade].color);
-  $("#certSub").textContent = `${grade.toUpperCase()} GRADE · ${GRADES[grade].label} 등급`;
+  $("#certSub").textContent = certSubLine(grade);
   $("#certNo").textContent = "No. ----";
-  $("#certTitle").innerHTML = title.replace(/(1명)$/, "<b>$1</b>");
+  $("#certTitle").innerHTML = `${title.l1}<br>${title.pre}<b>${title.big}</b>${title.post}`;
   $("#certSeal").innerHTML = seal;
   $("#legendStat").innerHTML =
-    `<b>${save.count.toLocaleString()}</b>번째 누름에서<br>확률 ${CHANCE[grade]}%를 뚫었습니다.`;
+    trf("<b>{c}</b>번째 누름에서<br>확률 {p}%를 뚫었습니다.", { c: save.count.toLocaleString(), p: CHANCE[grade] });
   $("#certDate").textContent = certDay(lastCert.date);
-  $("#certGradeWord").textContent = `${GRADES[grade].label} 등급`;
+  $("#certGradeWord").textContent = trf("{g} 등급", { g: GRADES[grade].label });
   $("#legend").classList.add("open");
   cert3d.open();
 }
@@ -589,8 +595,10 @@ function closeCert() {
   if (pendingMilestone) { const n = pendingMilestone; pendingMilestone = 0; later(() => celebrate(n), 300); }
 }
 
-const certDay = d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
-const CERT_ORG = "5분만 버튼확률심의위원회";
+const certDay = d => LANG === "en" ? d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+const CERT_ORG = tr("5분만 버튼확률심의위원회");
+// 영어는 등급 이름이 이미 영어라 "MYTHIC GRADE"만, 한국어는 "MYTHIC GRADE · 신화 등급"
+const certSubLine = (g) => LANG === "en" ? `${g.toUpperCase()} GRADE` : `${g.toUpperCase()} GRADE · ${GRADES[g].label} 등급`;
 
 /* 📸 인증서를 고급 상장 이미지로 그려서 공유창(폰) 또는 PNG 저장(PC). 모달과 같은 방향(가로/세로) */
 function drawCert(c, portrait) {
@@ -598,7 +606,7 @@ function drawCert(c, portrait) {
   const cv = document.createElement("canvas");
   cv.width = DW * S; cv.height = DH * S;
   const g = cv.getContext("2d"); g.scale(S, S);
-  const GOLD = "#b8924a", NAVY = "#14213d", SERIF = '"Noto Serif KR","Nanum Myeongjo",serif', CG = '"Cormorant Garamond",serif';
+  const GOLD = "#b8924a", NAVY = "#14213d", SERIF = LANG === "en" ? '"Cormorant Garamond","Noto Serif KR",serif' : '"Noto Serif KR","Nanum Myeongjo",serif', CG = '"Cormorant Garamond",serif';
   const bg = g.createRadialGradient(DW / 2, DH / 2, 0, DW / 2, DH / 2, Math.hypot(DW, DH) / 2);
   bg.addColorStop(0, "#fffdf6"); bg.addColorStop(1, "#f6efdc");
   g.fillStyle = bg; g.fillRect(0, 0, DW, DH);
@@ -609,31 +617,30 @@ function drawCert(c, portrait) {
   const rule = y => { const l = g.createLinearGradient(DW / 2 - 130, 0, DW / 2 + 130, 0); l.addColorStop(0, "#b8924a00"); l.addColorStop(.5, GOLD); l.addColorStop(1, "#b8924a00"); g.fillStyle = l; g.fillRect(DW / 2 - 130, y, 260, 1); };
   let y = portrait ? 120 : 70;
   T("CERTIFICATE OF DISCOVERY", y, `700 ${20 * m}px ${CG}`, GOLD, "10px");
-  y += 80 * m; T("상 장", y, `900 ${76 * m}px ${SERIF}`, NAVY, "26px");
-  y += 72 * m; T(`${c.grade.toUpperCase()} GRADE · ${GRADES[c.grade].label} 등급`, y, `500 ${22 * m}px ${CG}`, "#14213db3", "6px");
+  y += 80 * m; T(tr("상 장"), y, `900 ${76 * m}px ${SERIF}`, NAVY, LANG === "en" ? "18px" : "26px");
+  y += 72 * m; T(certSubLine(c.grade), y, `500 ${22 * m}px ${CG}`, "#14213db3", "6px");
   y += 36 * m; rule(y);
-  const [l1, l2] = c.title.split(/<br\s*\/?>/);
-  y += 56 * m; T(l1, y, `600 ${46 * m}px ${SERIF}`, NAVY);
+  y += 56 * m; T(c.title.l1, y, `600 ${46 * m}px ${SERIF}`, NAVY);
   y += 68 * m;
-  { const mt = l2.match(/^(.*?)(1명)$/) || [0, l2, ""];
-    g.font = `600 ${46 * m}px ${SERIF}`; const w1 = g.measureText(mt[1]).width;
-    g.font = `900 ${64 * m}px ${SERIF}`; const w2 = g.measureText(mt[2]).width;
-    let x = DW / 2 - (w1 + w2) / 2; g.textAlign = "left";
-    g.font = `600 ${46 * m}px ${SERIF}`; g.fillStyle = NAVY; g.fillText(mt[1], x, y);
-    g.font = `900 ${64 * m}px ${SERIF}`; g.fillStyle = GOLD; g.fillText(mt[2], x + w1, y - 2 * m);
+  { const [p1, p2, p3] = [c.title.pre, c.title.big, c.title.post];
+    g.font = `600 ${46 * m}px ${SERIF}`; const w1 = g.measureText(p1).width, w3 = g.measureText(p3).width;
+    g.font = `900 ${64 * m}px ${SERIF}`; const w2 = g.measureText(p2).width;
+    let x = DW / 2 - (w1 + w2 + w3) / 2; g.textAlign = "left";
+    g.font = `600 ${46 * m}px ${SERIF}`; g.fillStyle = NAVY; g.fillText(p1, x, y); g.fillText(p3, x + w1 + w2, y);
+    g.font = `900 ${64 * m}px ${SERIF}`; g.fillStyle = GOLD; g.fillText(p2, x + w1, y - 2 * m);
     g.textAlign = "center"; }
   y += 54 * m;
   if (c.rank) {
-    const txt = `전체 유저 중 ${c.rank.toLocaleString()}번째 ${GRADES[c.grade].label} 발견자`;
+    const txt = trf("전체 유저 중 {n}번째 {g} 발견자", { n: c.rank.toLocaleString(), g: GRADES[c.grade].label }).replace(/<\/?b>/g, "");
     g.font = `600 ${20 * m}px ${SERIF}`; const w = g.measureText(txt).width + 36;
     g.fillStyle = NAVY; g.beginPath(); g.roundRect(DW / 2 - w / 2, y - 18 * m, w, 36 * m, 18 * m); g.fill();
     T(txt, y + 1, `600 ${20 * m}px ${SERIF}`, "#f3d98b"); y += 50 * m;
   }
-  T(`${c.count.toLocaleString()}번째 누름에서`, y, `400 ${20 * m}px ${SERIF}`, NAVY);
-  T(`확률 ${CHANCE[c.grade]}%를 뚫었습니다.`, y + 34 * m, `400 ${20 * m}px ${SERIF}`, NAVY);
+  T(trf("{c}번째 누름에서", { c: c.count.toLocaleString() }), y, `400 ${20 * m}px ${SERIF}`, NAVY);
+  T(trf("확률 {p}%를 뚫었습니다.", { p: CHANCE[c.grade] }), y + 34 * m, `400 ${20 * m}px ${SERIF}`, NAVY);
   y += 70 * m; rule(y);
   y += 50 * m;
-  const P = [["위 사람은 '누르지 마시오' 버튼을 끈질기게 눌러", 0], [`${GRADES[c.grade].label} 등급을 발견하였기에`, 1], ["이에 본 증서를 수여합니다.", 0]];
+  const P = [[tr("위 사람은 '누르지 마시오' 버튼을 끈질기게 눌러"), 0], [trf("{g} 등급을 발견하였기에", { g: GRADES[c.grade].label }), 1], [tr("이에 본 증서를 수여합니다."), 0]];
   P.forEach(([t, bold], i) => T(t, y + i * 36 * m, `${bold ? 700 : 400} ${19 * m}px ${SERIF}`, "#14213dd9"));
   // 하단: 번호·날짜 / 수여자 / 금박 인장
   const fy = DH - 50 - 60, sealX = DW - 90 - 60, sigY = portrait ? fy - 120 : fy - 14;
@@ -643,13 +650,13 @@ function drawCert(c, portrait) {
   g.textAlign = "center";
   T(CERT_ORG, sigY - 8, `900 ${22 * (portrait ? 1.1 : 1)}px ${SERIF}`, NAVY, "3px", DW / 2);
   g.fillStyle = NAVY; g.fillRect(DW / 2 - 120, sigY + 12, 240, 1);
-  T("위 원 장", sigY + 36, `400 16px ${SERIF}`, NAVY, "4px", DW / 2);
+  T(tr("위 원 장"), sigY + 36, `400 16px ${SERIF}`, NAVY, "4px", DW / 2);
   g.save(); g.shadowColor = "#0004"; g.shadowBlur = 10; g.shadowOffsetY = 4;
   const sg = g.createRadialGradient(sealX - 20, fy - 22, 4, sealX, fy, 62); sg.addColorStop(0, "#f3d98b"); sg.addColorStop(.6, GOLD); sg.addColorStop(1, "#8a6a2c");
   g.fillStyle = sg; g.beginPath(); g.arc(sealX, fy, 60, 0, Math.PI * 2); g.fill(); g.restore();
   g.strokeStyle = "#fff6"; g.lineWidth = 3; g.beginPath(); g.arc(sealX, fy, 56, 0, Math.PI * 2); g.stroke();
   c.seal.split(/<br\s*\/?>/).forEach((t, i, a) => T(t, fy + (i - (a.length - 1) / 2) * 29, `900 22px ${SERIF}`, "#fff8e0", "0px", sealX));
-  T("누르지 마시오  ·  5bunman.kr/dont-push", DH - 52, `400 12px ${SERIF}`, "#14213d80");
+  T(tr("누르지 마시오") + "  ·  5bunman.kr/dont-push", DH - 52, `400 12px ${SERIF}`, "#14213d80");
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
 async function shareCert() {
@@ -657,20 +664,20 @@ async function shareCert() {
   const btn = $("#legendClose");
   btn.disabled = true;
   try {
-    await Promise.all(['900 76px "Noto Serif KR"', '600 46px "Noto Serif KR"', '400 20px "Noto Serif KR"', '700 20px "Cormorant Garamond"']
-      .map(f => document.fonts.load(f, "상장가나다1명").catch(() => 0)));
+    await Promise.all(['900 76px "Noto Serif KR"', '600 46px "Noto Serif KR"', '400 20px "Noto Serif KR"', '700 20px "Cormorant Garamond"', '600 46px "Cormorant Garamond"', '400 20px "Cormorant Garamond"']
+      .map(f => document.fonts.load(f, "상장가나다1명ABC").catch(() => 0)));
     const blob = await drawCert(lastCert, $("#legend .sheet").classList.contains("portrait"));
     const name = `dont-push_${lastCert.grade}_certificate.png`;
     const file = new File([blob], name, { type: "image/png" });
     const touch = matchMedia("(pointer: coarse)").matches;
     if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: "누르지 마시오 인증서",
-        text: `나 ${GRADES[lastCert.grade].label} 뽑음${lastCert.rank ? ` (전체 ${lastCert.rank}번째)` : ""} → ${location.origin}${location.pathname}` });
+      await navigator.share({ files: [file], title: tr("누르지 마시오 인증서"),
+        text: trf("나 {g} 뽑음", { g: GRADES[lastCert.grade].label }) + (lastCert.rank ? trf(" (전체 {n}번째)", { n: lastCert.rank }) : "") + ` → ${location.origin}${location.pathname}` });
     } else {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = name; a.click();
       later(() => URL.revokeObjectURL(a.href), 2000);
-      btn.textContent = "저장 완료!"; later(() => (btn.textContent = "인증서 저장하기"), 1800);
+      btn.textContent = tr("저장 완료!"); later(() => (btn.textContent = tr("인증서 저장하기")), 1800);
     }
   } catch (e) { /* 공유창 취소 등 */ }
   btn.disabled = false;

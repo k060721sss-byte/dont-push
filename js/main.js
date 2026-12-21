@@ -46,8 +46,8 @@ function showResult(ev, isNew, nearMiss) {
   r.style.setProperty("--c", g.color);
   const text = `${ev.emoji} ${ev.name}`;
   const head = hot ? `<b>[${g.label}]</b> ` : "";
-  const tail = (isNew ? ` <span class="new">· 처음 봄</span>` : "") +
-               (nearMiss ? `<span class="miss">(전설까지 아깝게 놓침)</span>` : "");
+  const tail = (isNew ? ` <span class="new">· ${tr("처음 봄")}</span>` : "") +
+               (nearMiss ? `<span class="miss">(${tr("전설까지 아깝게 놓침")})</span>` : "");
   clearInterval(readTimer);
   let i = 0;
   readTimer = setInterval(() => {   // 한 글자씩 타닥타닥
@@ -78,7 +78,7 @@ function revealFx(grade) {
 
 let pendingMilestone = 0;
 function celebrate(n) {
-  stamp(`${n.toLocaleString()}번 돌파!`, "var(--red)", true);
+  stamp(trf("{n}번 돌파!", { n: n.toLocaleString() }), "var(--red)", true);
   const big = n >= 1000 ? 10 : n >= 100 ? 6 : 3;
   fireworks(big, ["#e03a1e", "#f6c22b", "#1a1a1a", "#ffffff", "#1f5fd6"]);
   sfx.milestone(); buzz([30, 40, 30, 40, 100]);
@@ -165,8 +165,8 @@ function renderCounter() {
 function render() { renderCounter(); renderDex(); }
 function renderDex() {
   const found = EVENTS.filter((e) => save.found[e.id]).length;
-  $("#dexBtn").textContent = `도감 ${found}/${EVENTS.length}`;
-  $("#dexProgress").textContent = `발견 ${found} / 전체 ${EVENTS.length}`;
+  $("#dexBtn").textContent = trf("도감 {a}/{b}", { a: found, b: EVENTS.length });
+  $("#dexProgress").textContent = trf("발견 {a} / 전체 {b}", { a: found, b: EVENTS.length });
   $("#dexPct").textContent = Math.round(found / EVENTS.length * 100) + "%";
   $("#dexBar").style.width = (found / EVENTS.length * 100) + "%";
 
@@ -180,12 +180,12 @@ function renderDex() {
         <div class="no">No.${String(no).padStart(2, "0")}</div>
         <div class="em">${ok ? e.emoji : "?"}</div>
         <div class="nm">${ok ? e.name : "???"}</div>
-        <div class="ds">${ok ? e.desc : "미발견"}</div>
+        <div class="ds">${ok ? e.desc : tr("미발견")}</div>
       </div>`;
     }).join("");
     const got = list.filter((e) => save.found[e.id]).length;
     return `<div class="dex-group" style="--c:${info.color}">
-      <h3>${info.label} <small>${got}/${list.length} · 확률 ${CHANCE[g]}%</small></h3>
+      <h3>${info.label} <small>${got}/${list.length} · ${trf("확률 {p}%", { p: CHANCE[g] })}</small></h3>
       <div class="dex-grid">${items}</div></div>`;
   }).join("");
 }
@@ -204,14 +204,14 @@ function openCard(id, no) {
       <div class="em">${ok ? e.emoji : "?"}</div>
       <h2>${ok ? e.name : "???"}</h2>
       <span class="grade-chip">${info.label}</span>
-      <div class="ds">${ok ? e.desc : "아직 발견하지 못한 이벤트"}</div>
+      <div class="ds">${ok ? e.desc : tr("아직 발견하지 못한 이벤트")}</div>
     </div>
     <div class="sheet-body">
       <div class="card-detail">
-        <p>${ok ? (e.detail || e.desc) : "버튼을 계속 누르다 보면 언젠가 만날 수 있다."}</p>
+        <p>${ok ? (e.detail || e.desc) : tr("버튼을 계속 누르다 보면 언젠가 만날 수 있다.")}</p>
       </div>
       <div class="card-meta">
-        확률 ${pct(each)} (약 ${one}번에 1번) · ${info.label} 등급 ${CHANCE[e.grade]}%
+        ${trf("확률 {a} (약 {b}번에 1번) · {g} 등급 {c}%", { a: pct(each), b: one, g: info.label, c: CHANCE[e.grade] })}
       </div>
     </div>`;
   $("#card").classList.add("open");
@@ -242,8 +242,9 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") $("#card
 $("#dexBtn").onclick = () => $("#dex").classList.add("open");
 $("#dexClose").onclick = () => $("#dex").classList.remove("open");
 $("#resetBtn").onclick = () => {
-  if (confirm("누른 횟수와 도감을 전부 지울까요?")) { save = { count: 0, found: {} }; persist(); render(); }
+  if (confirm(tr("누른 횟수와 도감을 전부 지울까요?"))) { save = { count: 0, found: {} }; persist(); render(); }
 };
 
 if (ADMIN) { setHint("[운영자 모드] 도감에서 이벤트를 누르면 바로 실행"); }
 render();
+applyStaticLang();   // index.html의 고정 글자를 현재 언어로

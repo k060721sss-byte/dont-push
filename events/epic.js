@@ -21,7 +21,7 @@ addEvents("epic", [
     run: () => showRun((k) => {
       btnFace(k, "happy");
       const lines = pick([
-        ["안녕? 나 말할 줄 알아", "지금까지 " + save.count + "번 눌렀더라", "…나 좀 어지러워", "그래도 계속 눌러줘"],
+        ["안녕? 나 말할 줄 알아", trf("지금까지 {n}번 눌렀더라", { n: save.count }), "…나 좀 어지러워", "그래도 계속 눌러줘"],
         ["저기… 나 아파요", "농담이야 ㅎㅎ", "근데 진짜 살살 눌러줘", "…고마워"],
         ["사실 나 원래 파란색이었어", "너무 많이 눌려서", "빨갛게 달아올랐어", "책임져"],
         ["너 오늘 몇 번째인지 알아?", "…나는 알아", "세고 있었거든", "다음엔 뭐가 나올까?"],
@@ -29,7 +29,7 @@ addEvents("epic", [
       ]);
       k.at(500, () => { snd("appear", { vol: .5 }); btn.animate([{ scale: "1" }, { scale: "1.15" }, { scale: "1" }], { duration: 350 }); });
       let t = 1000;
-      lines.forEach((ln) => { const at = t; k.at(at, () => talk(ln)); t += Math.max(1500, 700 + ln.length * 110); });
+      lines.forEach((ln) => { ln = tr(ln); const at = t; k.at(at, () => talk(ln)); t += Math.max(1500, 700 + ln.length * 110); });
       k.at(t + 200, k.end);
     }) },
 
@@ -97,10 +97,10 @@ addEvents("epic", [
     run: () => showRun((k) => {
       fxSky(k, { n: 50, bg: "linear-gradient(rgba(4,6,22,.8), rgba(14,26,62,.6))" });
       let n = 0;
-      for (let i = 0; i < 13; i++) { const at = 500 + i * 230 + rand(-60, 60); fxMeteor(k, at); k.at(at + 250, () => setHint("🌠 소원 " + (++n) + "개 빌었다")); }
+      for (let i = 0; i < 13; i++) { const at = 500 + i * 230 + rand(-60, 60); fxMeteor(k, at); k.at(at + 250, () => setHint(trf("🌠 소원 {n}개 빌었다", { n: ++n }))); }
       fxMeteor(k, 3700, { big: true });
       k.at(3750, () => snd("glint", { vol: .8 }));
-      k.at(4650, () => { fxRing(k, ...btnCenter(), "#bfe3ff", 900); shake(); cine.impact(.5); stamp("에픽!", "var(--epic)"); snd("stamp"); setHint("소원 " + (n + 1) + "개… 너무 욕심 아니야?"); });
+      k.at(4650, () => { fxRing(k, ...btnCenter(), "#bfe3ff", 900); shake(); cine.impact(.5); stamp("에픽!", "var(--epic)"); snd("stamp"); setHint(trf("소원 {n}개… 너무 욕심 아니야?", { n: n + 1 })); });
       k.at(6000, k.end);
     }) },
 
@@ -116,24 +116,24 @@ addEvents("epic", [
       k.at(1100, () => snd("glint", { vol: .8 }));
       k.at(300, () => melody([[587, .3], [740, .3], [880, .3], [1175, .7], [0, .1], [988, .3], [880, .3], [740, .8]], { type: "sine", vol: .08 }));
       k.at(2000, () => {
-        const q = popBox(`<h4>💍 버튼의 청혼</h4><div>"나랑 평생 눌러줄래?"</div><div class="opts"><button class="yes">응 💖</button><button class="no">싫어</button></div>`, "low");
+        const q = popBox(`<h4>💍 ${tr("버튼의 청혼")}</h4><div>"${tr("나랑 평생 눌러줄래?")}"</div><div class="opts"><button class="yes">${tr("응 💖")}</button><button class="no">${tr("싫어")}</button></div>`, "low");
         k.on(q.close);
         let over = false, noCount = 0, idle;
         const finish = (yes) => {
           if (over) return; over = true; clearTimeout(idle);
           if (yes) {
-            q.box.innerHTML = `<h4>💖 사귀는 중</h4><div>…평생 눌러줘</div>`;
+            q.box.innerHTML = `<h4>💖 ${tr("사귀는 중")}</h4><div>${tr("…평생 눌러줘")}</div>`;
             stamp("에픽!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .7 });
             emojiRain("💖", 26, 3500); emojiRain("💐", 10, 3500); fireworks(3, ["#ff5fa2", "#ffd1e8", "#ffffff"]);
             k.anim(btn, [{ rotate: "-16deg", translate: "-14px 6px" }, { rotate: "0deg", translate: "0 -50px", offset: .5 }, { rotate: "0deg", translate: "0 -8px" }], { duration: 700, easing: "ease-out", fill: "forwards" });
-          } else { btn.classList.add("sad"); q.box.innerHTML = `<h4>😢</h4><div>…기다릴게</div>`; snd("deflate", { vol: .6 }); }
+          } else { btn.classList.add("sad"); q.box.innerHTML = `<h4>😢</h4><div>${tr("…기다릴게")}</div>`; snd("deflate", { vol: .6 }); }
           k.at(2800, k.end);
         };
         q.box.querySelector(".yes").onclick = () => finish(true);
         const no = q.box.querySelector(".no");
         no.onclick = () => {                                              // 거절은 도망가다가 결국 승낙으로 바뀜
           noCount++; snd("dodge", { vol: .6 });
-          if (noCount >= 3) { no.textContent = "응 💖"; no.onclick = () => finish(true); speak("거절은 없어 ㅎㅎ", 1600); return; }
+          if (noCount >= 3) { no.textContent = tr("응 💖"); no.onclick = () => finish(true); speak("거절은 없어 ㅎㅎ", 1600); return; }
           no.style.translate = `${rand(-80, 80)}px ${rand(-22, 22)}px`; speak(["잠깐, 다시 생각해봐", "선택지는 하나야"][noCount - 1], 1400);
         };
         idle = k.at(7000, () => finish(false));
@@ -166,8 +166,8 @@ addEvents("epic", [
     detail: "돈벼락을 맞았다. 잔액은 순식간에 수십억이 됐다. 전부 이모지다. 은행에 가져가도 받아주지 않는다. 하지만 '돈벼락 맞아본 사람'이라는 경력은 진짜다.",
     run: () => showRun((k) => {
       btnFace(k, "rich");
-      const hud = k.div("fx-cash", "₩ 0"), goal = Math.floor(rand(3, 9.9) * 1e9), t0 = performance.now();
-      k.every(50, () => { const p = Math.min(1, (performance.now() - t0) / 3600); hud.textContent = "₩ " + Math.floor(goal * p * p).toLocaleString(); });
+      const hud = k.div("fx-cash", CUR + " 0"), goal = Math.floor(rand(3, 9.9) * 1e9), t0 = performance.now();
+      k.every(50, () => { const p = Math.min(1, (performance.now() - t0) / 3600); hud.textContent = CUR + " " + Math.floor(goal * p * p).toLocaleString(); });
       emojiRain("💸", 30, 5000); emojiRain("💵", 16, 5000); k.at(600, () => emojiRain("🪙", 24, 4600));
       const pile = k.div("fx-pile");
       k.anim(pile, [{ scale: "1 0" }, { scale: "1 1" }], { duration: 3600, easing: "ease-out", fill: "forwards" });
@@ -262,7 +262,9 @@ addEvents("epic", [
 ]);
 
 // 말풍선 + 글자 수만큼 "뽀로롱" 웅얼거림 (버튼이 입을 뻐끔거림). 말풍선이 떠 있는 시간(ms)을 돌려줌
+const CUR = LANG === "en" ? "$" : "₩";   // 돈벼락 화면 표시 통화
 function talk(text) {
+  text = tr(text);
   const ms = Math.max(1300, 700 + text.length * 100);
   speak(text, ms);
   btn.classList.add("talking"); later(() => btn.classList.remove("talking"), Math.min(ms - 300, text.length * 75 + 300));
@@ -272,6 +274,7 @@ function talk(text) {
 }
 // 화면 속 물체(이모지) 머리 위에 뜨는 말풍선 (공룡 대사 등)
 function fxSay(k, target, text, ms = 1300) {
+  text = tr(text);
   const r = target.getBoundingClientRect();
   const b = k.div("fx-say", text, { left: r.left + r.width / 2 + "px", top: Math.max(70, r.top - 6) + "px" });
   k.at(ms, () => b.remove());
