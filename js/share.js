@@ -2,13 +2,13 @@
 
 // 발견 비율에 따른 칭호
 const BRAG_TITLES = [
-  [100, "버튼 그 자체"],
-  [90, "거의 다 왔다"],
-  [75, "버튼 박사"],
-  [50, "버튼 수집가"],
-  [25, "말 안 듣는 사람"],
-  [10, "호기심 많은 손가락"],
-  [0, "버튼 견습생"],
+  [100, tr("버튼 그 자체")],
+  [90, tr("거의 다 왔다")],
+  [75, tr("버튼 박사")],
+  [50, tr("버튼 수집가")],
+  [25, tr("말 안 듣는 사람")],
+  [10, tr("호기심 많은 손가락")],
+  [0, tr("버튼 견습생")],
 ];
 const bragUrl = () => `${location.origin}${location.pathname}`;
 let bragFile = null, bragImg = "", bragText = "";
@@ -60,7 +60,7 @@ function drawBrag(s) {
   let y = PY + 92;
   T("MODEL NO. DONT-PUSH-01 · EVENT DEX", L, y, `700 22px ${MONO}`, "#1a1a1a99");
   y += 66;
-  const head = s.nick ? `${s.nick}의 도감` : "나의 이벤트 도감";
+  const head = s.nick ? trf("{n}의 도감", { n: s.nick }) : tr("나의 이벤트 도감");
   T(head, L, y, `${fit(head, CW, 64)}px ${PX}`, INK);
   y += 64;
   g.font = `30px ${PX}`; const tw = g.measureText(s.title).width + 36;
@@ -102,16 +102,16 @@ function drawBrag(s) {
     const col = v(`--${gr}`) || INK, done = all.length && got === all.length;
     box(x, y, chipW, 76, done ? col : "#fff", 3);
     g.fillStyle = col; if (!done) g.fillRect(x + 1.5, y + 1.5, chipW - 3, 8);
-    T(info.label, x + chipW / 2, y + 30, `24px ${PX}`, done ? "#fff" : col, "center");
+    T(info.label, x + chipW / 2, y + 30, `${fit(info.label, chipW - 14, 24)}px ${PX}`, done ? "#fff" : col, "center");
     T(`${got}/${all.length}`, x + chipW / 2, y + 56, `700 21px ${MONO}`, done ? "#fff" : INK, "center");
   });
 
   // 누른 횟수 · 랭킹 · 최고 발견
   y += 100;
   const stats = [
-    ["누른 횟수", `${save.count.toLocaleString()}번`],
-    ["랭킹", s.rank ? `${s.rank.toLocaleString()}위` : "—"],
-    ["최고 발견", s.best ? `${s.best.emoji} ${GRADES[s.best.grade].label}` : "아직 없음"],
+    [tr("누른 횟수"), trf("{n}번", { n: save.count.toLocaleString() })],
+    [tr("랭킹"), s.rank ? trf("{n}위", { n: s.rank.toLocaleString() }) : "—"],
+    [tr("최고 발견"), s.best ? `${s.best.emoji} ${GRADES[s.best.grade].label}` : tr("아직 없음")],
   ];
   const sw = (CW - 16) / 3;
   stats.forEach(([k, val], i) => {
@@ -125,7 +125,7 @@ function drawBrag(s) {
 
   // 하단: 초대 문구
   y += 126;
-  T("너도 눌러봐 →", L, y, `32px ${PX}`, INK);
+  T(tr("너도 눌러봐 →"), L, y, `32px ${PX}`, INK);
   T("5bunman.kr/dont-push", R, y, `700 30px ${MONO}`, RED, "right");
   return new Promise((r) => cv.toBlob(r, "image/png"));
 }
@@ -134,16 +134,16 @@ async function bragOpen() {
   if (bragImg) { URL.revokeObjectURL(bragImg); bragImg = ""; }
   bragFile = null;
   $("#bragImg").removeAttribute("src");
-  $("#bragShare").disabled = true; $("#bragShare").textContent = "그리는 중…";
+  $("#bragShare").disabled = true; $("#bragShare").textContent = tr("그리는 중…");
   $("#brag").classList.add("open");
   await Promise.all(["40px Galmuri11", '700 30px "Space Mono"'].map((f) => document.fonts.load(f, "도감가1").catch(() => 0)));
   const s = bragStats(), blob = await drawBrag(s);
-  if (!blob) { $("#bragShare").textContent = "이미지를 못 만들었어요"; return; }
+  if (!blob) { $("#bragShare").textContent = tr("이미지를 못 만들었어요"); return; }
   bragFile = new File([blob], "dont-push_dex.png", { type: "image/png" });
-  bragText = `누르지 마시오 도감 ${s.found}/${s.total} (${s.pct}%) · ${s.title}. 너도 눌러봐 → ${bragUrl()}`;
+  bragText = trf("누르지 마시오 도감 {a}/{b} ({p}%) · {t}. 너도 눌러봐 → {u}", { a: s.found, b: s.total, p: s.pct, t: s.title, u: bragUrl() });
   bragImg = URL.createObjectURL(blob);
   $("#bragImg").src = bragImg;
-  $("#bragShare").disabled = false; $("#bragShare").textContent = bragCanShare() ? "공유하기" : "이미지 저장";
+  $("#bragShare").disabled = false; $("#bragShare").textContent = bragCanShare() ? tr("공유하기") : tr("이미지 저장");
 }
 const bragCanShare = () => matchMedia("(pointer: coarse)").matches && navigator.canShare && bragFile && navigator.canShare({ files: [bragFile] });
 
@@ -152,12 +152,12 @@ async function bragShare() {
   const b = $("#bragShare");
   try { typeof gtag === "function" && gtag("event", "dex_brag"); } catch (e) {}
   if (bragCanShare()) {
-    try { await navigator.share({ files: [bragFile], title: "누르지 마시오 · 내 도감", text: bragText }); } catch (e) { /* 공유창 취소 */ }
+    try { await navigator.share({ files: [bragFile], title: tr("누르지 마시오 · 내 도감"), text: bragText }); } catch (e) { /* 공유창 취소 */ }
     return;
   }
   const a = document.createElement("a");
   a.href = bragImg; a.download = bragFile.name; a.click();
-  b.textContent = "저장 완료!"; later(() => (b.textContent = "이미지 저장"), 1800);
+  b.textContent = tr("저장 완료!"); later(() => (b.textContent = tr("이미지 저장")), 1800);
 }
 
 $("#bragBtn").onclick = bragOpen;
