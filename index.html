@@ -25,8 +25,8 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=21">
-<link rel="stylesheet" href="css/effects.css?v=21">
+<link rel="stylesheet" href="css/base.css?v=22">
+<link rel="stylesheet" href="css/effects.css?v=22">
 </head>
 <body>
 
@@ -72,10 +72,18 @@
 <div class="overlay" id="dex"><div class="sheet">
   <div class="sheet-head">이벤트 도감 <button class="x-btn" id="dexClose">✕</button></div>
   <div class="sheet-body">
+    <div class="dex-tabs"><button class="tab on" id="tabEv" type="button">이벤트</button><button class="tab" id="tabAch" type="button">업적 <span id="achCount"></span></button></div>
+    <div id="dexEvPane">
     <div class="dex-meta"><span id="dexProgress"></span><span id="dexPct"></span></div>
     <div class="meter"><i id="dexBar"></i></div>
     <button class="box-btn dex-brag" id="bragBtn">📸 도감 자랑하기</button>
     <div id="dexList"></div>
+    </div>
+    <div id="achPane" hidden>
+    <div class="dex-meta"><span id="achProgress"></span><span id="achPct"></span></div>
+    <div class="meter"><i id="achBar"></i></div>
+    <div id="achList"></div>
+    </div>
     <div class="dex-foot"><button class="link-btn" id="resetBtn">기록 초기화</button></div>
   </div>
 </div></div>
@@ -164,26 +172,27 @@
   <button class="box-btn" id="legendClose">인증서 저장하기</button>
 </div></div>
 
-<script src="js/lang.js?v=21"></script>
-<script src="js/lang-en.js?v=21"></script>
-<script src="js/config.js?v=21"></script>
+<script src="js/lang.js?v=22"></script>
+<script src="js/lang-en.js?v=22"></script>
+<script src="js/config.js?v=22"></script>
 <!-- 이벤트 (등급별 파일) -->
-<script src="events/common.js?v=21"></script>
-<script src="events/uncommon.js?v=21"></script>
-<script src="events/rare.js?v=21"></script>
-<script src="events/epic.js?v=21"></script>
-<script src="events/unique.js?v=21"></script>
-<script src="events/legend.js?v=21"></script>
-<script src="events/mythic.js?v=21"></script>
-<script src="events/en.js?v=21"></script>
+<script src="events/common.js?v=22"></script>
+<script src="events/uncommon.js?v=22"></script>
+<script src="events/rare.js?v=22"></script>
+<script src="events/epic.js?v=22"></script>
+<script src="events/unique.js?v=22"></script>
+<script src="events/legend.js?v=22"></script>
+<script src="events/mythic.js?v=22"></script>
+<script src="events/en.js?v=22"></script>
 <!-- 공통 도구 → 소리 → LED → 연출 → 본체 (순서 중요) -->
-<script src="js/tools.js?v=21"></script>
-<script src="js/audio.js?v=21"></script>
-<script src="js/sounds.js?v=21"></script>
-<script src="js/leds.js?v=21"></script>
-<script src="js/cinematics.js?v=21"></script>
-<script src="js/main.js?v=21"></script>
-<script src="js/board.js?v=21"></script>
-<script src="js/share.js?v=21"></script>
+<script src="js/tools.js?v=22"></script>
+<script src="js/audio.js?v=22"></script>
+<script src="js/sounds.js?v=22"></script>
+<script src="js/leds.js?v=22"></script>
+<script src="js/cinematics.js?v=22"></script>
+<script src="js/main.js?v=22"></script>
+<script src="js/board.js?v=22"></script>
+<script src="js/share.js?v=22"></script>
+<script src="js/achievements.js?v=22"></script>
 </body>
 </html>

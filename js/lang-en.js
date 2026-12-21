@@ -1,6 +1,14 @@
 // 영어 문구 사전. 키 = 한국어 원문 그대로 (tr("한국어")로 찾음). 원문을 고치면 여기 키도 같이 고칠 것 (안 고치면 한국어로 보인다).
 // 이벤트 이름·설명은 events/en.js에 있음. 톤: 고급진 척 진지한데 내용은 병맛, 짧게 툭 던지기.
 Object.assign(EN, {
+  // ---- 숨은 업적 (js/achievements.js) — 업적 이름·설명 영어는 그 파일의 en: 에 ----
+  "이벤트": "Events",
+  "업적": "Achievements",
+  "🏅 업적 달성": "🏅 Achievement unlocked",
+  "달성 {a} / 전체 {b}": "Unlocked {a} / {b}",
+  "힌트: {h}": "Hint: {h}",
+  "{d} 달성": "Unlocked {d}",
+  "업적 {a}/{b}": "Achievements {a}/{b}",
   // ---- 도감 자랑 카드 (js/share.js) ----
   "📸 도감 자랑하기": "📸 Show off my Dex",
   "도감 자랑 카드": "Dex Brag Card",

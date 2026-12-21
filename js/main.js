@@ -125,12 +125,14 @@ function playEvent(ev, record) {
   const reveal = () => {
     const isNew = !save.found[ev.id];
     if (record) { save.found[ev.id] = true; persist(); }
+    const miss = record && !ev.disguise && !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE;
+    if (record && typeof achResult === "function") achResult(ev, miss);   // 숨은 업적 (js/achievements.js)
     const running = ev.run({ isNew });
     // 위장 이벤트는 룰렛만 그 등급처럼 돌고, 결과 공개는 run이 직접 함
     const announce = () => {
       if (!ev.disguise) {
         revealFx(grade);
-        showResult(ev, isNew && record, record && !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE);
+        showResult(ev, isNew && record, miss);
       }
       renderDex();
     };

@@ -65,6 +65,11 @@ function drawBrag(s) {
   y += 64;
   g.font = `700 30px ${PX}`; const tw = g.measureText(s.title).width + 36;
   box(L, y - 24, tw, 48, RED, 3.5); T(s.title, L + 18, y + 1, `700 30px ${PX}`, "#fff");
+  if (typeof ACHS !== "undefined") {   // 숨은 업적 수 (js/achievements.js)
+    const at = "🏅 " + trf("업적 {a}/{b}", { a: achCount(), b: ACHS.length });
+    g.font = `700 28px ${PX},${EMO}`; const aw = g.measureText(at).width + 32;
+    box(L + tw + 14, y - 24, aw, 48, YEL, 3.5); T(at, L + tw + 30, y + 1, `700 28px ${PX},${EMO}`, INK);
+  }
 
   // 발견 수 + 퍼센트 + 게이지
   y += 104;

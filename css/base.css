@@ -206,6 +206,33 @@ body {
 .dex-item.locked .em { font-family: var(--display); color: #a39d8f; }
 .dex-brag { display: block; width: 100%; margin: -6px 0 6px; background: var(--yellow); }
 #brag { z-index: 110; }
+/* 도감 탭 (이벤트 / 업적) */
+.dex-tabs { display: flex; margin: 0 0 14px; border: 2.5px solid var(--ink); }
+.dex-tabs .tab { flex: 1; font: 16px var(--display); padding: 8px; background: #fff; color: var(--ink); border: 0; cursor: pointer; }
+.dex-tabs .tab + .tab { border-left: 2.5px solid var(--ink); }
+.dex-tabs .tab.on { background: var(--ink); color: #fff; }
+.dex-tabs .tab span { font-family: var(--mono); font-size: 12px; opacity: .75; }
+/* 업적 목록 */
+#achList { display: grid; gap: 8px; }
+.ach-item { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 2.5px solid var(--ink); padding: 10px 12px; }
+.ach-item .em { font-size: 30px; line-height: 1.1; width: 36px; text-align: center; flex: none; }
+.ach-item b { font-size: 15px; }
+.ach-item p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.5; opacity: .75; }
+.ach-item small { display: block; margin-top: 4px; font-family: var(--mono); font-size: 10.5px; opacity: .5; }
+.ach-item.locked { background: repeating-linear-gradient(45deg, var(--paper-2) 0 6px, var(--paper) 6px 12px); color: #6f6a5e; }
+.ach-item.locked .em { font-size: 22px; padding-top: 3px; opacity: .6; }
+/* 업적 달성 배너 */
+.ach-toast {
+  position: fixed; left: 0; right: 0; top: 70px; z-index: 200; margin: 0 auto; width: max-content; max-width: calc(100vw - 24px);
+  display: flex; align-items: center; gap: 10px;
+  background: var(--yellow); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  padding: 8px 16px 8px 12px; cursor: pointer; animation: achIn .35s cubic-bezier(.3,1.5,.5,1);
+}
+.ach-toast .em { font-size: 30px; }
+.ach-toast small { display: block; font-family: var(--mono); font-size: 11px; font-weight: 700; }
+.ach-toast b { font-family: var(--display); font-weight: 400; font-size: 19px; }
+.ach-toast.out { transition: opacity .35s, transform .35s; opacity: 0; transform: translateY(-20px); }
+@keyframes achIn { from { transform: translateY(-40px); opacity: 0; } }
 #brag .sheet { max-width: 400px; }
 #bragImg { display: block; width: 100%; aspect-ratio: 1080 / 1350; border: 2.5px solid var(--ink); background: var(--paper-2); }
 #bragShare { display: block; width: 100%; margin-top: 14px; }
