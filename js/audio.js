@@ -278,12 +278,12 @@ const sfx = {
   // "…네가 나를 깨웠구나" — assets/legend-voice.mp3가 있으면 그 파일, 없으면 브라우저 음성(낮고 느리게)
   wake() {
     if (muted) return;
-    const line = "네가… 나를… 깨웠구나.";
+    const line = LANG === "en" ? "You… woke… me." : "네가… 나를… 깨웠구나.";
     const tts = () => {
       try {
         const u = new SpeechSynthesisUtterance(line);
-        u.lang = "ko-KR"; u.pitch = 0.1; u.rate = 0.7; u.volume = 1;
-        const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("ko"));
+        u.lang = LANG === "en" ? "en-US" : "ko-KR"; u.pitch = 0.1; u.rate = 0.7; u.volume = 1;
+        const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith(LANG === "en" ? "en" : "ko"));
         if (v) u.voice = v;
         speechSynthesis.cancel(); speechSynthesis.speak(u);
       } catch (e) {}

@@ -45,9 +45,9 @@ function sha256(str) {
 const ADMIN = (() => {
   if (!new URLSearchParams(location.search).has("admin")) return false;
   if (sessionStorage.getItem("dp-admin") === ADMIN_HASH) return true;   // 이 탭에서는 한 번만 묻기
-  const pw = prompt("운영자 비밀번호");
+  const pw = prompt(tr("운영자 비밀번호"));
   if (pw !== null && sha256(pw) === ADMIN_HASH) { sessionStorage.setItem("dp-admin", ADMIN_HASH); return true; }
-  if (pw !== null) alert("비밀번호가 달라요");
+  if (pw !== null) alert(tr("비밀번호가 달라요"));
   return false;
 })();
 
@@ -55,13 +55,13 @@ const NEAR_MISS_CHANCE = 0.05; // "전설까지 아깝게 놓침" 문구 확률 
 
 // 등급 이름과 색 (위에서 아래로 갈수록 희귀)
 const GRADES = {
-  common:   { label: "일반",   color: "var(--common)" },
-  uncommon: { label: "고급",   color: "var(--uncommon)" },
-  rare:     { label: "레어",   color: "var(--rare)" },
-  epic:     { label: "에픽",   color: "var(--epic)" },
-  unique:   { label: "유니크", color: "var(--unique)" },
-  legend:   { label: "전설",   color: "var(--legend)" },
-  mythic:   { label: "신화",   color: "var(--mythic)" },
+  common:   { label: tr("일반"),   color: "var(--common)" },
+  uncommon: { label: tr("고급"),   color: "var(--uncommon)" },
+  rare:     { label: tr("레어"),   color: "var(--rare)" },
+  epic:     { label: tr("에픽"),   color: "var(--epic)" },
+  unique:   { label: tr("유니크"), color: "var(--unique)" },
+  legend:   { label: tr("전설"),   color: "var(--legend)" },
+  mythic:   { label: tr("신화"),   color: "var(--mythic)" },
 };
 const TOP_GRADES = ["legend", "mythic"]; // 이 등급이 아니면 가끔 "아깝게 놓침" 문구가 뜸
 
