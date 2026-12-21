@@ -3,7 +3,7 @@
    톤: 고급진 진지한 말투로 별것 아닌 일을 대단하게 부풀리는 능청 B급. 직역 말고 밈 감각으로. */
 const EVENTS_EN = {
   // ---- 일반 ----
-  bg:      { name: "Background Swap", desc: "The vibe has shifted", detail: "Few buttons in history have changed a background color. Okay, billions have. But you pushed one of them. This exact shade may never come back, or it may drop again on the very next press. Unclear. Thrilling." },
+  bg:      { name: "Background Swap", desc: "The vibe has shifted", detail: "Few buttons in history have changed a background color. Okay, billions have. But YOU pushed one of them. This exact shade might never return, or it might drop again on the very next press. Unclear. Thrilling." },
   shake:   { name: "Earthquake", desc: "Screen's shaking", detail: "Magnitude 0.0001. Not recorded by any agency, but your monitor will never forget. One finger, one tectonic event. That's you." },
   grow:    { name: "Button Gains", desc: "The button got bigger…?", detail: "The button grew 1.3x. Scientists cannot explain this. To be fair, they haven't tried." },
   shrink:  { name: "Button Shrinks", desc: "The button got smaller", detail: "The button shrank. It has learned humility. You could learn a thing or two from it." },
@@ -39,7 +39,7 @@ const EVENTS_EN = {
   balloon: { name: "Balloon Cameo", desc: "A balloon came over from the next game", detail: "A balloon dropped by from the neighboring balloon game. The button and the balloon are old friends. One gets pushed, the other gets blown. Same struggle." },
   spotlight:{ name: "Spotlight", desc: "The button is the main character", detail: "The spotlight hit only the button. Today's star is the button. You are a supporting character. But no lead exists without a supporting cast. Chin up." },
   lie:     { name: "Lying Down", desc: "The panel lies on its side", detail: "The panel lay down. Its first vacation after standing at work every day. It got back up after 2 seconds. It plans to file a complaint with the union that the break was too short." },
-  mirror:  { name: "Mirror World", desc: "Left and right swap", detail: "Left and right swapped. In the mirror world this button is called \"Ohsima Jireunu.\" Your counterpart over there is pushing a button right now too." },
+  mirror:  { name: "Mirror World", desc: "Left and right swap", detail: "Left and right swapped. In the mirror world this button is called \"HSUP T'NOD.\" Your counterpart over there is pushing a button right now too." },
   echo:    { name: "Echo", desc: "…ush… ush… sh…", detail: "An echo came back. A button is not a mountain, yet it echoed. Probably because it's hollow inside. Let's not check." },
   egg:     { name: "Egg Drop", desc: "The button laid an egg", detail: "The button laid an egg. A chick hatched from it. The age-old question of the chicken or the egg now has an answer: the button came first." },
   bubbles: { name: "Bubbles", desc: "Floating up softly", detail: "Bubbles floated up. Each one is a memory of a button you've pressed (not really). But they're pretty, so we'll let it slide." },
@@ -94,7 +94,7 @@ const EVENTS_EN = {
   dice:    { name: "Dice Duel", desc: "Best of 3 against the button", detail: "You rolled a best-of-three dice duel with the button. If you win, the button flips the table. If you lose, the button dances. Either way, the button was happy. Nobody had ever played with it before." },
 
   // ---- 전설·신화 ----
-  festival:{ name: "Golden Button Descends", desc: "1 in 1,000. The ground splits", detail: "The first button, asleep in Earth's core for 300 million years. You pressed so much that it woke up. You saw the button only 1 in 1,000 people ever see. You got a certificate too. No legal power, plenty of bragging power. Screenshot it and drop it in the group chat. Now." },
+  festival:{ name: "Golden Button Descends", desc: "1 in 1,000. The ground splits", detail: "The first button, asleep in Earth's core for 300 million years. You pressed so much it woke up. You just saw what only 1 in 1,000 people ever see. You got a certificate too. Zero legal power, unlimited bragging rights. Screenshot it and drop it in the group chat. Now." },
   godhand: { name: "Finger From Outside", desc: "1 in 1,000. Someone presses from beyond the screen", detail: "A giant finger came from beyond the screen and pressed the glass. The screen cracked and even left a fingerprint. Look closely and it matches yours. Yes. It was you pressing this button the whole time. The one who pushed through the fourth wall. You." },
   glitch:  { name: "World Error", desc: "1 in 10,000. Reality reboots", detail: "1 in 10,000. The world broke. And you broke it. Reality rebooted, but your name stayed in the logs. You could put this on a resume. \"Caused world error: 1 time.\"" },
   bigbang: { name: "The First Button", desc: "1 in 10,000. A universe is born", detail: "13.8 billion years ago, the universe was a single dot. The dot exploded, galaxies formed, and in the middle of it all, this button was born. You just watched that from start to finish. Astronomers want to see that their whole lives. You saw it with one button." },
