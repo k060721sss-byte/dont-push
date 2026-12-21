@@ -62,6 +62,8 @@ Object.assign(EN, {
   "닉네임": "Nickname",
   "닉네임은 1~12글자": "Nickname must be 1–12 characters",
   "테스트·운영자 모드에선 등록 안 돼요": "Can't register in test/admin mode",
+  "쓸 수 없는 말이 들어 있어요. 다른 닉네임을 써주세요": "That name has a word we don't allow. Try another one.",
+  "지금 닉네임은 쓸 수 없게 됐어요. 새 닉네임을 정해주세요": "Your nickname isn't allowed anymore. Please pick a new one.",
   "연결이 안 돼요. 잠시 뒤 다시.": "Can't connect. Try again in a bit.",
   "이미 있는 닉네임이에요. 내 거면 원래 기기의 랭킹 → '다른 기기에서 이어하기' 링크로 열어주세요": "That nickname is taken. If it's yours, open the link from Ranking → 'Continue on another device' on your original device.",
   "지금은 등록이 안 돼요. 잠시 뒤 다시.": "Can't register right now. Try again in a bit.",
