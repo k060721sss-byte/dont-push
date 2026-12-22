@@ -268,4 +268,7 @@ Object.assign(EN, {
   "화면 너머에서 무언가 다가온다": "Something approaches from beyond the screen",
   "화면 밖에서 누군가 버튼을 눌렀다": "Someone outside the screen pressed the button",
   "누가 눌렀냐고?": "Who pressed it?", "당신이다.": "You did.",
+  "버튼인 줄 알았겠지만": "You thought it was a button", "뚜껑이었다": "It was a lid",
+  "지구는 아직": "Earth has never", "켜진 적이 없다": "been turned on",
+  "지구, 켜짐": "EARTH: ON", "전기요금은 당신 앞으로 청구됩니다": "The electric bill is in your name",
 });

@@ -98,6 +98,7 @@ const EVENTS_EN = {
   godhand: { name: "Finger From Outside", desc: "1 in 1,000. Someone presses from beyond the screen", detail: "A giant finger came from beyond the screen and pressed the glass. The screen cracked and even left a fingerprint. Look closely and it matches yours. Yes. It was you pressing this button the whole time. The one who pushed through the fourth wall. You." },
   glitch:  { name: "World Error", desc: "1 in 10,000. Reality reboots", detail: "1 in 10,000. The world broke. And you broke it. Reality rebooted, but your name stayed in the logs. You could put this on a resume. \"Caused world error: 1 time.\"" },
   bigbang: { name: "The First Button", desc: "1 in 10,000. A universe is born", detail: "13.8 billion years ago, the universe was a single dot. The dot exploded, galaxies formed, and in the middle of it all, this button was born. You just watched that from start to finish. Astronomers want to see that their whole lives. You saw it with one button." },
+  earthon: { name: "Earth's Power Button", desc: "1 in 10,000. Earth turns on", detail: "What you pressed wasn't a button. It was a lid. Earth's power switch sat 6,371 km below it, and for 4.5 billion years nobody touched it. Everyone assumed Earth was already on. You just turned it on. Doesn't your screen look brighter than yesterday? This month's electric bill is in your name." },
 };
 
 // 영어일 때만 이벤트 문구를 덮어쓴다 (이 파일은 이벤트 파일들 뒤에 불러옴)
