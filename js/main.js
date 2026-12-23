@@ -150,7 +150,7 @@ function playEvent(ev, record) {
   if (!wait) return reveal();
   setHint("두구두구…");
   ledSpin(wait)
-    .then(() => grade === "legend" && !ev.skipIntro ? legendIntro() : grade === "mythic" ? mythicIntro() : null)
+    .then(() => grade === "mythic" ? mythicIntro() : null)
     .then(() => { setHint(""); reveal(); });
 }
 

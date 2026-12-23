@@ -12,15 +12,20 @@
 |---|---|
 | `index.html` | 화면 HTML(모달 포함), CSS·스크립트 불러오기. 스타일은 여기 쓰지 않음 |
 | `css/base.css` | 색·글꼴 변수, 상단바, 패널·버튼·LED, 결과 줄, 모달(경고창·도감·카드·인증서) |
-| `css/effects.css` | 이벤트·연출 효과 (흔들기·이모지 비·도장·말풍선, 디스코·신화 고장, 전설 지진·황금 버튼, 점프스케어) |
+| `css/legend.css` | 전설 20초 연출 전용 (캔버스, 자막, 끝난 뒤 버튼 금빛) |
+| `css/effects.css` | 이벤트·연출 효과 (흔들기·이모지 비·도장·말풍선, 디스코·신화 고장, 점프스케어) |
 | `js/config.js` | 등급별 확률 `CHANCE`, 등급 `GRADES`, `addEvents()` |
 | `events/<등급>.js` | 등급별 이벤트 목록 (common, uncommon, rare, epic, unique, legend, mythic) |
 | `js/tools.js` | 이벤트에서 쓰는 효과 도구 (`$`, `btn`, `shake`, `emojiRain`, `stamp`, `speak`, `jumpscare`, `relabel`, `veil`, `flyBy`, `screenFilterFor`, `popBox` …) |
 | `js/audio.js` | 합성 효과음(`tone`, `noise`, `cine`, `sfx`), 마스터·리미터, 전설용 음원 파일, 소리 켜기/끄기(`muted`), 진동 `buzz` |
 | `js/sounds.js` | Earshot으로 만든 효과음(`assets/sfx/*.mp3`) 재생 `snd("이름")`, 등급 공개음·신화 연출음 교체 (전설은 합성음 유지) |
 | `js/leds.js` | 버튼 둘레 LED 링 (`ledsAll`, `ledSpin`, `ledsOff`) |
-| `js/cinematics.js` | 전설·신화 등장 연출(`legendIntro`, `mythicIntro`, `legendary`, `mythic`), 신화 영화 연출(`cineKit`, `mythGlitch`, `mythBigBang`, `mythGodHand`), 폭죽·파편(`fireworks`, `burst`), 인증서(`showCert`) |
+| `js/cinematics.js` | 전설·신화 결과 공개(`legendary`, `mythic`), 신화 등장(`mythicIntro`), 신화 영화 연출(`cineKit`, `mythGlitch`, `mythBigBang`), 폭죽·파편(`fireworks`, `burst`), 인증서(`showCert`) |
 | `js/earth-on.js` | 신화 '지구 전원 버튼' 30초 연출 (`mythEarthOn`, 준비 `earthOnPrep`). WebGL 셰이더로 직접 그림. 지도 `assets/myth/earth-map.js`, 소리 `assets/sfx/myth/earth_on.mp3`는 이 신화가 나올 때만 불러옴. 시각을 바꾸면 `tools/earth-on-sound.py`도 같이 고쳐 소리를 다시 만들 것 |
+| `js/legend-gl.js` | 전설 연출 공용 WebGL 도구 (`lgStage` 셰이더 묶음·자동 화질 조절, `lgKey` 시각표, `lgQuake`, `lgSound`) |
+| `js/legend-gold.js` | 전설 '황금 버튼 강림' 20.6초 (`legendGold`, 준비 `legendGoldPrep`) |
+| `js/legend-hand.js` | 전설 '화면 밖의 손가락' 20.4초 (`legendHand`, 준비 `legendHandPrep`). 지문 그림 `assets/legend/print.js`(만들기 `tools/legend-print.py`) |
+| | 두 전설의 소리는 `assets/sfx/myth/legend_gold.mp3`, `legend_hand.mp3` 한 파일씩. 시각을 바꾸면 `tools/legend-sound.py`도 같이 고쳐 다시 만들 것 |
 | `js/main.js` | 저장(`save`), 뽑기(`rollGrade`), 버튼 누르기 흐름, 결과 줄, 마일스톤, 도감 |
 | `js/board.js` | 랭킹판 (Supabase): 닉네임·누른 횟수·도감 수 올리기, 순위, 다른 기기에서 이어하기 링크 |
 | `js/share.js` | 도감 자랑 카드: 도감 현황을 이미지로 그려 공유(폰)·저장(PC) |
@@ -28,7 +33,7 @@
 | `assets/` | 사진·음원 파일 (`assets/sfx/` = Earshot 효과음) |
 
 스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님). 파일끼리 전역 이름을 같이 쓴다.
-- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `earth-on` → `main` → `board` → `share` → `achievements`.
+- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `main` → `board` → `share` → `achievements`.
   파일을 읽는 순간 바로 실행되는 코드(맨 바깥 줄)는 **앞에서 불러온 파일**의 것만 쓸 수 있다. 함수 안에서는 어느 파일 것이든 써도 된다.
 - 같은 이름을 두 파일에서 `const`/`let`/`function`으로 만들면 사이트 전체가 멈춘다. 새 이름을 만들기 전에 검색할 것.
 - `index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.
@@ -50,8 +55,8 @@
 - `detail`: 뻔뻔하게, 별것 아닌 일을 대단한 일처럼 과장하는 말투. 예: "아무 일도 일어나지 않았다. 하지만 그걸 '발견'한 건 당신이다."
 - `run`: 효과가 끝나면 화면을 반드시 원래대로 되돌릴 것 (크기·색·클래스·추가한 요소). 연달아 실행돼도 꼬이지 않게.
 - `run`이 Promise를 돌려주면 끝날 때까지 버튼이 잠긴다.
-- `skipIntro: true`: 전설 이벤트가 자체 연출을 가질 때, 공통 등장 연출(`legendIntro`)을 건너뜀 (예: `events/legend.js`의 `godhand`).
-- `prep: () => ...`: 룰렛이 돌기 시작할 때 미리 부르는 준비 함수 (예: `events/legend.js`의 `godhand`가 효과음을 미리 불러옴).
+- `skipIntro: true`: 자체 영화 연출이 있는 이벤트. 이름을 연출이 끝난 뒤에 공개함 (예: `events/legend.js`). 새 전설에도 꼭 붙일 것.
+- `prep: () => ...`: 룰렛이 돌기 시작할 때 미리 부르는 준비 함수 (예: `events/legend.js`가 소리·셰이더를 미리 준비).
 - `disguise: { grade: "rare", wait: 1100 }`: 룰렛을 다른 등급처럼 돌려 속이고, 결과 공개는 `run`이 직접 한다 (예: `events/unique.js`의 `peek`).
 - 새 등급 파일을 만들면 `index.html` 아래 `<script>` 목록(이벤트 파일들 사이)에도 추가하고 `?v=`를 올릴 것.
 - 이벤트 전용 CSS는 `css/effects.css`에, 여러 이벤트가 쓸 효과 함수는 `js/tools.js`에 둔다.
@@ -75,7 +80,7 @@
 - 서로 다른 파일만 맡을 것. 나누는 기준 예:
   - 이벤트 추가 → 등급 파일별 (`events/rare.js` 따로, `events/epic.js` 따로)
   - 효과음 → `js/audio.js`, `js/sounds.js`
-  - 전설·신화 연출 → `js/cinematics.js` (+ 그 CSS는 `css/effects.css`)
+  - 신화 연출 → `js/cinematics.js` (+ 그 CSS는 `css/effects.css`), 전설 연출 → `js/legend-*.js`, `css/legend.css`
   - 뽑기·도감·저장 → `js/main.js`
   - 화면 디자인 → `css/base.css`
 - `index.html`과 `css/effects.css`는 여러 작업이 같이 건드리기 쉬우니, 동시에 고칠 일이 생기면 worktree(별도 브랜치)에서 작업.

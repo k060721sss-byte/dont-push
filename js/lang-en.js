@@ -255,8 +255,7 @@ Object.assign(EN, {
   "🎲 다음 판": "🎲 Next round", "…버튼: 이건 무효야!!": "…Button: this doesn't count!!", "버튼 승리! 💃": "Button wins! 💃",
 
   // 전설·신화 연출
-  "깨어<br>났다": "IT<br>WAKES", "최초의 버튼": "The First Button", "…네가 나를 깨웠구나": "…you woke me.",
-  "…땅이 울린다": "…the ground trembles", "…누군가 보고 있다": "…someone is watching",
+  "최초의 버튼": "The First Button", "…네가 나를 깨웠구나": "…you woke me.",
   "> 비정상 입력 감지": "> Abnormal input detected", "> 누른 횟수: {n}": "> Presses: {n}", "> 원인 추적 중… ██████████ 100%": "> Tracing cause… ██████████ 100%",
   "> 경고: 버튼이 현실 밖으로 나가려 합니다": "> WARNING: button is trying to leave reality", "> reality.exe 응답 없음": "> reality.exe not responding",
   "현실 없음": "NO REALITY", "버튼.버튼.버튼": "button.button.button",
@@ -265,9 +264,11 @@ Object.assign(EN, {
   "태초에,": "In the beginning,", "버튼이 있었다": "there was a button",
   "시간도, 빛도 없던 곳에": "Where there was no time, no light", "긴 침묵이 흘렀다": "A long silence passed",
   "10,000명 중 1명만 목격한 탄생": "A birth witnessed by 1 in 10,000",
-  "화면 너머에서 무언가 다가온다": "Something approaches from beyond the screen",
-  "화면 밖에서 누군가 버튼을 눌렀다": "Someone outside the screen pressed the button",
-  "누가 눌렀냐고?": "Who pressed it?", "당신이다.": "You did.",
+  "당신이다.": "You did.",
+  // 전설 20초 연출 (황금 버튼 · 화면 밖의 손가락)
+  "3억 년 동안 아무도": "For 300 million years", "깨우지 않은 것이 있다": "no one dared to wake it", "5분만 더 잘게": "five more minutes",
+  "화면 앞에": "Someone is", "누가 있다": "on the other side", "화면 밖에서 버튼을 눌렀다": "Pressed from outside the screen",
+  "지문 대조 {n}%": "Matching print {n}%", "일치율 100%": "100% match", "다음엔 손 씻고 누르세요": "Wash your hands next time",
   "버튼인 줄 알았겠지만": "You thought it was a button", "뚜껑이었다": "It was a lid",
   "지구는 아직": "Earth has never", "켜진 적이 없다": "been turned on",
   "지구, 켜짐": "EARTH: ON", "전기요금은 당신 앞으로 청구됩니다": "The electric bill is in your name",
