@@ -45,13 +45,6 @@ body.festival { animation: flash .5s steps(1) infinite; }
   0% { background-color: var(--yellow); } 25% { background-color: #ff8fab; }
   50% { background-color: #7ad3ff; } 75% { background-color: #b8f27a; }
 }
-/* 신화: 화면 고장 연출 */
-body.glitch { animation: glitch .14s steps(1) infinite; }
-@keyframes glitch {
-  0%   { transform: translate(4px,-3px) skewX(5deg); filter: hue-rotate(90deg) contrast(1.6); }
-  33%  { transform: translate(-5px,2px) skewX(-4deg); filter: invert(1); }
-  66%  { transform: translate(2px,4px); filter: saturate(4) hue-rotate(-60deg); }
-}
 body.void { background-color: #120a0e; }
 
 /* 기울어지는 패널 / 떨어지는 패널 */
@@ -242,31 +235,9 @@ body.quake { animation: quake .5s steps(10) 1; }
   100% { opacity: 0; scale: .97; }
 }
 
-.terminal {
-  position: fixed; left: 16px; right: 16px; top: 32%; z-index: 76; pointer-events: none;
-  color: #76ff03; font-family: var(--mono); font-size: clamp(13px, 3.8vw, 18px); white-space: pre-wrap; line-height: 1.6;
-  text-shadow: 0 0 8px rgba(118,255,3,.6);
-}
-.tear { position: fixed; left: -40px; right: -40px; z-index: 77; pointer-events: none; backdrop-filter: invert(1) hue-rotate(90deg) saturate(3); }
-
-.singularity { position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; z-index: 46; pointer-events: none;
-  background: #fff; box-shadow: 0 0 12px 4px #fff, 0 0 40px 12px rgba(180,140,255,.7); }
 .shock { position: fixed; z-index: 47; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 5px solid #fff; pointer-events: none;
   animation: shockOut ease-out forwards; }
 @keyframes shockOut { from { scale: 1; opacity: 1; } to { scale: 40; opacity: 0; border-width: 1px; } }
-
-.galaxy {
-  position: fixed; inset: -60vmax; z-index: 44; pointer-events: none;
-  background:
-    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 40% 80%, #cfe3ff, transparent), radial-gradient(1px 1px at 85% 15%, #fff, transparent),
-    radial-gradient(circle at 50% 50%, rgba(255,210,122,.55), transparent 12%),
-    conic-gradient(from 0deg, #0b0420, #3b0f5c, #0b0420, #0e2a5c, #0b0420, #5c0f3b, #0b0420);
-  background-size: 160px 160px, 210px 210px, 260px 260px, 190px 190px, 100% 100%, 100% 100%;
-  animation: galaxyIn 1.2s ease-out, galaxySpin 24s linear infinite;
-}
-@keyframes galaxyIn { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
-@keyframes galaxySpin { to { rotate: 360deg; } }
 
 /* 화면 밖의 손가락: 액정에 눌린 손가락 끝(지문 무늬) */
 .fingertip, .smudge {
@@ -287,9 +258,7 @@ body.quake { animation: quake .5s steps(10) 1; }
 }
 @keyframes smudge { 0% { opacity: .9; } 100% { opacity: 0; } }
 
-/* 신화 연출 추가: 패널 조각 · 빨려드는 별 · 지나가는 그림자 */
-.slice { position: fixed; z-index: 30; pointer-events: none; }
-.slice > .panel { width: 100%; height: 100%; margin: 0; }
+/* 빨려드는 별 · 지나가는 그림자 */
 .star-dot { position: fixed; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; z-index: 46; pointer-events: none; box-shadow: 0 0 6px 2px rgba(200,180,255,.8); }
 .shadow-pass { position: fixed; top: -30vh; left: -40vw; width: 180vw; height: 160vh; z-index: 73; pointer-events: none;
   background: radial-gradient(ellipse 35% 45% at 50% 50%, rgba(0,0,0,.92), rgba(0,0,0,.6) 55%, transparent 75%); filter: blur(20px); }
@@ -314,37 +283,6 @@ body.quake { animation: quake .5s steps(10) 1; }
 @keyframes ruPop { 0% { scale: .2; opacity: 0; } 12% { scale: 1.08; opacity: 1; } 18%, 85% { scale: 1; opacity: 1; } 100% { scale: .9; opacity: 0; } }
 @keyframes ruNum { from { scale: 2.2; opacity: 0; } to { scale: 1; opacity: 1; } }
 
-/* 태초의 버튼: 현대 기계 대신 거친 돌판 + 청동 단추 + 새겨진 문양 (cinematics.js mythBigBang) */
-body:has(#btn.ancient) .panel {
-  background: radial-gradient(ellipse at 30% 20%, #7a7468, #55504a 60%, #3b3731);
-  border: 4px solid #1d1a16; border-radius: 22px 30px 18px 26px / 26px 18px 30px 22px;
-  box-shadow: 10px 12px 0 #14110e, inset 0 0 40px 10px rgba(0,0,0,.45);
-}
-body:has(#btn.ancient) .panel > .tape, body:has(#btn.ancient) .panel > .screw, body:has(#btn.ancient) .panel > .serial,
-body:has(#btn.ancient) .panel > .plate-label, body:has(#btn.ancient) .leds { display: none; }
-body:has(#btn.ancient) .panel::before {   /* 돌 갈라진 틈 */
-  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background:
-    linear-gradient(100deg, transparent 30%, rgba(10,8,5,.75) 30.4%, transparent 31.2%),
-    linear-gradient(72deg, transparent 70%, rgba(10,8,5,.6) 70.3%, transparent 71%),
-    radial-gradient(circle at 15% 85%, rgba(90,110,60,.35), transparent 18%),
-    radial-gradient(circle at 88% 12%, rgba(90,110,60,.3), transparent 16%);
-}
-body:has(#btn.ancient) .housing { background: #2c2822; border-color: #14110e; box-shadow: inset 0 0 0 10px #4a443b, inset 0 0 0 12px #14110e; }
-#btn.ancient {
-  background: radial-gradient(circle at 38% 30%, #b08a4e, #7a5a2c 55%, #4a3418);
-  border-color: #14110e; color: #2a1b08; font-size: calc(var(--size) * .5); line-height: 1; text-shadow: 0 1px 0 rgba(255,225,160,.4), 0 -1px 0 rgba(0,0,0,.5);
-  box-shadow: inset 0 -10px 0 #3a2810, inset 0 0 30px 8px rgba(20,12,0,.55), 0 8px 0 #14110e;
-}
-#btn.ancient::before { background: rgba(255,230,170,.1); }
-#btn.ancient::after {   /* 녹청·긁힌 자국 */
-  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background:
-    radial-gradient(circle at 22% 72%, rgba(70,130,100,.5), transparent 24%),
-    radial-gradient(circle at 76% 26%, rgba(70,130,100,.4), transparent 20%),
-    linear-gradient(118deg, transparent 52%, rgba(20,10,0,.6) 52.6%, transparent 54%);
-}
-
 /* 화면 밖의 손가락 마지막 "당신이다.": 어두운 막 + 또렷한 흰 글자 + 붉은 테두리 */
 .you-dim { position: fixed; inset: 0; z-index: 75; background: rgba(0,0,0,.78); pointer-events: none; animation: youDim .6s ease-out forwards; }
 @keyframes youDim { from { opacity: 0; } to { opacity: 1; } }
@@ -353,19 +291,6 @@ body:has(#btn.ancient) .housing { background: #2c2822; border-color: #14110e; bo
   -webkit-text-stroke: 2px #e03a1e; paint-order: stroke fill; text-shadow: 0 0 24px rgba(224,58,30,.85), 0 4px 0 #000;
 }
 
-/* 폰: 은하 판을 작게, 계속 도는 회전은 빼서 GPU 부담을 줄임 */
-@media (pointer: coarse) { .galaxy { inset: -25vmax; animation: galaxyIn 1.2s ease-out; } }
-
-/* 폰: 화면 전체에 필터를 거는 고장 연출은 너무 무거움 → 이동·기울임만 남기고, 띠는 단색 반투명으로 */
-@media (pointer: coarse) {
-  @keyframes glitch {
-    0%   { transform: translate(4px,-3px) skewX(5deg); }
-    33%  { transform: translate(-5px,2px) skewX(-4deg); }
-    66%  { transform: translate(2px,4px); }
-  }
-  .tear { backdrop-filter: none; background: rgba(0,229,255,.28); mix-blend-mode: normal; }
-  .tear:nth-of-type(odd) { background: rgba(255,95,162,.28); }
-}
 .inv-flash { position: fixed; inset: 0; z-index: 78; background: #fff; mix-blend-mode: difference; pointer-events: none; display: none; }
 
 
@@ -576,8 +501,8 @@ body:has(#btn.ancient) .housing { background: #2c2822; border-color: #14110e; bo
 /* =========================================================
    🌏 신화: 지구 전원 버튼 (js/earth-on.js)
    ========================================================= */
-.eo-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 46; pointer-events: none; }
-.eo-dark { position: fixed; inset: -2vmax; z-index: 45; pointer-events: none;   /* 버튼만 남기고 전부 어둡게 */
+.mg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 46; pointer-events: none; }
+.mg-dark { position: fixed; inset: -2vmax; z-index: 45; pointer-events: none;   /* 버튼만 남기고 전부 어둡게 */
   background: radial-gradient(circle at calc(var(--x) + 2vmax) calc(var(--y) + 2vmax), rgba(0,0,0,.12) calc(var(--r) * .55), rgba(0,0,0,.45) calc(var(--r) * .97), #000 var(--r)); }
 .eo-lock { position: fixed; z-index: 46; translate: -50% -50%; pointer-events: none; }
 .eo-lock svg { width: 100%; height: 100%; overflow: visible; }
@@ -599,3 +524,29 @@ body:has(#btn.ancient) .housing { background: #2c2822; border-color: #14110e; bo
 #btn.lit .eo-power { opacity: 1; filter: drop-shadow(0 0 6px #ffc860); }
 #btn.lit { box-shadow: inset 0 -10px 0 var(--red-dark), 0 8px 0 var(--ink), 0 0 60px 18px rgba(255,190,90,.75); }
 @media (max-height: 560px) { .title-card.eo-end { top: 78%; } .title-card.eo-bill { top: 88%; } }
+
+/* 🌌 신화: 태초의 버튼 (js/bigbang.js) */
+.title-card.mg-line { font-size: clamp(28px, 8.4vw, 52px); top: 32%; }
+.mg-plain { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+.mg-plain.bb { background: radial-gradient(circle, #ffe9d0, #c0357a 14%, #3b1470 38%, #07030f 75%); }
+
+/* 🌀 신화: 세계 오류 (js/world-error.js) */
+.mg-plain.we { background: repeating-linear-gradient(0deg, #1a0006 0 3px, #3a0210 3px 6px); }
+.we-win { position: fixed; z-index: 70; pointer-events: none; background: #d9d4c7; border: 3px solid var(--ink); box-shadow: 5px 5px 0 rgba(0,0,0,.55); font-family: var(--body); color: var(--ink); }
+.we-win header { display: flex; justify-content: space-between; gap: 10px; background: #c2185b; color: #fff; padding: 4px 8px; font-size: 14px; border-bottom: 3px solid var(--ink); white-space: nowrap; }
+.we-win header i { font-style: normal; font-family: var(--mono); font-weight: 700; }
+.we-win p { margin: 0; padding: 12px 14px; font-size: 15px; line-height: 1.5; }
+.we-win .ok { display: block; width: fit-content; margin: 0 auto 12px; padding: 3px 20px; background: #fff; border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-size: 14px; }
+.we-win .ok.down { translate: 2px 2px; box-shadow: none; background: #f6c22b; }
+.we-term { left: 50%; top: 45%; translate: -50% -50%; width: min(92vw, 620px); background: #07090c; border-color: #cfd3da; box-shadow: 0 0 60px rgba(118,255,3,.12); }
+.we-term header { background: #cfd3da; color: #111; border-bottom-color: #cfd3da; font-family: var(--mono); font-weight: 700; font-size: 13px; }
+.we-term pre { margin: 0; padding: 14px; min-height: 13.2em; color: #76ff03; font: 700 clamp(12px, 3.5vw, 16px)/1.65 var(--mono); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; text-shadow: 0 0 8px rgba(118,255,3,.55); }
+.we-err { width: min(68vw, 290px); }
+.we-patch { left: 50%; top: 50%; translate: -50% -50%; width: min(84vw, 340px); }
+.we-patch header { background: #2f8f46; }
+.we-patch p b { color: #c2185b; font-weight: 400; }
+.we-patch p span { display: block; min-height: 1.5em; }
+.we-load { position: fixed; left: 50%; bottom: 14vh; translate: -50% 0; z-index: 76; width: min(76vw, 360px); padding: 10px 12px 12px; background: #07090c; border: 2px solid #76ff03; pointer-events: none; color: #76ff03; font: 700 14px var(--mono); }
+.we-load div { height: 12px; border: 2px solid currentColor; padding: 2px; margin-top: 6px; }
+.we-load i { display: block; height: 100%; width: 0; background: currentColor; }
+.we-cursor { position: fixed; z-index: 71; width: 22px; pointer-events: none; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.4)); }
