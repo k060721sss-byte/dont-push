@@ -270,11 +270,6 @@ const sfx = {
     if (g === "mythic") { tone(55, 1.6, { type: "sawtooth", vol: .14, slide: 2 }); arp([1047, 988, 1319, 1568, 2093], .09, { type: "square", vol: .07, at: .2 }); chord([466, 587, 698, 932], 1.8, { type: "triangle", vol: .08, at: .7, hold: true }); }
   },
   milestone() { arp([784, 988, 1175, 1568], .08, { type: "square", vol: .1 }); tone(1568, .5, { type: "triangle", vol: .1, at: .32 }); },
-  // 전설 지진 연출용 파일 효과음 (LEGEND_SFX 참고)
-  legendCrack(k, vol) { playFile(LEGEND_SFX.crack[k], vol); },   // 금 갈 때 k = 0·1·2
-  legendSplit() { playFile(LEGEND_SFX.split, .9); },              // 7.7초 쩍 → 0.9초 앞서 재생
-  legendGold() { playFile(LEGEND_SFX.gold, .85); },               // 착지 2.05초 앞서 재생
-  legendWake() { playFile(LEGEND_SFX.wake, 1); },                 // "깨어났다" 0.72초 앞서 재생
   // "…네가 나를 깨웠구나" — assets/legend-voice.mp3가 있으면 그 파일, 없으면 브라우저 음성(낮고 느리게)
   wake() {
     if (muted) return;
@@ -293,7 +288,6 @@ const sfx = {
     LEGEND_VOICE.currentTime = 0;
     LEGEND_VOICE.play().catch(tts);
   },
-  legendIntro(sec) { tone(110, sec, { type: "sawtooth", vol: .1, slide: 8, hold: true }); tone(165, sec, { type: "triangle", vol: .08, slide: 8, hold: true }); },
   mythicIntro() { tone(880, .9, { type: "sawtooth", vol: .09, slide: .06 }); noise(.9, { vol: .12, hp: 300 }); },
   // 점프스케어용 비명: 실제 녹음 파일 (assets/scream.wav, CC0 — OpenGameArt "Girly Scream" by Ferk)
   scream() {
@@ -309,17 +303,6 @@ LEGEND_VOICE.onerror = () => { LEGEND_VOICE.ok = false; };
 try { speechSynthesis.getVoices(); } catch (e) {}   // 음성 목록 미리 불러두기
 const SCREAM = new Audio("assets/scream.wav"); // 미리 불러둠 (바로 재생되도록)
 SCREAM.preload = "auto";
-// 전설 지진 연출 효과음: earshot 1.0.0(github.com/Leonxlnx/earshot, MIT — 렌더한 소리는 출처 표기 없이 자유 이용)으로 만듦
-//  legend-crack-1~3: break/rock (seed 7)
-//  legend-split: impact/suck + thunder/clap + break/rock 을 0.9초 지점의 쩍에 맞춰 섞음
-//  legend-gold: pad/strings + sparkle/magic → gong/hit + logo/bloom 을 2.05초 착지에 맞춰 섞음
-const sfxFile = (src) => { const au = new Audio(src); au.preload = "auto"; au.dataset.u = src; return au; };
-const LEGEND_SFX = {
-  crack: [1, 2, 3].map((k) => sfxFile(`assets/legend-crack-${k}.mp3`)),
-  split: sfxFile("assets/legend-split.mp3"),
-  gold: sfxFile("assets/legend-gold.mp3"),
-  wake: sfxFile("assets/legend-wake.mp3"),   // sting/reveal (seed 7): 차오르는 숨 → 0.72초에 낮은 쿵
-};
 // 전설 음원은 Web Audio로 재생 (폰은 사용자가 누른 지 한참 뒤에 <audio>를 틀면 막혀서 소리가 안 났음)
 const FILE_BUF = {};
 function fileBuf(url) {
@@ -335,11 +318,6 @@ function playBuf(url, vol = 1) {
   const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; g.gain.value = vol;
   s.connect(g).connect(master); s.start(); return true;
 }
-function playFile(au, vol = 1) {
-  if (muted) return;
-  if (au.dataset.u && playBuf(au.dataset.u, vol)) return;
-  try { au.currentTime = 0; au.volume = vol; au.play().catch(() => {}); } catch (e) {}
-}
 const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
 const soundBtn = $("#soundBtn");
@@ -347,6 +325,5 @@ function renderSound() { soundBtn.textContent = muted ? "🔇" : "🔊"; }
 soundBtn.onclick = () => { muted = !muted; try { localStorage.setItem(SOUND_KEY, muted ? "off" : "on"); } catch (e) {} renderSound(); iosMediaChannel(); if (!muted) sfx.press(); };
 renderSound();
 
-// 전설 음원을 미리 디코딩 (첫 화면이 뜬 뒤에)
-later(() => { ["assets/legend-voice.mp3", "assets/legend-wake.mp3", "assets/legend-split.mp3", "assets/legend-gold.mp3",
-  "assets/legend-crack-1.mp3", "assets/legend-crack-2.mp3", "assets/legend-crack-3.mp3"].forEach(fileBuf); }, 1500);
+// 전설 대사를 미리 디코딩 (첫 화면이 뜬 뒤에)
+later(() => fileBuf("assets/legend-voice.mp3"), 1500);
