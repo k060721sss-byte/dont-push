@@ -571,3 +571,31 @@ body:has(#btn.ancient) .housing { background: #2c2822; border-color: #14110e; bo
 .fx-mother { position: fixed; left: 50%; top: 4vh; z-index: 48; font-size: clamp(100px, 22vmin, 150px); line-height: 1; pointer-events: none; filter: drop-shadow(0 0 18px rgba(120,255,180,.8)); }
 .fx-tractor { position: fixed; left: 50%; width: 56vmin; translate: -50% 0; z-index: 47; pointer-events: none; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
   background: linear-gradient(to bottom, rgba(170,255,210,.85), rgba(120,255,190,.25)); }
+
+
+/* =========================================================
+   🌏 신화: 지구 전원 버튼 (js/earth-on.js)
+   ========================================================= */
+.eo-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 46; pointer-events: none; }
+.eo-dark { position: fixed; inset: -2vmax; z-index: 45; pointer-events: none;   /* 버튼만 남기고 전부 어둡게 */
+  background: radial-gradient(circle at calc(var(--x) + 2vmax) calc(var(--y) + 2vmax), rgba(0,0,0,.12) calc(var(--r) * .55), rgba(0,0,0,.45) calc(var(--r) * .97), #000 var(--r)); }
+.eo-lock { position: fixed; z-index: 46; translate: -50% -50%; pointer-events: none; }
+.eo-lock svg { width: 100%; height: 100%; overflow: visible; }
+.eo-lock path { fill: none; stroke: #ff4a2a; stroke-width: 2.5; opacity: .9; stroke-dasharray: 1; transition: stroke-dashoffset .3s ease-in, stroke .1s; }
+.eo-lock rect { fill: #5a1a10; stroke: #ff4a2a; stroke-width: 1.5; transition: transform .16s cubic-bezier(.2,.9,.3,1), fill .1s, stroke .1s, opacity .5s .2s; }
+.eo-lock .open path { stroke: #fff3d6; stroke-dashoffset: 1; }
+.eo-lock .open rect { fill: #fff3d6; stroke: #fff; transform: translateY(-26px); opacity: 0; }
+.eo-meter { position: fixed; left: 50%; bottom: 15vh; translate: -50% 0; z-index: 76; pointer-events: none; color: #fff; font-family: var(--mono); font-weight: 700;
+  font-size: clamp(24px, 7vw, 44px); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 14px rgba(0,0,0,.9), 0 0 3px #000; }
+.eo-meter[hidden] { display: none; }
+.title-card.eo-title { font-size: min(clamp(38px, 12vw, 84px), 11vh); color: #fff6e0; text-shadow: 0 0 26px rgba(255,170,70,.75), 0 0 8px rgba(0,0,0,.9), 0 2px 0 #000; }
+.title-card.eo-line { font-size: clamp(21px, 6vw, 36px); }
+.title-card.eo-end { top: 76%; }
+.title-card.eo-bill { top: 84%; }
+.eo-plain { position: fixed; inset: 0; z-index: 46; pointer-events: none; background: radial-gradient(circle, #ffe2a8, #d8731c 18%, #2a0d04 55%, #000 80%); }
+#btn.eo-on { color: #ffd894; }
+#btn .eo-power { overflow: visible; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+#btn .eo-power path { fill: none; stroke: #fff0cc; stroke-width: 3.2; stroke-linecap: butt; }
+#btn.lit .eo-power { opacity: 1; filter: drop-shadow(0 0 6px #ffc860); }
+#btn.lit { box-shadow: inset 0 -10px 0 var(--red-dark), 0 8px 0 var(--ink), 0 0 60px 18px rgba(255,190,90,.75); }
+@media (max-height: 560px) { .title-card.eo-end { top: 78%; } .title-card.eo-bill { top: 88%; } }
