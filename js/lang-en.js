@@ -249,7 +249,7 @@ Object.assign(EN, {
 
   "…빨려 올라간다": "…being beamed up", "…버튼이 사라졌다": "…the button is gone",
   "👽 별점 4점 \"먹을 만했음\"": "👽 4 stars \"Edible\"",
-  "ㅡ 시간이 멈췄다 ㅡ 이모지를 터뜨려보자": "— time stopped — go pop some emoji", "…다시 흐른다": "…time resumes",
+  "ㅡ 시간이 멈췄다 ㅡ 물건을 터뜨려보자": "— time stopped — go pop something", "…다시 흐른다": "…time resumes",
   "주사위 대결": "Dice Duel", "먼저 2승": "First to 2", "나": "Me", "굴려라!": "Roll!", "🎲 굴리기": "🎲 Roll",
   "무승부 🤝 다시!": "Tie 🤝 Again!", "내가 이겼다! 🏆": "I won! 🏆", "한 판 따냈다 👍": "Took one 👍",
   "버튼: 이게 실력이지 😏": "Button: that's skill 😏", "버튼: 방심했지? 😤": "Button: let your guard down? 😤",

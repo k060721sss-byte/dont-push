@@ -21,12 +21,12 @@ function tappable(el) {
   el.addEventListener("pointerdown", (e) => {
     e.preventDefault(); e.stopPropagation();
     const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const emoji = el.textContent, size = parseFloat(getComputedStyle(el).fontSize) || 30;
+    const emoji = el.innerHTML, size = parseFloat(getComputedStyle(el).fontSize) || 30;
     el.remove();
     snd("bubble", { vol: .5, rate: rand(.9, 1.4) });
     for (let i = 0; i < 6; i++) {
       const p = document.createElement("div");
-      p.textContent = emoji;
+      p.innerHTML = emoji;
       Object.assign(p.style, { position: "fixed", left: x + "px", top: y + "px", fontSize: size * .45 + "px",
         zIndex: 45, pointerEvents: "none", translate: "-50% -50%" });
       document.body.appendChild(p);
@@ -41,7 +41,7 @@ function tappable(el) {
 function emojiRain(emoji, n, life = 5000) {
   for (let i = 0; i < n; i++) {
     const el = document.createElement("div");
-    el.className = "rain"; el.textContent = emoji;
+    el.className = "rain"; putProp(el, emoji);
     el.style.left = rand(0, 100) + "vw";
     el.style.fontSize = rand(22, 46) + "px";
     el.style.animationDuration = rand(1.8, 3.5) + "s";
@@ -183,8 +183,8 @@ function walkAcross(emoji, ms = 2600, dir = 1) {
 function popUp(emoji, n = 8, ms = 1400) {
   for (let i = 0; i < n; i++) {
     const el = document.createElement("div");
-    el.textContent = emoji;
-    Object.assign(el.style, { position: "fixed", bottom: "-60px", left: rand(5, 90) + "vw", zIndex: 40,
+    putProp(el, emoji);
+    Object.assign(el.style, { position: "fixed", bottom: "-60px", left: rand(5, 90) + "vw", zIndex: 47,
       fontSize: rand(30, 52) + "px", pointerEvents: "none" });
     document.body.appendChild(el);
     tappable(el);

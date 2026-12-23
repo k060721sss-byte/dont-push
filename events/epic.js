@@ -26,31 +26,13 @@ addEvents("epic", [
 
   { id: "disco",     emoji: "🪩", name: "디스코 타임",    desc: "5초간 파티 모드",
     detail: "5초간의 디스코. 미러볼이 내려오고, 댄스 플로어가 깜빡이고, 어디선가 누가 춤을 췄다. 짧지만 인생에서 가장 신나는 5초였다고 훗날 회고하게 될 것이다. 춤을 안 췄다면 지금이라도 춰라.",
-    run: () => showRun((k) => {
-      document.body.classList.add("festival"); k.on(() => document.body.classList.remove("festival"));
-      const m = k.snd("disco", { vol: .8 });
-      const spots = k.div("fx-spots"), cols = ["#ff5fa2", "#f6c22b", "#00e5ff", "#b8f27a", "#b36bff"];
-      for (let i = 0; i < 16; i++) { const d = document.createElement("i"), a = i / 16 * 360; d.style.cssText = `--a:${a}deg;--r:${rand(20, 46)}vmax;background:${cols[i % cols.length]};width:${rand(30, 70)}px;height:${rand(30, 70)}px`; spots.appendChild(d); }
-      const floor = k.div("fx-floor");
-      for (let i = 0; i < 24; i++) floor.insertAdjacentHTML("beforeend", `<i style="animation-delay:${(i % 6) * -.17}s;background:${cols[(i * 3) % cols.length]}"></i>`);
-      k.div("fx-dancers", "<i>🕺</i><i>💃</i><i>🪩</i><i>💃</i><i>🕺</i>");
-      const ball = k.div("fx-ball", "<span>🪩</span>");
-      k.anim(ball, [{ translate: "-50% -46vh" }, { translate: "-50% 0" }], { duration: 700, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "forwards" });
-      let c = 0; k.every(250, () => ledsAll(cols[c++ % cols.length])); k.on(() => { ledsOff(); ledsShow(false); });
-      k.anim(btn, [{ scale: "1", rotate: "-5deg" }, { scale: "1.1", rotate: "5deg" }, { scale: "1", rotate: "-5deg" }], { duration: 500, iterations: 11 });
-      emojiRain("🪩", 8);
-      k.at(4800, () => { m.stop(500); k.anim(ball, [{ translate: "-50% 0" }, { translate: "-50% -46vh" }], { duration: 600, easing: "ease-in", fill: "forwards" }); });
-      k.at(5500, k.end);
-    }) },
+    run: () => showRun(discoShow) },   // js/shows-props.js
 
   // ---- 3차 추가 (이벤트 100종) ----
   { id: "concert", emoji: "🎤", name: "단독 콘서트",    desc: "관객이 열광한다",
     detail: "버튼의 단독 콘서트가 열렸다. 관객은 당신 한 명. 하지만 응원봉은 만 개 규모였다. 노래 제목은 '누르지 마시오(그래도 누르는 당신에게)'. 앵콜 요청은 버튼을 한 번 더 누르면 된다.",
     run: () => showRun((k) => {
-      fxSpot(k, { dark: .8 });
-      fxCones(k, { n: 2, color: "255,230,160" });
-      const crowd = k.div("fx-crowd");
-      for (let i = 0; i < 18; i++) crowd.insertAdjacentHTML("beforeend", `<i style="--d:${(i * .13 % 1).toFixed(2)}s;--h:${(i * 47) % 360};left:${i / 18 * 100 + 1}%"></i>`);
+      concertStage(k);   // 조명·마이크·관객 (js/shows-props.js)
       btnFace(k, "happy");
       const sing = (on) => btn.classList.toggle("talking", on);
       // 박자: 쿵-짝
@@ -58,26 +40,17 @@ addEvents("epic", [
       k.at(700, () => { sing(true); fxLyric(k, "누르~ 지~ 마~ 시오~", 2300); melody([[523, .25], [587, .25], [659, .25], [784, .6], [0, .08], [659, .22], [587, .22], [523, .45]], { type: "triangle", vol: .11 }); });
       k.at(3200, () => { sing(false); snd("cheer", { vol: .5 }); });
       k.at(3300, () => { sing(true); fxLyric(k, "그래도 누를~ 거잖아~", 2000); melody([[784, .25], [659, .25], [587, .25], [523, .4], [659, .25], [784, .6]], { type: "triangle", vol: .11 }); });
-      k.at(5500, () => { sing(false); revealNow(); stamp("앵콜!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .8 }); popUp("🙌", 14, 2000); [0, 250, 500, 750].forEach((d) => snd("clap", { at: d, vol: .5 })); });
+      k.at(5500, () => { sing(false); revealNow(); stamp("앵콜!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .8 }); paperPop(); [0, 250, 500, 750].forEach((d) => snd("clap", { at: d, vol: .5 })); });
       k.at(7000, k.end);
     }) },
 
   { id: "rainbow", emoji: "🌈", name: "무지개",         desc: "화면 가득 무지개",
     detail: "무지개가 떴다. 무지개 끝에는 보물이 있다고 한다. 확인해보니 끝에는 이 버튼이 있었다. 즉, 보물은 버튼이다. 지나가던 유니콘이 증인이다.",
     run: () => showRun((k) => {
-      k.add(veil("linear-gradient(rgba(150,215,255,.5), rgba(255,244,200,.4))", 4800, 33));
-      const bow = k.div("fx-rainbow");
-      k.anim(bow, [{ clipPath: "inset(0 100% 50% 0)" }, { clipPath: "inset(0 0 50% 0)" }], { duration: 1500, delay: 150, easing: "ease-out", fill: "forwards" });
+      rainbowStage(k);   // 하늘·구름·무지개·버튼 유니콘 (js/shows-props.js)
       [523, 587, 659, 784, 880, 1047, 1175].forEach((f, i) => tone(f, .55, { type: "sine", vol: .07, at: .15 + i * .2 }));     // 도레미솔라시도 한 칸씩
       snd("glint", { at: 300, vol: .7 }); snd("glint", { at: 1400, vol: .5, rate: 1.3 });
-      k.div("fx-cloud l", "☁️"); k.div("fx-cloud r", "☁️");
-      const rs = Math.min(innerWidth * 1.5, innerHeight * 1.7), cx = innerWidth / 2;
-      for (let i = 0; i <= 11; i++) {                                                       // 무지개 위에 반짝이
-        const a = Math.PI + i / 11 * Math.PI, R = rs * .35;
-        const s = k.div("fx-spark", "✨", { left: cx + R * Math.cos(a) + "px", top: innerHeight + R * Math.sin(a) + "px" });
-        s.style.animationDelay = 150 + i / 11 * 1500 + "ms";
-      }
-      k.add(flyBy("🦄", 3000, { y: 56, size: 72, delay: 1300 }));
+      k.at(1600, () => { for (let i = 0; i < 9; i++) snd("knock", { at: i * 300, vol: .22, rate: 1.5 + (i % 2) * .2 }); });     // 다그닥
       k.at(1900, () => { revealNow(); stamp("에픽!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .35 }); });
       k.at(3100, () => setHint("무지개 끝엔… 역시 버튼이 있었다"));
       k.at(4900, k.end);
@@ -126,21 +99,18 @@ addEvents("epic", [
   { id: "birthday", emoji: "🎂", name: "버튼 생일",     desc: "생일 축하합니다~",
     detail: "오늘은 버튼의 생일이다. 불이 꺼지고, 케이크가 올라오고, 노래가 불렸다. 매번 이 이벤트가 나올 때마다 생일이다. 1년에 수백 번 생일을 맞는 버튼, 나이를 세는 건 포기했다. 촛불은 당신이 껐다(내가 껐다).",
     run: () => showRun((k) => {
-      const dark = fxDim(k, .82, { color: "14,6,2" });
-      const glow = k.div("fx-glow");
-      const cake = k.div("fx-cake", "🎂");
-      k.anim(cake, [{ translate: "-50% 60vh", scale: ".6" }, { translate: "-50% 0", scale: "1" }], { duration: 800, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "forwards" });
+      birthdayStage(k, 5.1, 5.9); btnFace(k, "happy");   // 케이크·촛불 (js/shows-props.js)
       snd("appear", { vol: .6 });
       const s = .8, N = (a) => a.map(([f, d]) => [f, d * s]);
       k.at(900, () => {
         melody(N([[392, .2], [392, .12], [440, .4], [392, .4], [523, .4], [494, .8], [0, .15], [392, .2], [392, .12], [440, .4], [392, .4], [587, .4], [523, .9]]), { type: "triangle", vol: .12 });
-        fxLyric(k, "생일 축하합니다~", 1900, "56vh");
-        k.at(2000, () => fxLyric(k, "생일 축하합니다~", 2000, "56vh"));
+        fxLyric(k, "생일 축하합니다~", 1900, "67vh");
+        k.at(2000, () => fxLyric(k, "생일 축하합니다~", 2000, "67vh"));
       });
-      k.at(5100, () => { noiseF(.7, { type: "bandpass", freq: 900, to: 400, vol: .28 }); glow.style.opacity = 0; cake.classList.add("out"); k.div("fx-smoke", "💨"); });   // 후~
+      k.at(5100, () => { noiseF(.7, { type: "bandpass", freq: 900, to: 400, vol: .28 }); });   // 후~
       k.at(5900, () => {
-        dark.off(); snd("popper", { vol: .8 }); snd("cheer", { vol: .6 });
-        fireworks(2, ["#ff5fa2", "#f6c22b", "#ffffff"]); popUp("🎈", 8, 2000); setHint("소원 빌었어?");
+        snd("popper", { vol: .8 }); snd("cheer", { vol: .6 });
+        fireworks(2, ["#ff5fa2", "#f6c22b", "#ffffff"]); popUp(prop("balloon"), 9, 2000); paperPop(60); setHint("소원 빌었어?");
       });
       k.at(7200, k.end);
     }) },
@@ -151,15 +121,12 @@ addEvents("epic", [
       btnFace(k, "rich");
       const hud = k.div("fx-cash", CUR + " 0"), goal = Math.floor(rand(3, 9.9) * 1e9), t0 = performance.now();
       k.every(50, () => { const p = Math.min(1, (performance.now() - t0) / 3600); hud.textContent = CUR + " " + Math.floor(goal * p * p).toLocaleString(); });
-      emojiRain("💸", 30, 5000); emojiRain("💵", 16, 5000); k.at(600, () => emojiRain("🪙", 24, 4600));
-      const pile = k.div("fx-pile");
-      k.anim(pile, [{ scale: "1 0" }, { scale: "1 1" }], { duration: 3600, easing: "ease-out", fill: "forwards" });
+      moneyStage(k);   // 지폐·동전·금더미 (js/shows-props.js)
       for (let i = 0; i < 18; i++) snd("coin", { at: 200 + i * 180, vol: .35, rate: rand(.9, 1.4) });
       k.anim(btn, [{ rotate: "-6deg" }, { rotate: "6deg" }, { rotate: "-6deg" }], { duration: 260, iterations: 14 });
       k.at(3700, () => {
         hud.classList.add("done"); revealNow(); stamp("돈벼락!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .5 });
         tone(1568, .5, { type: "triangle", vol: .12 }); tone(2093, .8, { type: "triangle", vol: .1, at: .12 });   // 짤랑!
-        k.anim(pile, [{ scale: "1 1" }, { scale: "1 1.12" }, { scale: "1 1" }], { duration: 300 });
       });
       k.at(5600, k.end);
     }) },
@@ -171,12 +138,9 @@ addEvents("epic", [
   { id: "timewarp", emoji: "⏳", name: "시간 역행",     desc: "과거로 돌아간다",
     detail: "시간이 거꾸로 흘렀다. 시계가 미친 듯이 반대로 돌고, 세상은 옛날 비디오테이프처럼 지지직거렸다. 하지만 버튼 누른 횟수는 돌아가지 않았다. 과거는 바꿀 수 있어도 기록은 못 바꾼다.",
     run: () => showRun((k) => {
-      screenFilterFor("sepia(.9) contrast(1.1)", 3200);
+      screenFilterFor("sepia(.35) contrast(1.06)", 3200);
       k.div("fx-vhs"); k.div("fx-rew", "◀◀ REW");
-      const clock = k.div("fx-clock", `<i class="h"></i><i class="m"></i>`);
-      k.anim(clock, [{ scale: ".3", opacity: 0 }, { scale: "1", opacity: 1 }], { duration: 400, easing: "ease-out", fill: "forwards" });
-      k.anim(clock.querySelector(".m"), [{ rotate: "0deg" }, { rotate: "-1800deg" }], { duration: 2800, easing: "cubic-bezier(.3,0,.6,1)", fill: "forwards" });
-      k.anim(clock.querySelector(".h"), [{ rotate: "0deg" }, { rotate: "-150deg" }], { duration: 2800, easing: "cubic-bezier(.3,0,.6,1)", fill: "forwards" });
+      rewindStage(k);   // 해·달·회중시계 (js/shows-props.js)
       noiseF(2.8, { type: "bandpass", freq: 3200, to: 500, vol: .22 }); tone(800, 1.4, { type: "sine", vol: .06, slide: .25 }); tone(500, 2.4, { type: "sawtooth", vol: .025, slide: .2 });
       for (let i = 0; i < 22; i++) tone(1400, .025, { vol: .05, at: i * .12 - i * i * .0018 });                 // 똑딱 소리가 점점 빨라짐
       let n = save.count; const digits = $("#digits");
@@ -192,16 +156,13 @@ addEvents("epic", [
     run: () => showRun((k) => {
       btnFace(k, "happy");
       k.div("fx-carpet");
-      const hornL = k.div("fx-horn l", "🎺"), hornR = k.div("fx-horn r", "🎺");
-      [hornL, hornR].forEach((h) => k.anim(h, [{ translate: "0 120px" }, { translate: "0 0" }], { duration: 400, easing: "cubic-bezier(.2,1.4,.4,1)", fill: "both" }));
-      const toot = (at) => k.at(at, () => { [hornL, hornR].forEach((h) => h.animate([{ scale: "1" }, { scale: "1.25" }, { scale: "1" }], { duration: 220 })); popUp("🎵", 4, 1400); });
-      [500, 700, 900, 1100].forEach(toot);
+      fanfareStage(k, [.5, .7, .9, 1.1, 1.9]);   // 조명·나팔수 (js/shows-props.js)
+      [500, 900, 1900].forEach((at) => k.at(at, () => popUp(prop("note"), 4, 1400)));
       k.at(500, () => { melody([[523, .12], [523, .12], [523, .12], [659, .45], [0, .05], [587, .12], [659, .12], [784, .7]], { type: "sawtooth", vol: .06 }); melody([[262, .12], [262, .12], [262, .12], [330, .45], [0, .05], [294, .12], [330, .12], [392, .7]], { type: "square", vol: .04 }); });
       k.at(1900, () => { chord([523, 659, 784, 1047], 1.5, { type: "sawtooth", vol: .035, hold: true }); chord([262, 392], 1.5, { type: "square", vol: .04, hold: true });
         revealNow(); stamp("브라보!", "var(--epic)", true); snd("stamp"); snd("cheer", { vol: .7 });
-        for (const [ang, ox] of [[60, 0], [120, 1]]) if (window.confetti) confetti({ particleCount: PHONE ? 50 : 100, angle: ang, spread: 70, startVelocity: 55, origin: { x: ox, y: 1 }, colors: ["#7a2fd0", "#f6c22b", "#ffffff", "#e03a1e"], scalar: 1.1 }); else burst(ox * innerWidth, innerHeight, ["#7a2fd0", "#f6c22b", "#ffffff"], 90, [4, 12]);
-        toot(0); });
-      k.at(2500, () => { const [x, y] = btnCenter(), r = btn.getBoundingClientRect(); const c = k.div("fx-crown", "👑", { left: x + "px", top: r.top + "px" });   // 왕관이 머리에 쏙
+        paperPop(100); });
+      k.at(2500, () => { const [x, y] = btnCenter(), r = btn.getBoundingClientRect(); const c = k.div("fx-crown", prop("crown"), { left: x + "px", top: r.top + "px" });   // 왕관이 머리에 쏙
         k.anim(c, [{ translate: "-50% -70vh", rotate: "-30deg" }, { translate: "-50% -58%", rotate: "8deg", offset: .75 }, { translate: "-50% -65%", rotate: "0deg" }], { duration: 700, easing: "cubic-bezier(.3,1.3,.5,1)", fill: "forwards" }); snd("glint", { at: 600, vol: .6 }); });
       k.at(3000, () => { fireworks(3, ["#7a2fd0", "#f6c22b", "#ffffff"]); });
       k.at(5600, k.end);
