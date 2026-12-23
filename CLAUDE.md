@@ -34,6 +34,8 @@
 | | 공용 셰이더 조각도 여기: `SH_COMMON`(화면 그림·패널 자리·조명), `SH_BUTTON3`(3D 버튼, `#define HORNS`면 보스 모습), 자리 값 `shPlace()`, 자막 `shCap()` |
 | `js/shows-epic.js` | 에픽 유성우 `meteorShow`, 우주 유영 `spaceShow`, 공룡 등장 `dinoShow` |
 | `js/shows-unique.js` | 유니크 외계인 침공 `invasionShow`, 화면 깨짐 `glassShow`, 보스전 `bossShow` |
+| `js/props.js` | 이모지 대신 쓰는 직접 그린 소품 `prop("apple")`(목록 `PROP_SVG`), 2D 캔버스 무대 `fxStage(k, z, 그리기)`, 조명 `litRoom`·`pool`·`beam`·`glow`, 꼬마 버튼 `buttonGuy` |
+| `js/shows-props.js` | 그 소품으로 꾸민 무대: 디스코·콘서트·무지개·생일·돈벼락·시간 역행·팡파레, 버튼 복제 탁자·시간 정지·중력·퀴즈쇼·3D 주사위. 진행(점수·클릭)은 `events/*.js`에 있음 |
 | `js/main.js` | 저장(`save`), 뽑기(`rollGrade`), 버튼 누르기 흐름, 결과 줄, 마일스톤, 도감 |
 | `js/board.js` | 랭킹판 (Supabase): 닉네임·누른 횟수·도감 수 올리기, 순위, 다른 기기에서 이어하기 링크 |
 | `js/share.js` | 도감 자랑 카드: 도감 현황을 이미지로 그려 공유(폰)·저장(PC) |
@@ -41,7 +43,7 @@
 | `assets/` | 사진·음원 파일 (`assets/sfx/` = Earshot 효과음) |
 
 스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님). 파일끼리 전역 이름을 같이 쓴다.
-- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `shows-epic` → `shows-unique` → `main` → `board` → `share` → `achievements`.
+- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `shows-epic` → `shows-unique` → `props` → `shows-props` → `main` → `board` → `share` → `achievements`.
   파일을 읽는 순간 바로 실행되는 코드(맨 바깥 줄)는 **앞에서 불러온 파일**의 것만 쓸 수 있다. 함수 안에서는 어느 파일 것이든 써도 된다.
 - 같은 이름을 두 파일에서 `const`/`let`/`function`으로 만들면 사이트 전체가 멈춘다. 새 이름을 만들기 전에 검색할 것.
 - `index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.
@@ -68,6 +70,7 @@
 - `prep: () => ...`: 룰렛이 돌기 시작할 때 미리 부르는 준비 함수 (예: `events/legend.js`가 소리·셰이더를 미리 준비).
 - `disguise: { grade: "rare", wait: 1100 }`: 룰렛을 다른 등급처럼 돌려 속이고, 결과 공개는 `run`이 직접 한다 (예: `events/unique.js`의 `peek`).
 - 새 등급 파일을 만들면 `index.html` 아래 `<script>` 목록(이벤트 파일들 사이)에도 추가하고 `?v=`를 올릴 것.
+- 에픽·유니크의 소품은 이모지 대신 `prop()`으로 그린 그림을 쓸 것. `emojiRain`·`popUp`에도 `prop("이름")`을 넣을 수 있다.
 - 이벤트 전용 CSS는 `css/effects.css`에, 여러 이벤트가 쓸 효과 함수는 `js/tools.js`에 둔다.
 
 ## 효과음

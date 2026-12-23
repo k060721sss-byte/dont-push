@@ -17,13 +17,15 @@ addEvents("unique", [
       }
       while (spots.length < N + 1) spots.push({ x: rand(60, W - 60), y: rand(130, H - 60) });
       // 가짜: 진짜 버튼을 그대로 복사한 모양 (진짜와 똑같이 작아짐)
-      const items = [{ el: btn, real: true, pos: { x: cx, y: cy }, tr: (p) => `${p.x - cx}px ${p.y - cy - 8}px` }];
-      for (let i = 0; i < N; i++) {
+      const items = [];
+      for (let i = 0; i <= N; i++) {
         const c = btn.cloneNode(true); c.removeAttribute("class"); c.removeAttribute("style");
-        Object.assign(c.style, { position: "fixed", left: "0", top: "0", margin: "0", zIndex: 35, scale: S, translate: `${cx - size / 2}px ${cy - size / 2}px` });
+        Object.assign(c.style, { position: "fixed", left: "0", top: "0", margin: "0", zIndex: 35, scale: i ? S : 1, translate: `${cx - size / 2}px ${cy - size / 2}px` });
         k.add(c);
-        items.push({ el: c, real: false, pos: { x: cx, y: cy }, tr: (p) => `${p.x - size / 2}px ${p.y - size / 2}px` });
+        items.push({ el: c, real: !i, pos: { x: cx, y: cy }, tr: (p) => `${p.x - size / 2}px ${p.y - size / 2}px` });
       }
+      btn.style.visibility = "hidden"; k.on(() => { btn.style.visibility = ""; });
+      const table = tableStage(k, items);   // 초록 탁자·그림자 (js/shows-props.js)
       const move = (it, p, ms, arc = 0, ease = "ease-in-out", delay = 0) => {
         const from = it.pos; it.pos = p;
         const kf = [{ translate: it.tr(from) }];
@@ -31,7 +33,7 @@ addEvents("unique", [
         kf.push({ translate: it.tr(p) });
         return k.anim(it.el, kf, { duration: ms, delay, easing: ease, fill: "both" });
       };
-      k.anim(btn, [{ scale: "1" }, { scale: String(S) }], { duration: 350, easing: "ease-out", fill: "forwards" });
+      k.anim(items[0].el, [{ scale: "1" }, { scale: String(S) }], { duration: 350, easing: "ease-out", fill: "forwards" });
       // 1막: 펑! 사방으로 흩어짐
       const order = items.map((_, i) => i).sort(() => Math.random() - .5);
       items.forEach((it, i) => { move(it, spots[order[i]], 700, 0, "cubic-bezier(.2,1.5,.4,1)", i * 35); snd("appear", { at: i * 70, vol: .5, rate: rand(.9, 1.25) }); });
@@ -51,8 +53,8 @@ addEvents("unique", [
       let over = false, left = 5;
       const real = items[0], fakes = items.slice(1);
       const restore = () => {                     // 진짜가 제자리로 돌아오고 가짜는 사라짐
-        const p = real.pos;
-        k.anim(btn, [{ translate: real.tr(p), scale: String(S) }, { translate: "0 -8px", scale: "1" }], { duration: 500, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "forwards" });
+        const p = real.pos; table.out = table.t + .25;
+        k.anim(real.el, [{ translate: real.tr(p), scale: String(S) }, { translate: real.tr({ x: cx, y: cy }), scale: "1" }], { duration: 500, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "forwards" });
         fakes.forEach((f) => { if (f.el.isConnected) { const r = f.el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["#e03a1e", "#ffffff", "#1a1a1a"], 8, [2, 6], 4, [20, 40]); f.el.remove(); } });
         k.at(900, k.end);
       };
@@ -63,7 +65,7 @@ addEvents("unique", [
       };
       k.at(t + 200, () => {
         setHint(trf("진짜 버튼을 눌러라! ({n})", { n: left })); snd("glint", { vol: .5 });
-        btn.addEventListener("click", onReal); k.on(() => btn.removeEventListener("click", onReal));
+        real.el.onclick = onReal;
         fakes.forEach((f) => {
           f.el.onclick = () => {
             if (over || !f.el.isConnected) return;
@@ -76,8 +78,7 @@ addEvents("unique", [
           if (over) return;
           if (--left > 0) return setHint(trf("진짜 버튼을 눌러라! ({n})", { n: left }));
           over = true; clearInterval(tm);
-          setHint("…여기였는데 😜"); btn.classList.add("glow"); btn.style.setProperty("--gc", "var(--unique)");
-          k.on(() => btn.classList.remove("glow"));
+          setHint("…여기였는데 😜"); real.el.classList.add("glow"); real.el.style.setProperty("--gc", "var(--unique)");
           const [x, y] = [real.pos.x, real.pos.y]; fxRing(k, x, y, "#e0661b", 900); snd("pfft", { vol: .6 }); snd("glint", { vol: .7 });
           k.at(900, restore);
         });
@@ -95,13 +96,14 @@ addEvents("unique", [
       const tops = [...document.querySelectorAll("#topbar > *")].map((el) => ({ el, r: el.getBoundingClientRect() }));
       const fl = tops.map(({ r }) => ({ x: rand(-16, 16), y: rand(-70, -35), rot: rand(-10, 10) }));
       const junk = [];
+      gravityStage(k, .8, 3, 3.5);   // 떠오르는 빛·먼지 (js/shows-props.js)
       // 1막: 둥둥 — 모든 게 떠오름
       k.at(800, () => {
         setHint("…몸이 가벼워진다"); tone(180, 1.6, { type: "sine", vol: .06, slide: 3.5 }); noiseF(1.6, { type: "bandpass", freq: 300, to: 1400, vol: .1 });
         k.anim(panel, [{ translate: "0 0", rotate: "0deg" }, { translate: "6px -46px", rotate: "-5deg" }], { duration: 1500, easing: "ease-out", fill: "forwards" });
         tops.forEach(({ el }, i) => k.anim(el, [{ translate: "0 0", rotate: "0deg" }, { translate: `${fl[i].x}px ${fl[i].y}px`, rotate: fl[i].rot + "deg" }], { duration: 1500, easing: "ease-out", fill: "forwards" }));
         for (let i = 0; i < 11; i++) {
-          const up = rand(.28, .85) * H, el = k.div("fx-junk", pick(["🍎", "⚽", "✏️", "🪑", "🧦", "🍕", "📎", "🧸", "🔑", "🍌"]), { left: rand(4, 92) + "vw" });
+          const up = rand(.28, .85) * H, el = k.div("fx-junk", prop(["apple", "ball", "pencil", "mug", "sock", "book", "key", "donut"][i % 8]), { left: rand(4, 92) + "vw" });
           k.anim(el, [{ translate: "0 0", rotate: "0deg" }, { translate: `${rand(-40, 40)}px ${-up}px`, rotate: rand(-200, 200) + "deg" }], { duration: rand(1500, 2400), delay: i * 90, easing: "ease-out", fill: "forwards" });
           junk.push({ el, up });
         }
@@ -199,7 +201,6 @@ addEvents("unique", [
     detail: "버튼이 퀴즈쇼를 열었다. 조명이 켜지고, 제한시간이 흐르고, 점수가 매겨졌다. 정답을 맞혔든 틀렸든, 버튼과 지적인 대화를 나눈 최초의 인류가 당신이다. 노벨상 위원회의 연락을 기다려라.",
     run: () => showRun((k) => {
       stamp("유니크", "var(--unique)"); snd("stamp");
-      fxDim(k, .7, { color: "12,4,36" }); fxCones(k, { n: 2, color: "190,160,255" });
       const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
       const n0 = save.count, nums = shuffle([n0, n0 + 7, n0 + 13]);
       const pool = [
@@ -215,9 +216,10 @@ addEvents("unique", [
       ];
       const qs = shuffle(pool).slice(0, 3);
       const pb = popBox(""); k.on(pb.close);
+      const show = quizStage(k, pb.box);   // 막·조명·전구 (js/shows-props.js)
       let idx = 0, score = 0, timer;
       const ask = () => {
-        const q = qs[idx];
+        const q = qs[idx]; show.mood = "";
         pb.box.innerHTML = `<h4>❓ Q${idx + 1} / 3</h4><div class="qq">${tr(q.q)}</div><div class="qbar"><i></i></div><div class="opts">${q.a.map((t, i) => `<button data-i="${i}">${tr(t)}</button>`).join("")}</div>`;
         const bar = pb.box.querySelector(".qbar i"); bar.style.transition = "width 5s linear";
         requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = "0%"; }));
@@ -227,7 +229,7 @@ addEvents("unique", [
       };
       const answer = (i) => {
         clearTimeout(timer);
-        const q = qs[idx], good = i === q.ok;
+        const q = qs[idx], good = i === q.ok; show.mood = good ? "ok" : "no";
         pb.box.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === q.ok) b.classList.add("ok"); else if (j === i) b.classList.add("no"); });
         pb.box.querySelector(".qbar i").style.transition = "none";
         if (good) { score++; tone(1318, .12, { type: "triangle", vol: .1 }); tone(1760, .25, { type: "triangle", vol: .1, at: .1 }); snd("cheer", { vol: .3 }); const r = pb.box.getBoundingClientRect(); fxFloat(k, "정답!", r.left + r.width / 2, r.top, { color: "#7dff9a", size: 30 }); }
@@ -237,6 +239,7 @@ addEvents("unique", [
       const result = () => {
         const v = tr(["…찍은 거지? 😤", "버튼이 실망했다 😞", "아쉽다! 다음엔 만점 😮", "만점!! 버튼 박사 🏆"][score]);
         pb.box.innerHTML = `<h4>${score} / 3</h4><div class="qq">${v}</div>`;
+        show.mood = score === 3 ? "ok" : ""; k.at(1750, () => { show.out = show.t; });
         if (score === 3) { stamp("만점!", "var(--unique)"); snd("stamp"); fireworks(3, ["#e0661b", "#f6c22b", "#ffffff"]); snd("cheer", { vol: .7 }); }
         else if (score === 0) { snd("deflate", { vol: .6 }); }
         k.at(2200, k.end);
@@ -253,10 +256,10 @@ addEvents("unique", [
     prep: () => invasionPrep(), run: () => showRun(invasionShow) },   // js/shows-unique.js
 
   { id: "timestop", emoji: "⏸️", name: "시간 정지",      desc: "떨어지던 것들이 공중에서 멈췄다",
-    detail: "시간이 멈췄다. 떨어지던 이모지들이 공중에 그대로 떠 있었다. 이 3초 동안 전 세계 사람들은 움직이지 않았다. 당신만 빼고. 그런데 그 시간에 한 일이 이모지 터뜨리기였다. 시간이 다시 흐르자 이모지들은 아무 일 없었다는 듯 떨어졌다.",
+    detail: "시간이 멈췄다. 떨어지던 물건들이 공중에 그대로 떠 있었다. 이 3초 동안 전 세계 사람들은 움직이지 않았다. 당신만 빼고. 그런데 그 시간에 한 일이 도넛 터뜨리기였다. 시간이 다시 흐르자 물건들은 아무 일 없었다는 듯 떨어졌다.",
     run: () => showRun((k) => {
       stamp("유니크", "var(--unique)"); snd("stamp");
-      emojiRain(pick(["🍎", "⚽", "🎈", "🍩", "🍪"]), 38, 9000);
+      emojiRain(["apple", "ball", "donut", "cookie", "mug", "key", "sock"].map(prop), 38, 9000);
       for (let i = 0; i < 8; i++) { tone(1300, .03, { vol: .06, at: i * .125 }); tone(950, .03, { vol: .05, at: i * .125 + .0625 }); }      // 똑딱똑딱
       const rain = () => [...document.querySelectorAll(".rain")];
       k.on(() => { rain().forEach((el) => { el.style.animationPlayState = ""; el.remove(); }); });
@@ -265,8 +268,8 @@ addEvents("unique", [
         rain().forEach((el) => { el.style.animationPlayState = "paused"; });
         const f = k.div("inv-flash"); f.style.display = "block"; k.at(150, () => f.remove());
         const [x, y] = btnCenter(); fxRing(k, x, y, "#ffffff", 900); fxRing(k, x, y, "#9ad7ff", 1200);
-        screenFilterFor("grayscale(1) contrast(1.15)", 3000);
-        k.div("pause-icon", "⏸"); setHint("ㅡ 시간이 멈췄다 ㅡ 이모지를 터뜨려보자");
+        screenFilterFor("saturate(.7) contrast(1.06)", 3000);
+        frozenStage(k, 3); k.div("pause-icon", "<i></i><i></i>"); setHint("ㅡ 시간이 멈췄다 ㅡ 물건을 터뜨려보자");
       });
       k.at(4100, () => {                                                                   // 다시 흐른다
         const f = k.div("inv-flash"); f.style.display = "block"; k.at(120, () => f.remove());
@@ -282,28 +285,26 @@ addEvents("unique", [
     detail: "버튼과 주사위 3판 2선승 대결을 했다. 이기면 버튼이 판을 엎고, 지면 버튼이 춤을 춘다. 어느 쪽이든 버튼은 기뻐했다. 그동안 버튼과 놀아준 사람이 없었기 때문이다.",
     run: () => showRun((k) => {
       stamp("유니크", "var(--unique)"); snd("stamp");
-      const PAT = [[], [5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
-      const face = (el, n) => { el.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${PAT[n].includes(i + 1) ? "on" : ""}"></i>`).join(""); };
       const pb = popBox(`<h4>🎲 ${tr("주사위 대결")} <small>${tr("먼저 2승")}</small></h4>
         <div class="score"><span>${tr("나")} <b class="s-me">0</b></span><span><b class="s-bt">0</b> ${tr("버튼")}</span></div>
         <div class="dice2"><div class="die me"></div><div class="vs">VS</div><div class="die bt"></div></div>
         <div class="res">${tr("굴려라!")}</div><div class="opts"><button class="roll">${tr("🎲 굴리기")}</button></div>`);
       k.on(pb.close);
       const q = (s) => pb.box.querySelector(s), dMe = q(".me"), dBt = q(".bt"), res = q(".res"), rollBtn = q(".roll");
-      face(dMe, 1); face(dBt, 1);
+      gambleStage(k, pb.box); makeDie(dMe); makeDie(dBt);   // 3D 주사위 (js/shows-props.js)
       let me = 0, bt = 0, rolling = false, over = false, idle;
       const roll = () => {
         if (rolling || over) return; rolling = true; clearTimeout(idle);
         res.textContent = "…"; rollBtn.disabled = true; dMe.classList.add("rolling"); dBt.classList.add("rolling");
-        let n = 0;
+        const a = 1 + Math.floor(rand(0, 6)), b = 1 + Math.floor(rand(0, 6)); let n = 0;
+        setDie(dMe, a, 3, 1250); setDie(dBt, b, 3, 1250);
         const t = k.every(80, () => {
-          face(dMe, 1 + Math.floor(rand(0, 6))); face(dBt, 1 + Math.floor(rand(0, 6))); sfx.tick(n / 14); if (n % 4 === 0) snd("knock", { vol: .25, rate: rand(1, 1.6) });
-          if (++n > 14) { clearInterval(t); settle(); }
+          sfx.tick(n / 14); if (n % 4 === 0) snd("knock", { vol: .25, rate: rand(1, 1.6) });
+          if (++n > 14) { clearInterval(t); settle(a, b); }
         });
       };
-      const settle = () => {
-        const a = 1 + Math.floor(rand(0, 6)), b = 1 + Math.floor(rand(0, 6));
-        face(dMe, a); face(dBt, b); dMe.classList.remove("rolling"); dBt.classList.remove("rolling"); snd("thud", { vol: .4 });
+      const settle = (a, b) => {
+        dMe.classList.remove("rolling"); dBt.classList.remove("rolling"); snd("thud", { vol: .4 });
         [dMe, dBt].forEach((d) => d.animate([{ scale: "1.25" }, { scale: "1" }], { duration: 220, easing: "ease-out" }));
         if (a === b) { res.textContent = tr("무승부 🤝 다시!"); snd("appear", { vol: .5 }); }
         else if (a > b) { me++; q(".s-me").textContent = me; res.textContent = tr(pick(["내가 이겼다! 🏆", "한 판 따냈다 👍"])); snd("cheer", { vol: .4 }); }
@@ -319,7 +320,7 @@ addEvents("unique", [
           k.at(700, () => {
             snd("thud", { vol: 1 }); noise(.4, { vol: .4, hp: 600 }); shake(); stamp("엎었다!", "var(--unique)", true); buzz([200]);
             k.anim(pb.box, [{ rotate: "0deg", translate: "0 0" }, { rotate: "-14deg", translate: "-20px -50px", offset: .25 }, { rotate: "80deg", translate: "60px 110vh" }], { duration: 1000, easing: "ease-in", fill: "forwards" });
-            popUp("🎲", 10, 1800);
+            popUp(prop("die"), 10, 1800);
           });
           k.at(2400, k.end);
         } else {
