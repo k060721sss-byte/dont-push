@@ -8,7 +8,7 @@
    disco.mp3만 earshot으로 만든 드럼·베이스 조각을 120bpm으로 이어 붙인 것.
 
    file://로 열어도 되도록 fetch 대신 <audio>로 재생한다.
-   전설 등급 연출은 건드리지 않는다 (main.js의 합성음 그대로).
+   전설 연출 소리는 assets/sfx/myth/legend_gold.mp3 · legend_hand.mp3 (tools/legend-sound.py로 만듦).
    ========================================================= */
 const SFX_FILES = [
   "appear", "babble", "beep", "bg", "bubble", "cheer", "clap", "coin", "creak", "crickets",
@@ -103,7 +103,7 @@ function mythLoad() {
   }
 }
 
-/* ---- 등급 공개음·신화 연출음을 파일로 교체 (전설은 원래 합성음 유지) ---- */
+/* ---- 등급 공개음·신화 연출음을 파일로 교체 (전설 공개음은 합성음 유지) ---- */
 const GRADE_SND = { common: "g_common", uncommon: "g_uncommon", rare: "g_rare", epic: "g_epic", unique: "g_unique", mythic: "g_mythic" };
 const synthGrade = sfx.grade;
 sfx.grade = (g) => (GRADE_SND[g] ? snd(GRADE_SND[g], { vol: g === "common" ? .5 : .6 }) : synthGrade(g));

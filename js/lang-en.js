@@ -256,14 +256,15 @@ Object.assign(EN, {
   "🎲 다음 판": "🎲 Next round", "…버튼: 이건 무효야!!": "…Button: this doesn't count!!", "버튼 승리! 💃": "Button wins! 💃",
 
   // 전설·신화 연출
-  "깨어<br>났다": "IT<br>WAKES", "최초의 버튼": "The First Button", "…네가 나를 깨웠구나": "…you woke me.",
-  "…땅이 울린다": "…the ground trembles", "…누군가 보고 있다": "…someone is watching",
+  "최초의 버튼": "The First Button", "…네가 나를 깨웠구나": "…you woke me.",
   "> 비정상 입력 감지": "> Abnormal input detected", "> 누른 횟수: {n}": "> Presses: {n}", "> 원인 추적 중… ██████████ 100%": "> Tracing cause… ██████████ 100%",
   "> 경고: 버튼이 현실 밖으로 나가려 합니다": "> WARNING: button is trying to leave reality", "> reality.exe 응답 없음": "> reality.exe not responding",
   "태초에,": "In the beginning,", "버튼이 있었다": "there was a button",
-  "화면 너머에서 무언가 다가온다": "Something approaches from beyond the screen",
-  "화면 밖에서 누군가 버튼을 눌렀다": "Someone outside the screen pressed the button",
-  "누가 눌렀냐고?": "Who pressed it?", "당신이다.": "You did.",
+  // 전설 20초 연출 (황금 버튼 · 화면 밖의 손가락)
+  "3억 년 동안 아무도": "For 300 million years", "깨우지 않은 것이 있다": "no one dared to wake it", "5분만 더 잘게": "five more minutes",
+  "화면 앞에": "Someone is", "누가 있다": "on the other side", "화면 밖에서 버튼을 눌렀다": "Pressed from outside the screen",
+  "지문 대조 {n}%": "Matching print {n}%", "일치율 100%": "100% match", "다음엔 손 씻고 누르세요": "Wash your hands next time",
+  "당신이다.": "You did.",
   "별이 생기고": "Then came the stars", "은하가 생기고": "Then came the galaxies",
   "우주는 버튼 안에 있었다": "The universe was inside the button", "방금 당신이 누른 그것": "The one you just pressed",
   "현실": "reality", "> 원인: 당신": "> Cause: you", "오류": "Error", "확인": "OK",
