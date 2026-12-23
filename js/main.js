@@ -99,6 +99,7 @@ btn.addEventListener("pointerdown", (e) => {
 });
 btn.addEventListener("click", (e) => { if (dodged) { dodged = false; e.stopImmediatePropagation(); } }, true);
 
+let revealNow = () => {};   // 지금 실행 중인 이벤트의 이름을 공개 (한 번만)
 let busy = false; // 룰렛 도는 동안은 추가 입력 무시
 btn.addEventListener("click", () => {
   if (busy) return;
@@ -127,17 +128,21 @@ function playEvent(ev, record) {
     if (record) { save.found[ev.id] = true; persist(); }
     const miss = record && !ev.disguise && !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE;
     if (record && typeof achResult === "function") achResult(ev, miss);   // 숨은 업적 (js/achievements.js)
-    const running = ev.run({ isNew });
     // 위장 이벤트는 룰렛만 그 등급처럼 돌고, 결과 공개는 run이 직접 함
+    let told = false;
     const announce = () => {
+      if (told) return; told = true;
       if (!ev.disguise) {
         revealFx(grade);
         showResult(ev, isNew && record, miss);
       }
       renderDex();
     };
-    // 영화 연출(신화·skipIntro)은 끝난 뒤에 공개 — 연출 중에 뒤에 이름이 떠서 김새지 않게
-    const late = grade === "mythic" || ev.skipIntro;
+    // 에픽·유니크·신화(와 skipIntro)는 연출이 끝난 뒤에 공개 — 시작하자마자 이름이 떠서 김새지 않게.
+    // 하이라이트에서 먼저 공개하고 싶으면 이벤트 안에서 revealNow()를 부름
+    const late = ["epic", "unique", "mythic"].includes(grade) || ev.skipIntro;
+    revealNow = late ? announce : () => {};
+    const running = ev.run({ isNew });
     if (!(late && running && running.then)) announce();
     const after = () => { busy = false; if (record) checkMilestone(grade); };
     // run이 Promise를 돌려주면 끝날 때까지 버튼 잠금
@@ -150,7 +155,7 @@ function playEvent(ev, record) {
   if (!wait) return reveal();
   setHint("두구두구…");
   ledSpin(wait)
-    .then(() => grade === "legend" && !ev.skipIntro ? legendIntro() : grade === "mythic" ? mythicIntro() : null)
+    .then(() => grade === "legend" && !ev.skipIntro ? legendIntro() : grade === "mythic" ? mythicIntro() : ["epic", "unique"].includes(grade) && !ev.disguise ? gradeIntro(grade) : null)
     .then(() => { setHint(""); reveal(); });
 }
 

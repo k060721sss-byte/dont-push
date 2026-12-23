@@ -25,6 +25,7 @@
 | `js/world-error.js` | 신화 '세계 오류' 30초 (`mythGlitch`, 엔진 `WE`). 게임 화면을 그림으로 옮겨(`wePage`) 부수고 다시 그림 → 패널·상단바 모양을 바꾸면 `wePage`도 맞출 것 |
 | `js/earth-on.js` | 신화 '지구 전원 버튼' 30초 (`mythEarthOn`, 엔진 `EO`). 지도 `assets/myth/earth-map.js`는 이 신화가 나올 때만 불러옴 |
 | `tools/*-sound.py` | 신화 3편의 30초 소리를 만드는 스크립트 (공용 `myth_sound.py`) → `assets/sfx/myth/{bigbang,world_error,earth_on}.mp3`. 연출 시각을 바꾸면 같이 고쳐 다시 만들 것 |
+| `js/shows.js` | 에픽·유니크 등장 연출(`gradeIntro`: 룰렛 직후 보라색 빛 0.5초 / 주황색 금 1초), WebGL로 그리는 이벤트(`blackholeShow`, `fireworksShow`). 틀은 `showGL(k, 엔진, 준비, 그리기)`, 엔진은 `mgEngine(이름, null, 장면)`. 첫·마지막 프레임은 진짜 화면과 같아야 함 |
 | `js/main.js` | 저장(`save`), 뽑기(`rollGrade`), 버튼 누르기 흐름, 결과 줄, 마일스톤, 도감 |
 | `js/board.js` | 랭킹판 (Supabase): 닉네임·누른 횟수·도감 수 올리기, 순위, 다른 기기에서 이어하기 링크 |
 | `js/share.js` | 도감 자랑 카드: 도감 현황을 이미지로 그려 공유(폰)·저장(PC) |
@@ -32,7 +33,7 @@
 | `assets/` | 사진·음원 파일 (`assets/sfx/` = Earshot 효과음) |
 
 스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님). 파일끼리 전역 이름을 같이 쓴다.
-- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `main` → `board` → `share` → `achievements`.
+- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `shows` → `main` → `board` → `share` → `achievements`.
   파일을 읽는 순간 바로 실행되는 코드(맨 바깥 줄)는 **앞에서 불러온 파일**의 것만 쓸 수 있다. 함수 안에서는 어느 파일 것이든 써도 된다.
 - 같은 이름을 두 파일에서 `const`/`let`/`function`으로 만들면 사이트 전체가 멈춘다. 새 이름을 만들기 전에 검색할 것.
 - `index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.
@@ -53,6 +54,7 @@
 - `id`: 영어, 전체에서 겹치면 안 됨 (도감 저장 키). 이미 배포된 id는 바꾸지 말 것.
 - `detail`: 뻔뻔하게, 별것 아닌 일을 대단한 일처럼 과장하는 말투. 예: "아무 일도 일어나지 않았다. 하지만 그걸 '발견'한 건 당신이다."
 - `run`: 효과가 끝나면 화면을 반드시 원래대로 되돌릴 것 (크기·색·클래스·추가한 요소). 연달아 실행돼도 꼬이지 않게.
+- 에픽·유니크는 이름이 **끝난 뒤에** 공개된다. 하이라이트에서 먼저 공개하려면 `run` 안에서 `revealNow()`를 부를 것 (한 번만 먹힘).
 - `run`이 Promise를 돌려주면 끝날 때까지 버튼이 잠긴다.
 - `skipIntro: true`: 전설 이벤트가 자체 연출을 가질 때, 공통 등장 연출(`legendIntro`)을 건너뜀 (예: `events/legend.js`의 `godhand`).
 - `prep: () => ...`: 룰렛이 돌기 시작할 때 미리 부르는 준비 함수 (예: `events/legend.js`의 `godhand`가 효과음을 미리 불러옴).

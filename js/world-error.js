@@ -103,7 +103,7 @@ const WE = mgEngine("세계 오류", "world_error", { lattice: WE_LATTICE, tiles
 WE.bakes = () => { const land = innerWidth > innerHeight; WE.bake("uEdge", "edge", land ? 2048 : 1024, land ? 1024 : 2048, { uTexel: [1 / innerWidth, 1 / innerHeight] }); };
 
 /* ---------- 지금 게임 화면을 그림으로 옮기기 (외부 라이브러리 없이, 보이는 요소를 하나씩 그림) ---------- */
-function wePage(scale) {
+function wePage(scale, { noBtn = false } = {}) {   // noBtn: 버튼만 빼고 (블랙홀)
   const cv = document.createElement("canvas"), W = innerWidth, H = innerHeight;
   cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
   const g = cv.getContext("2d"); g.scale(cv.width / W, cv.height / H);
@@ -134,7 +134,7 @@ function wePage(scale) {
   panel.querySelectorAll(".screw").forEach((e) => { const r = box(e), x = r.left + 6, y = r.top + 6; circle(x, y, 6, INK); circle(x, y, 4, "#b9b3a5"); g.save(); g.translate(x, y); g.rotate(.61); g.fillStyle = INK; g.fillRect(-3.5, -1, 7, 2); g.restore(); });
   rect(panel.querySelector(".plate-label"));
   { const r = box(panel.querySelector(".housing")), x = r.left + r.width / 2, y = r.top + r.height / 2; circle(x, y, r.width / 2, INK); circle(x, y, r.width / 2 - 3, "#2a2a2a"); }
-  { const r = box(btn), x = r.left + r.width / 2, y = r.top + r.height / 2, R = r.width / 2;
+  if (!noBtn) { const r = box(btn), x = r.left + r.width / 2, y = r.top + r.height / 2, R = r.width / 2;
     circle(x, y + 8, R, INK); circle(x, y, R, INK); circle(x, y, R - 3, "#9e2210");
     g.save(); g.beginPath(); g.arc(x, y, R - 3, 0, 7); g.clip(); circle(x, y - 10, R - 3, "#e03a1e"); g.restore();
     const iw = r.width - 6; g.save(); g.translate(r.left + 3 + iw * .29, r.top + 3 + iw * .19); g.rotate(-Math.PI / 6); g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(0, 0, iw * .09, iw * .05, 0, 0, 7); g.fill(); g.restore(); }
@@ -143,7 +143,7 @@ function wePage(scale) {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
       if (!n.nodeValue.trim()) continue;
-      const el = n.parentElement, c = getComputedStyle(el); if (c.visibility === "hidden") continue;
+      const el = n.parentElement, c = getComputedStyle(el); if (c.visibility === "hidden" || (noBtn && btn.contains(el))) continue;
       const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (!r.width) continue;
       g.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; g.fillStyle = c.color; g.globalAlpha = +c.opacity; g.textBaseline = "alphabetic"; g.textAlign = "left";
       if ("letterSpacing" in g) g.letterSpacing = c.letterSpacing === "normal" ? "0px" : c.letterSpacing;

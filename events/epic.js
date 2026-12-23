@@ -4,17 +4,8 @@
    → 새 에픽을 만들 때도 k.div / k.at / k.anim / k.on 으로 만들면 뒷정리 걱정이 없다. */
 addEvents("epic", [
   { id: "fireworks", emoji: "🎆", name: "폭죽 쇼",        desc: "에픽! 하늘이 터진다",
-    detail: "폭죽이 터졌다. 국가 행사급이다. 정부는 이 행사를 공식 승인하지 않았지만, 당신은 승인했다. 그걸로 충분하다. 마지막 대형 연발은 예산을 아끼지 않았다(예산 0원).",
-    run: () => showRun((k) => {
-      const sets = [["#ff5fa2", "#ffd1e8", "#ffffff"], ["#f6c22b", "#fff6c8", "#ff8a00"], ["#00e5ff", "#b8f4ff", "#ffffff"], ["#b36bff", "#e6d0ff", "#ffffff"], ["#76ff03", "#e1ffb8", "#ffffff"]];
-      const night = fxDim(k, .8, { color: "4,6,30", ms: 600 });          // 밤하늘
-      [300, 800, 1300, 1750, 2150].forEach((ms) => fxRocket(k, rand(.14, .86), rand(.16, .42), pick(sets), ms));   // 한 발씩
-      fxRocket(k, .22, .30, sets[0], 2900); fxRocket(k, .50, .18, sets[1], 3000); fxRocket(k, .78, .30, sets[2], 3100);   // 대형 피날레
-      fxRocket(k, .36, .42, sets[3], 3500); fxRocket(k, .64, .42, sets[4], 3600);
-      k.at(3300, () => { stamp("에픽!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .55 }); });
-      k.at(5200, () => night.off());
-      k.at(5800, k.end);
-    }) },
+    detail: "폭죽이 터졌다. 국가 행사급이다. 정부는 이 행사를 공식 승인하지 않았지만, 당신은 승인했다. 그걸로 충분하다. 마지막 한 발은 하늘에 글자를 썼다. 역시 누르지 말라는 내용이었다.",
+    prep: () => fireworksPrep(), run: () => showRun(fireworksShow) },   // js/shows.js
 
   { id: "talk",      emoji: "💬", name: "말하는 버튼",    desc: "버튼이 말을 걸어온다",
     detail: "버튼이 말을 했다. 전 세계 버튼 중 말을 할 줄 아는 건 이 버튼 하나뿐이다(확인 안 해봄). 눈도 깜빡이고 입도 뻐끔거렸다. 대화를 나눈 당신은 선택받은 자다.",
@@ -67,7 +58,7 @@ addEvents("epic", [
       k.at(700, () => { sing(true); fxLyric(k, "누르~ 지~ 마~ 시오~", 2300); melody([[523, .25], [587, .25], [659, .25], [784, .6], [0, .08], [659, .22], [587, .22], [523, .45]], { type: "triangle", vol: .11 }); });
       k.at(3200, () => { sing(false); snd("cheer", { vol: .5 }); });
       k.at(3300, () => { sing(true); fxLyric(k, "그래도 누를~ 거잖아~", 2000); melody([[784, .25], [659, .25], [587, .25], [523, .4], [659, .25], [784, .6]], { type: "triangle", vol: .11 }); });
-      k.at(5500, () => { sing(false); stamp("앵콜!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .8 }); popUp("🙌", 14, 2000); [0, 250, 500, 750].forEach((d) => snd("clap", { at: d, vol: .5 })); });
+      k.at(5500, () => { sing(false); revealNow(); stamp("앵콜!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .8 }); popUp("🙌", 14, 2000); [0, 250, 500, 750].forEach((d) => snd("clap", { at: d, vol: .5 })); });
       k.at(7000, k.end);
     }) },
 
@@ -87,7 +78,7 @@ addEvents("epic", [
         s.style.animationDelay = 150 + i / 11 * 1500 + "ms";
       }
       k.add(flyBy("🦄", 3000, { y: 56, size: 72, delay: 1300 }));
-      k.at(1900, () => { stamp("에픽!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .35 }); });
+      k.at(1900, () => { revealNow(); stamp("에픽!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .35 }); });
       k.at(3100, () => setHint("무지개 끝엔… 역시 버튼이 있었다"));
       k.at(4900, k.end);
     }) },
@@ -100,7 +91,7 @@ addEvents("epic", [
       for (let i = 0; i < 13; i++) { const at = 500 + i * 230 + rand(-60, 60); fxMeteor(k, at); k.at(at + 250, () => setHint(trf("🌠 소원 {n}개 빌었다", { n: ++n }))); }
       fxMeteor(k, 3700, { big: true });
       k.at(3750, () => snd("glint", { vol: .8 }));
-      k.at(4650, () => { fxRing(k, ...btnCenter(), "#bfe3ff", 900); shake(); cine.impact(.5); stamp("에픽!", "var(--epic)"); snd("stamp"); setHint(trf("소원 {n}개… 너무 욕심 아니야?", { n: n + 1 })); });
+      k.at(4650, () => { fxRing(k, ...btnCenter(), "#bfe3ff", 900); shake(); cine.impact(.5); revealNow(); stamp("에픽!", "var(--epic)"); snd("stamp"); setHint(trf("소원 {n}개… 너무 욕심 아니야?", { n: n + 1 })); });
       k.at(6000, k.end);
     }) },
 
@@ -174,7 +165,7 @@ addEvents("epic", [
       for (let i = 0; i < 18; i++) snd("coin", { at: 200 + i * 180, vol: .35, rate: rand(.9, 1.4) });
       k.anim(btn, [{ rotate: "-6deg" }, { rotate: "6deg" }, { rotate: "-6deg" }], { duration: 260, iterations: 14 });
       k.at(3700, () => {
-        hud.classList.add("done"); stamp("돈벼락!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .5 });
+        hud.classList.add("done"); revealNow(); stamp("돈벼락!", "var(--epic)"); snd("stamp"); snd("cheer", { vol: .5 });
         tone(1568, .5, { type: "triangle", vol: .12 }); tone(2093, .8, { type: "triangle", vol: .1, at: .12 });   // 짤랑!
         k.anim(pile, [{ scale: "1 1" }, { scale: "1 1.12" }, { scale: "1 1" }], { duration: 300 });
       });
@@ -190,7 +181,7 @@ addEvents("epic", [
       k.anim(d, [{ marginBottom: "0px" }, { marginBottom: "12px" }, { marginBottom: "0px" }], { duration: 400, delay: 400, iterations: 6 });
       cine.rumble(2.6, .5); document.body.classList.add("tremor"); k.on(() => document.body.classList.remove("tremor")); k.at(900, () => document.body.classList.remove("tremor"));
       for (let i = 0; i < 5; i++) k.at(700 + i * 480, () => { snd("thud", { vol: .8, rate: .85 }); shake(); btn.animate([{ translate: "0 -8px" }, { translate: "0 -26px" }, { translate: "0 -8px" }], { duration: 300 }); });
-      k.at(2900, () => { stamp("RAWR!", "var(--epic)", true); snd("stamp"); tone(110, 1.1, { type: "sawtooth", vol: .16, slide: .55 }); tone(165, 1, { type: "sawtooth", vol: .08, slide: .5 }); noiseF(1.1, { type: "bandpass", freq: 700, to: 250, vol: .4 }); cine.impact(.6); shake();
+      k.at(2900, () => { revealNow(); stamp("RAWR!", "var(--epic)", true); snd("stamp"); tone(110, 1.1, { type: "sawtooth", vol: .16, slide: .55 }); tone(165, 1, { type: "sawtooth", vol: .08, slide: .5 }); noiseF(1.1, { type: "bandpass", freq: 700, to: 250, vol: .4 }); cine.impact(.6); shake();
         k.anim(d, [{ scale: "1" }, { scale: "1.35" }, { scale: "1.2" }, { scale: "1.35" }, { scale: "1" }], { duration: 1100 });
         btnFace(k, "scared"); k.anim(btn, [{ translate: "-5px -8px" }, { translate: "5px -8px" }], { duration: 70, iterations: 14, direction: "alternate" }); });
       k.at(4200, () => { fxSay(k, d, "킁킁…"); noiseF(.35, { type: "bandpass", freq: 300, to: 1500, vol: .25 }); noiseF(.35, { type: "bandpass", freq: 300, to: 1500, vol: .25, at: .5 }); });
@@ -220,7 +211,7 @@ addEvents("epic", [
       let n = save.count; const digits = $("#digits");
       k.every(80, () => { n = Math.max(0, n - Math.ceil(rand(1, 40))); digits.textContent = String(n).padStart(5, "0"); });
       k.on(() => renderCounter());
-      k.at(2800, () => { stamp("▶ PLAY", "var(--epic)", true); snd("stamp"); noise(.2, { vol: .25, hp: 600 }); });
+      k.at(2800, () => { revealNow(); stamp("▶ PLAY", "var(--epic)", true); snd("stamp"); noise(.2, { vol: .25, hp: 600 }); });
       k.at(3300, () => setHint("…기분만 과거로 갔다"));
       k.at(3600, k.end);
     }) },
@@ -236,7 +227,7 @@ addEvents("epic", [
       [500, 700, 900, 1100].forEach(toot);
       k.at(500, () => { melody([[523, .12], [523, .12], [523, .12], [659, .45], [0, .05], [587, .12], [659, .12], [784, .7]], { type: "sawtooth", vol: .06 }); melody([[262, .12], [262, .12], [262, .12], [330, .45], [0, .05], [294, .12], [330, .12], [392, .7]], { type: "square", vol: .04 }); });
       k.at(1900, () => { chord([523, 659, 784, 1047], 1.5, { type: "sawtooth", vol: .035, hold: true }); chord([262, 392], 1.5, { type: "square", vol: .04, hold: true });
-        stamp("브라보!", "var(--epic)", true); snd("stamp"); snd("cheer", { vol: .7 });
+        revealNow(); stamp("브라보!", "var(--epic)", true); snd("stamp"); snd("cheer", { vol: .7 });
         for (const [ang, ox] of [[60, 0], [120, 1]]) if (window.confetti) confetti({ particleCount: PHONE ? 50 : 100, angle: ang, spread: 70, startVelocity: 55, origin: { x: ox, y: 1 }, colors: ["#7a2fd0", "#f6c22b", "#ffffff", "#e03a1e"], scalar: 1.1 }); else burst(ox * innerWidth, innerHeight, ["#7a2fd0", "#f6c22b", "#ffffff"], 90, [4, 12]);
         toot(0); });
       k.at(2500, () => { const [x, y] = btnCenter(), r = btn.getBoundingClientRect(); const c = k.div("fx-crown", "👑", { left: x + "px", top: r.top + "px" });   // 왕관이 머리에 쏙

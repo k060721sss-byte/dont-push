@@ -481,14 +481,6 @@ body.quake { animation: quake .5s steps(10) 1; }
 .hpbar.big::after { content: ""; position: absolute; left: 40%; top: -4px; bottom: -4px; border-left: 3px dashed #1a1a1a; }
 
 /* 🕳️ 블랙홀 */
-.fx-bh { position: fixed; left: 50%; top: 50%; width: 26vmin; height: 26vmin; margin: -13vmin 0 0 -13vmin; border-radius: 50%; z-index: 47; pointer-events: none; background: #000;
-  box-shadow: 0 0 0 .7vmin #ffd9a0, 0 0 5vmin 2vmin #ff8a2a, 0 0 14vmin 6vmin rgba(255,90,20,.45); }
-.fx-disk { position: fixed; left: 50%; top: 50%; width: 96vmin; height: 96vmin; margin: -48vmin 0 0 -48vmin; z-index: 46; pointer-events: none; rotate: -14deg; }
-.fx-disk i { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; scale: 1 .28;
-  -webkit-mask: radial-gradient(circle closest-side, transparent 36%, #000 44% 76%, transparent 100%); mask: radial-gradient(circle closest-side, transparent 36%, #000 44% 76%, transparent 100%); }
-.fx-disk b { position: absolute; inset: -30%; animation: diskSpin 1.2s linear infinite;
-  background: conic-gradient(rgba(255,160,60,0), rgba(255,200,120,.95), rgba(255,100,30,.5), rgba(255,160,60,0), rgba(255,210,150,.9), rgba(255,160,60,0)); }
-@keyframes diskSpin { to { rotate: 360deg; } }
 
 /* 👽 외계인 침공 */
 .fx-laser { position: fixed; z-index: 47; pointer-events: none; height: 4px; margin-top: -2px; transform-origin: 0 50%; border-radius: 2px;
@@ -550,3 +542,4 @@ body.quake { animation: quake .5s steps(10) 1; }
 .we-load div { height: 12px; border: 2px solid currentColor; padding: 2px; margin-top: 6px; }
 .we-load i { display: block; height: 100%; width: 0; background: currentColor; }
 .we-cursor { position: fixed; z-index: 71; width: 22px; pointer-events: none; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.4)); }
+.grade-intro { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 52; pointer-events: none; }   /* 에픽·유니크 등장 빛 (js/shows.js) */

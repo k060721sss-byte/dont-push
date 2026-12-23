@@ -39,6 +39,7 @@ Object.assign(EN, {
   "소리 켜기/끄기": "Sound on/off",
   "랭킹": "Ranking",
   "누르지 마시오": "DO NOT PUSH",
+  "…욱": "…urp", "…나 맛없대": "…I taste bad, apparently", "하늘에도 적혀 있었다": "It was written in the sky, too",
   "누르지": "DON'T",
   "마시오": "PUSH",
   "누르지<br>마시오": "DON'T<br>PUSH",

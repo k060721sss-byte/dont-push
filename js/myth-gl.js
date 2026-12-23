@@ -1,5 +1,5 @@
 // 신화 영화 연출 공용 엔진 (WebGL, 외부 라이브러리 없음)
-// 필요: tools.js, audio.js, sounds.js, cinematics.js(cineKit, PHONE)  ·  쓰는 곳: earth-on.js, bigbang.js, world-error.js
+// 필요: tools.js, audio.js, sounds.js, cinematics.js(cineKit, PHONE)  ·  쓰는 곳: earth-on.js, bigbang.js, world-error.js, shows.js
 //
 //   const X = mgEngine("이름", "소리파일", { 장면: 조각셰이더 | { vs, fs, mesh } })
 //   X.prep()                 룰렛이 도는 동안 부름: 소리 받기 + 셰이더 만들기
@@ -7,6 +7,7 @@
 //   X.run(k, now, 그리기)    매 프레임 그리기(t) 호출 → [장면, 유니폼] 목록을 돌려주면 그림.
 //                            [장면, 유니폼, { to: 텍스처, scale: .5 }]이면 화면 대신 낮은 해상도 텍스처에 그림
 //   X.stop()
+//   소리파일이 null이면 소리 없이 그림만 (에픽·유니크). 이때는 start 대신 X.open(준비) → X.run → X.free()
 //   X.bakes = () => X.bake(…)   (선택) 시작 직전에 한 번 구워 둘 텍스처
 // 소리는 30초짜리 파일 하나 (assets/sfx/myth/<소리파일>.mp3). 그 신화가 나올 때만 불러옴.
 
@@ -42,22 +43,22 @@ function mgEngine(name, sound, scenes) {
     for (const key in scenes) {
       const sc = typeof scenes[key] === "string" ? { fs: scenes[key] } : scenes[key];
       const mesh = sc.mesh ? sc.mesh() : null, fs = sh(gl.FRAGMENT_SHADER, sc.fs), p = gl.createProgram();
-      const m = mesh ? { attrs: mesh.attrs, buf: buffer(mesh.data), count: mesh.count, depth: true } : full;
+      const m = mesh ? { attrs: mesh.attrs, buf: buffer(mesh.data), count: mesh.count, depth: mesh.depth !== false } : full;
       gl.attachShader(p, sh(gl.VERTEX_SHADER, sc.vs || MG_VS)); gl.attachShader(p, fs);
       m.attrs.forEach(([a], i) => gl.bindAttribLocation(p, i, a));
       gl.linkProgram(p);
       X.progs[key] = { p, fs, m, u: null };
     }
     X.canvas = cv; X.gl = gl; X.tex = {}; X.fb = null;
-    cv.addEventListener("webglcontextlost", () => { X.gl = null; });   // 다음에 다시 만듦
+    cv.addEventListener("webglcontextlost", () => { if (X.canvas === cv) X.gl = null; });   // 다음에 다시 만듦
   }
 
   X.prep = () => {
-    if (!KNOWN.has(X.snd)) {
+    if (sound && !KNOWN.has(X.snd)) {
       KNOWN.add(X.snd);
       if (!WEB_OK) { const a = new Audio(sfxUrl(X.snd)); a.preload = "auto"; a.load(); SFX[X.snd] = a; }
     }
-    bufLoad(X.snd);
+    if (sound) bufLoad(X.snd);
     if (!X.gl) try { build(); } catch (e) { console.warn(`[${name}] WebGL 준비 실패`, e); X.gl = null; }
   };
 
@@ -173,6 +174,10 @@ function mgEngine(name, sound, scenes) {
     X.raf = requestAnimationFrame(step);
   };
   X.stop = () => cancelAnimationFrame(X.raf);
+  // 에픽·유니크용(shows.js): 기다림 없이 바로 시작. 못 쓰면 false
+  X.open = (setup) => { X.prep(); try { return !!X.gl && setup() !== false && ready(); } catch (e) { console.warn(`[${name}]`, e); return false; } };
+  // 그래픽 메모리 돌려주기 (다음 prep에서 다시 만듦). 자주 나오는 이벤트가 쌓여 브라우저 한도를 넘지 않게
+  X.free = () => { const gl = X.gl; if (!gl) return; X.gl = null; const e = gl.getExtension("WEBGL_lose_context"); if (e) e.loseContext(); X.canvas.remove(); };
   return X;
 }
 
