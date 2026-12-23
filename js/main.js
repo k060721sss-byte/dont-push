@@ -119,6 +119,7 @@ btn.addEventListener("click", () => {
 // 이벤트 하나를 룰렛·등장 연출부터 결과 공개까지 실행. record = 도감·마일스톤에 기록할지 (운영자 실행은 false)
 function playEvent(ev, record) {
   const grade = ev.grade;
+  lowStop();                // 아직 돌고 있는 고급·레어 연출은 바로 치움 (js/low-kit.js)
   if (ev.prep) ev.prep();   // 이벤트가 미리 준비할 게 있으면 (예: 효과음 불러오기) 룰렛 시작과 함께
   // disguise: 룰렛을 다른 등급처럼 돌려서 속이는 이벤트 (진짜 결과는 run 안에서 공개)
   const shown = ev.disguise ? ev.disguise.grade : grade;
@@ -138,9 +139,9 @@ function playEvent(ev, record) {
       }
       renderDex();
     };
-    // 에픽·유니크·신화(와 skipIntro)는 연출이 끝난 뒤에 공개 — 시작하자마자 이름이 떠서 김새지 않게.
+    // 레어·에픽·유니크·신화(와 skipIntro)는 연출이 끝난 뒤에 공개 — 시작하자마자 이름이 떠서 김새지 않게.
     // 하이라이트에서 먼저 공개하고 싶으면 이벤트 안에서 revealNow()를 부름
-    const late = ["epic", "unique", "mythic"].includes(grade) || ev.skipIntro;
+    const late = ["rare", "epic", "unique", "mythic"].includes(grade) || ev.skipIntro;
     revealNow = late ? announce : () => {};
     const running = ev.run({ isNew });
     if (!(late && running && running.then)) announce();
@@ -152,10 +153,10 @@ function playEvent(ev, record) {
 
   const wait = (ev.disguise && ev.disguise.wait) || SUSPENSE[shown];
   busy = true;
-  if (!wait) return reveal();
+  if (!wait) { if (grade === "uncommon") lowPulse(grade); return reveal(); }
   setHint("두구두구…");
   ledSpin(wait)
-    .then(() => grade === "mythic" ? mythicIntro() : ["epic", "unique"].includes(grade) && !ev.disguise ? gradeIntro(grade) : null)
+    .then(() => grade === "mythic" ? mythicIntro() : shown === "rare" ? lowPulse("rare") : ev.disguise ? null : ["epic", "unique"].includes(grade) ? gradeIntro(grade) : null)
     .then(() => { setHint(""); reveal(); });
 }
 

@@ -9,6 +9,7 @@
 //   X.stop()
 //   소리파일이 null이면 소리 없이 그림만 (에픽·유니크). 이때는 start 대신 X.open(준비) → X.run → X.free()
 //   X.bakes = () => X.bake(…)   (선택) 시작 직전에 한 번 구워 둘 텍스처
+//   장면을 나중에 더하고 싶으면 X.scenes.이름 = … 뒤 X.need("이름") → X.open(준비, ["이름"]) (고급·레어: low-kit.js)
 // 소리는 30초짜리 파일 하나 (assets/sfx/myth/<소리파일>.mp3). 그 신화가 나올 때만 불러옴.
 
 // 모든 조각 셰이더 앞에 붙는 공통 부분. uC = 화면 중심(uv), screen() = 짧은 변 기준 -1~1
@@ -28,8 +29,9 @@ vec4 finish(vec3 c,float a){
 `;
 const MG_VS = "attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }";
 
-function mgEngine(name, sound, scenes) {
-  const X = { gl: null, canvas: null, progs: null, tex: {}, raf: 0, snd: "my_" + sound };
+function mgEngine(name, sound, scenes, { lazy = false } = {}) {   // lazy: 장면을 한꺼번에 만들지 않고 X.need로 부른 것만
+  let make = null;
+  const X = { scenes, gl: null, canvas: null, progs: null, tex: {}, raf: 0, snd: "my_" + sound };
   const SETTERS = { 5126: "uniform1fv", 35664: "uniform2fv", 35665: "uniform3fv", 35666: "uniform4fv", 5124: "uniform1iv", 35678: "uniform1iv" };
 
   function build() {
@@ -40,7 +42,7 @@ function mgEngine(name, sound, scenes) {
     const buffer = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
     const full = { attrs: [["p", 2]], buf: buffer(new Float32Array([-1, -1, 3, -1, -1, 3])), count: 3 };
     X.progs = {};
-    for (const key in scenes) {
+    make = (key) => {
       const sc = typeof scenes[key] === "string" ? { fs: scenes[key] } : scenes[key];
       const mesh = sc.mesh ? sc.mesh() : null, fs = sh(gl.FRAGMENT_SHADER, sc.fs), p = gl.createProgram();
       const m = mesh ? { attrs: mesh.attrs, buf: buffer(mesh.data), count: mesh.count, depth: mesh.depth !== false } : full;
@@ -48,7 +50,8 @@ function mgEngine(name, sound, scenes) {
       m.attrs.forEach(([a], i) => gl.bindAttribLocation(p, i, a));
       gl.linkProgram(p);
       X.progs[key] = { p, fs, m, u: null };
-    }
+    };
+    for (const key in scenes) if (!lazy) make(key);
     X.canvas = cv; X.gl = gl; X.tex = {}; X.fb = null;
     cv.addEventListener("webglcontextlost", () => { if (X.canvas === cv) X.gl = null; });   // 다음에 다시 만듦
   }
@@ -61,6 +64,8 @@ function mgEngine(name, sound, scenes) {
     if (sound) bufLoad(X.snd);
     if (!X.gl) try { build(); } catch (e) { console.warn(`[${name}] WebGL 준비 실패`, e); X.gl = null; }
   };
+
+  X.need = (...keys) => { X.prep(); if (X.gl) for (const key of keys) if (!X.progs[key]) make(key); };
 
   // 그림(이미지·canvas)을 텍스처로. 같은 이름으로 다시 부르면 바꿔 끼움. 가로·세로는 2의 거듭제곱일 때만 repeat 가능
   X.texture = (key, src, { gray = false, repeat = false, mip = false, size = null } = {}) => {
@@ -89,10 +94,10 @@ function mgEngine(name, sound, scenes) {
   X.bake = (key, scene, w, h, U = {}) => X.into(key, scene, w, h, U, true);
 
   // 셰이더가 다 만들어졌는지 확인 + 한 번씩 그려서 첫 프레임 멈칫을 없앰
-  function ready() {
+  function ready(keys = Object.keys(X.progs)) {
     const gl = X.gl; if (!gl) return false;
-    for (const key in X.progs) {
-      const P = X.progs[key];
+    for (const key of keys) {
+      const P = X.progs[key]; if (P.u) continue;
       if (!gl.getProgramParameter(P.p, gl.LINK_STATUS)) { console.warn(`[${name}] 셰이더`, key, gl.getShaderInfoLog(P.fs) || gl.getProgramInfoLog(P.p)); return false; }
       P.u = {};
       for (let i = gl.getProgramParameter(P.p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
@@ -102,7 +107,7 @@ function mgEngine(name, sound, scenes) {
     }
     X.canvas.width = X.canvas.height = 8;
     if (X.bakes) X.bakes();
-    for (const key in X.progs) X.draw(key, {});
+    for (const key of keys) X.draw(key, {});
     return true;
   }
 
@@ -175,7 +180,7 @@ function mgEngine(name, sound, scenes) {
   };
   X.stop = () => cancelAnimationFrame(X.raf);
   // 에픽·유니크용(shows.js): 기다림 없이 바로 시작. 못 쓰면 false
-  X.open = (setup) => { X.prep(); try { return !!X.gl && setup() !== false && ready(); } catch (e) { console.warn(`[${name}]`, e); return false; } };
+  X.open = (setup, keys) => { X.need(...(keys || [])); try { return !!X.gl && setup() !== false && ready(keys); } catch (e) { console.warn(`[${name}]`, e); return false; } };
   // 그래픽 메모리 돌려주기 (다음 prep에서 다시 만듦). 자주 나오는 이벤트가 쌓여 브라우저 한도를 넘지 않게
   X.free = () => { const gl = X.gl; if (!gl) return; X.gl = null; const e = gl.getExtension("WEBGL_lose_context"); if (e) e.loseContext(); X.canvas.remove(); };
   return X;
