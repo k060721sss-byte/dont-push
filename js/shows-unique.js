@@ -38,7 +38,7 @@ void main(){ vec2 uv=screen(); float px=2./min(uRes.x,uRes.y); vec3 raw=page(uv)
   gl_FragColor=vec4(col,1.); }
 `;
 const IV = mgEngine("외계인 침공", null, { ship: IV_FS });
-const invasionPrep = () => { IV.prep(); showSounds("my_sub_drop", "my_riser_long", "my_whoosh_long", "my_boom_wide"); };
+const invasionPrep = () => { IV.prep(); showSounds("my_sub_drop", "my_riser_tone", "my_whoosh_long", "my_boom_wide"); };
 function invasionShow(k) {
   const P = shPlace(), [bx, by] = P.b, hub = by + P.br * 2.2, BEAM = 3.2, EAT = 5.3, SPIT = 6.35, LAND = 7.0, GO = 7.35, Z = 6, R = P.hx * (P.land ? 1.15 : 1.25) / 1.6 * Z;
   const ok = showGL(k, IV, () => { IV.texture("uFull", showPage()); IV.texture("uPage", showPage({ noBtn: true })); }, (t) => {
@@ -56,7 +56,7 @@ function invasionShow(k) {
   });
   if (!ok) fxDim(k, .5, { color: "0,40,14", ms: 700 });
   k.at(300, () => { k.snd("my_sub_drop", { vol: .7 }); cine.rumble(3, .6); });
-  k.at(700, () => { k.snd("my_riser_long", { vol: .35 }); tone(62, 6.6, { type: "sawtooth", vol: .06, hold: true }); tone(93, 6.6, { type: "sawtooth", vol: .035, hold: true }); });
+  k.at(700, () => { k.snd("my_riser_tone", { vol: .35 }); tone(62, 6.6, { type: "sawtooth", vol: .06, hold: true }); tone(93, 6.6, { type: "sawtooth", vol: .035, hold: true }); });
   [1300, 1850, 2400].forEach((ms, i) => k.at(ms, () => { tone([392, 494, 330][i], .42, { type: "square", vol: .07 }); tone([196, 247, 165][i], .42, { type: "sawtooth", vol: .06 }); buzz([40]); }));
   k.at(BEAM * 1000, () => { snd("glint", { vol: .8, rate: .6 }); noiseF(2.1, { type: "bandpass", freq: 500, to: 2600, vol: .16 }); tone(210, 2.1, { type: "sine", vol: .10, slide: 3.4 }); tone(217, 2.1, { type: "sine", vol: .08, slide: 3.4 }); setHint("…빨려 올라간다"); buzz([200]); });
   k.at(EAT * 1000, () => { snd("bubble", { vol: .9, rate: .6 }); setHint("…버튼이 사라졌다"); revealNow(); });
@@ -114,7 +114,7 @@ function crackMap(ix, iy, rays, rings, step) {
   return c;
 }
 const GL = mgEngine("화면 깨짐", null, { glass: GL_FS });
-const glassPrep = () => { GL.prep(); showSounds("my_boom_short"); };
+const glassPrep = () => { GL.prep(); showSounds("my_boom_short", "my_glass_break"); };
 function glassShow(k) {
   const P = shPlace(), W = innerWidth, H = innerHeight, p1 = [W * .5 + Math.min(W * .3, 210), H * .30], p2 = [W * .5 - Math.min(W * .22, 170), H * .56], u1 = mgUv(...p1), u2 = mgUv(...p2), HIT = 1.5, big = Math.hypot(P.hx, P.hy) * 2;
   const TP = [[u2[0] + .02, u2[1] + .02, .62, .62, 4.7], [u2[0] + .10, u2[1] - .04, -.70, .58, 5.05], [mgMix(u1[0], 0, .35), u1[1] - .10, -.18, .72, 5.4], [u1[0], u1[1], .5, .24, 5.85]];
@@ -131,7 +131,7 @@ function glassShow(k) {
   if (!ok) screenFilterFor("contrast(1.3) saturate(.7)", 800);
   k.at(150, () => { crack(.9); snd("knock", { vol: .8 }); buzz([30]); });
   k.at(600, () => crack(.45)); k.at(1000, () => { crack(.55); buzz([15]); });
-  k.at(HIT * 1000, () => { noise(.7, { vol: .55, hp: 2300 }); crack(1.2); snd("thud", { vol: 1 }); k.snd("my_boom_short", { vol: .7 }); shake(); buzz([140]); [.12, .2, .31, .45, .6, .8].forEach((at) => tone(rand(2800, 5200), .16, { type: "triangle", vol: .06, at })); revealNow(); });
+  k.at(HIT * 1000, () => { noise(.7, { vol: .55, hp: 2300 }); crack(1.2); snd("thud", { vol: 1 }); k.snd("my_glass_break", { vol: .8 }); k.snd("my_boom_short", { vol: .6 }); shake(); buzz([140]); [.12, .2, .31, .45, .6, .8].forEach((at) => tone(rand(2800, 5200), .16, { type: "triangle", vol: .06, at })); revealNow(); });
   k.at(1700, () => { noiseF(.5, { type: "bandpass", freq: 120, vol: .25 }); tone(100, .9, { type: "sawtooth", vol: .05 }); });
   k.at(2600, () => {
     const q = popBox(`<h4>⚠ ${tr("액정 파손")}</h4><div>${tr("수리비 예상 <b>187,000원</b>")}</div><div class="t" style="font-size:12px;opacity:.6;margin-top:6px">${tr("데이터는 무사합니다(아마도)")}</div>`);
