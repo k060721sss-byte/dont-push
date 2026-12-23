@@ -325,36 +325,9 @@ addEvents("unique", [
       k.at(900, ask);
     }, 40000) },
 
-  { id: "blackhole", emoji: "🕳️", name: "블랙홀",        desc: "모든 게 빨려 들어간다", skipIntro: true,   // 연출이 끝난 뒤에 등급·이름 공개
-    detail: "블랙홀이 생겼다. 별이 빨려 들어가고, 패널이 국수처럼 길게 늘어나며 사라졌다. 완전한 정적 뒤에, 전부 도로 뱉어졌다. 블랙홀도 이 버튼은 소화하지 못했다. 그만큼 이 버튼은 특별하다.",
-    run: () => showRun((k) => {
-      const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
-      fxDim(k, .55, { color: "2,0,10", ms: 900 });
-      const bh = k.div("fx-bh"), disk = k.div("fx-disk", "<i><b></b></i>");
-      [bh, disk].forEach((el) => k.anim(el, [{ scale: "0" }, { scale: "1" }], { duration: 1400, delay: 500, easing: "ease-out", fill: "both" }));
-      noiseF(1.2, { type: "lowpass", freq: 300, to: 60, vol: .2, at: .4 });
-      for (let i = 0; i < (PHONE ? 18 : 30); i++) {                                         // 별이 빨려 들어감
-        const a = rand(0, Math.PI * 2), d = rand(.45, .8) * Math.max(W, H), s = k.div("star-dot");
-        k.anim(s, [{ translate: `${Math.cos(a) * d}px ${Math.sin(a) * d}px`, opacity: 0, scale: 1 }, { opacity: 1, offset: .15 }, { translate: "0 0", opacity: 0, scale: .2 }],
-          { duration: rand(900, 1700), delay: 500 + rand(0, 1600), easing: "ease-in", fill: "both" });
-      }
-      const pull = [panel, ...document.querySelectorAll("#topbar > *")].map((el) => { const r = el.getBoundingClientRect(); return { el, dx: cx - (r.left + r.width / 2), dy: cy - (r.top + r.height / 2) }; });
-      k.at(1500, () => {                                                                   // 끌려 들어감 (국수처럼 늘어남)
-        setHint("…끌려간다"); cine.rumble(3, .7); noiseF(2.4, { type: "lowpass", freq: 2000, to: 80, vol: .35 }); tone(400, 2.2, { type: "sawtooth", vol: .06, slide: .08 }); buzz([30, 30, 30, 30, 200]);
-        pull.forEach(({ el, dx, dy }, i) => k.anim(el, [{ scale: "1 1", rotate: "0deg", translate: "0 0" }, { scale: ".85 1.18", rotate: "140deg", translate: `${dx * .25}px ${dy * .25}px`, offset: .5 },
-          { scale: "0 0", rotate: "720deg", translate: `${dx}px ${dy}px` }], { duration: 1900 + i * 100, easing: "ease-in", fill: "forwards" }));
-      });
-      k.at(3700, () => { setHint("…"); cine.heartbeat(); });                                  // 정적
-      k.at(4500, () => {                                                                   // 화이트홀: 전부 뱉어냄
-        flash(); fxRing(k, cx, cy, "#ffd9a0", 1100); fxRing(k, cx, cy, "#ffffff", 800); shake(); cine.impact(.9); snd("popper", { vol: .8 }); buzz([300]);
-        burst(cx, cy, ["#ffd9a0", "#ffffff", "#ff8a2a", "#b36bff"], 120, [4, 12], 5, [40, 90]);
-        [bh, disk].forEach((el) => k.anim(el, [{ scale: "1" }, { scale: "0" }], { duration: 350, easing: "ease-in", fill: "forwards" }));
-        pull.forEach(({ el }, i) => k.anim(el, [{ scale: "0 0", rotate: "-360deg", translate: "0 0" }, { scale: "1.12 1.12", rotate: "10deg", translate: "0 0", offset: .7 }, { scale: "1 1", rotate: "0deg", translate: "0 0" }], { duration: 800 + i * 60, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }));
-        setHint("…뱉어졌다"); relabel("@_@", 1600); k.on(() => { clearTimeout(relabelTimer); btn.innerHTML = BTN_LABEL; });
-      });
-      k.at(5900, () => { stamp("유니크", "var(--unique)"); snd("stamp"); });   // 연출이 끝난 뒤에 딱
-      k.at(6700, k.end);
-    }) },
+  { id: "blackhole", emoji: "🕳️", name: "블랙홀",        desc: "모든 게 빨려 들어간다",
+    detail: "블랙홀이 생겼다. 상단바도, 패널도, 경고 테이프도 물처럼 흘러 들어갔다. 끝까지 버티던 버튼마저 꿀꺽 삼켜졌다. 그리고 1초 뒤, 전부 도로 뱉어졌다. 우주에서 가장 식욕이 좋은 존재도 이 버튼은 소화하지 못했다.",
+    prep: () => blackholePrep(), run: () => showRun(blackholeShow) },   // js/shows.js
 
   { id: "invasion", emoji: "👽", name: "외계인 침공",    desc: "그들이 왔다",
     detail: "외계인들이 왔다. 레이저를 난사하고, 모선이 내려와 버튼을 납치해 갔다. 지구 정복이 목적이었지만 버튼을 보고 마음을 바꿨다. 잠시 뒤 버튼은 돌려받았고, 별점 4점짜리 후기가 남아 있었다. '먹을 만했음.'",
