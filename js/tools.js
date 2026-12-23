@@ -375,7 +375,8 @@ function fxFloat(k, text, x, y, { color = "#fff", size = 22, ms = 900, rise = 60
   const el = k.div("fx-float", tr(text));
   Object.assign(el.style, { left: x + "px", top: y + "px", color, fontSize: size + "px" });
   el.animate([{ translate: "-50% 0", opacity: 0, scale: .5 }, { translate: `-50% ${-rise * .3}px`, opacity: 1, scale: 1.15, offset: .2 },
-    { translate: `-50% ${-rise}px`, opacity: 0, scale: 1 }], { duration: ms, easing: "ease-out" }).finished.then(() => el.remove(), () => el.remove());
+    { translate: `-50% ${-rise}px`, opacity: 0, scale: 1 }], { duration: ms, easing: "ease-out", fill: "forwards" });
+  k.at(ms, () => el.remove());
   return el;
 }
 // 충격파 고리

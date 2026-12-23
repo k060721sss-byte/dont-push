@@ -188,93 +188,12 @@ addEvents("unique", [
 
   // ---- 3차 추가 (이벤트 100종) ----
   { id: "glass",   emoji: "💥", name: "화면 깨짐",       desc: "쩍! 액정이 깨졌다 (가짜)",
-    detail: "화면이 깨졌다. 거미줄처럼 금이 가고, 파편이 떨어지고, 액정이 번졌고, 수리비 견적까지 떴다. 심장이 철렁했을 것이다. 수리비를 계산하던 그 순간, 당신은 인생에서 가장 진지했다. 걱정 마라, 가짜다.",
-    run: () => showRun((k) => {
-      const W = innerWidth, H = innerHeight, ix = rand(W * .3, W * .7), iy = rand(H * .3, H * .6), NS = "http://www.w3.org/2000/svg";
-      noise(.5, { vol: .55, hp: 2500 }); snd("thud"); shake(); tone(2600, .08, { type: "square", vol: .08 }); tone(1800, .1, { type: "square", vol: .06, at: .05 }); buzz([100]);
-      screenFilterFor("contrast(1.3) saturate(.7)", 800);
-      // 거미줄 균열: 중심에서 뻗는 금 + 그 금들을 잇는 동심원 금
-      const svg = k.add(document.createElementNS(NS, "svg")); svg.setAttribute("class", "crack-glass"); svg.setAttribute("width", W); svg.setAttribute("height", H);
-      const rays = [], R = 14;
-      for (let i = 0; i < R; i++) {
-        let x = ix, y = iy; const a = i / R * Math.PI * 2 + rand(-.15, .15), pts = [[x, y]];
-        for (let s = 0; s < 8; s++) { const len = rand(40, 110) * (1 + s * .12), b = a + rand(-.3, .3); x += Math.cos(b) * len; y += Math.sin(b) * len; pts.push([x, y]); }
-        rays.push(pts);
-      }
-      const draw = (d, delay, ms) => {
-        for (const cls of ["d", ""]) {
-          const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); if (cls) p.setAttribute("class", cls); svg.appendChild(p);
-          const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-          k.anim(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: ms, delay, easing: "ease-out", fill: "forwards" });
-        }
-      };
-      rays.forEach((pts) => draw("M" + pts.map((p) => p.join(" ")).join(" L"), 0, 380));
-      [2, 4, 6].forEach((j, n) => draw("M" + rays.map((pts) => pts[j].join(" ")).join(" L") + " Z", 120 + n * 140, 500));
-      // 액정 번짐 + 줄무늬
-      const lcd = k.div("fx-lcd", "", { transformOrigin: `${ix}px ${iy}px`, background: `radial-gradient(circle at ${ix}px ${iy}px, rgba(0,0,0,.94) 0 34px, rgba(40,0,70,.6) 90px, transparent 160px)` });
-      k.anim(lcd, [{ scale: ".2", opacity: 0 }, { scale: "1", opacity: 1 }], { duration: 1800, easing: "ease-out", fill: "forwards" });
-      for (let i = 0; i < 12; i++) lcd.insertAdjacentHTML("beforeend", `<i style="left:${rand(0, 100)}%;width:${rand(2, 6)}px;background:${pick(["#ff00d4", "#00ff6a", "#111", "#00d5ff", "#fff"])};animation-delay:${rand(0, .4)}s"></i>`);
-      // 파편이 떨어짐
-      for (let i = 0; i < 10; i++) {
-        const w = rand(50, 120), s = k.div("fx-shard", "", { left: ix + rand(-170, 170) + "px", top: iy + rand(-130, 130) + "px", width: w + "px", height: w * rand(.6, 1.1) + "px",
-          clipPath: `polygon(${rand(0, 40)}% 0, 100% ${rand(0, 50)}%, ${rand(30, 90)}% 100%)` });
-        k.anim(s, [{ translate: "0 0", rotate: "0deg", opacity: 1 }, { translate: `${rand(-60, 60)}px ${H}px`, rotate: rand(-300, 300) + "deg", opacity: 1 }], { duration: rand(900, 1500), delay: 700 + rand(0, 700), easing: "cubic-bezier(.5,0,1,.7)", fill: "forwards" });
-      }
-      k.at(250, () => { stamp("유니크", "var(--unique)"); snd("stamp"); });
-      k.at(1500, () => {                                     // 가짜 수리비 견적
-        const q = popBox(`<h4>⚠ ${tr("액정 파손")}</h4><div>${tr("수리비 예상 <b>187,000원</b>")}</div><div class="t" style="font-size:12px;opacity:.6;margin-top:6px">${tr("데이터는 무사합니다(아마도)")}</div>`);
-        k.on(q.close); snd("beep", { vol: .5 });
-      });
-      k.at(3900, () => { setHint("…가짜야. 진정해"); [svg, lcd].forEach((el) => k.anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: "forwards" })); });
-      k.at(4600, k.end);
-    }) },
+    detail: "화면이 깨졌다. 거미줄처럼 금이 가고, 액정이 번지고, 수리비 견적까지 떴다. 심장이 철렁했을 것이다. 수리는 테이프 세 줄과 반창고 하나로 끝났다. 놀랍게도 고쳐졌다. 걱정 마라, 가짜다.",
+    prep: () => glassPrep(), run: () => showRun(glassShow) },   // js/shows-unique.js
 
   { id: "boss",    emoji: "⚔️", name: "보스전",          desc: "6초 안에 연타로 쓰러뜨려라",
-    detail: "보스가 나타났다. 보스의 정체는 버튼이었다. 사이렌이 울리고, 체력 게이지가 뜨고, 후반엔 격노까지 했다. 자기 자신과 싸운 버튼, 그리고 그걸 도운 당신. 이 싸움은 승패와 상관없이 전설로 남는다.",
-    run: () => showRun((k) => {
-      btn.classList.remove("glow");
-      const HP = 100; let hp = HP, left = 6, over = false, phase = 1, rage = null;
-      const vig = k.div("fx-vig");
-      const warn = k.div("fx-warning", `<b>⚠ WARNING ⚠</b><small>${tr("보스가 나타났다")}</small>`);
-      const siren = cine.siren(); k.on(() => siren.stop());
-      shake(); buzz([60, 40, 60]);
-      k.at(1400, () => {
-        siren.stop(); warn.remove();
-        const { box, close } = popBox(`<h4>👹 ${tr("보스: 진짜 버튼")} <small>Lv.99</small></h4><div class="hpbar big"><i></i></div><div class="t">${trf("버튼을 연타하라! 남은 시간 {n}초", { n: left })}</div>`, "top");
-        k.on(close);
-        const bar = box.querySelector("i"), info = box.querySelector(".t");
-        snd("appear", { vol: .6 }); setHint("연타! 연타!");
-        const finish = (win) => {
-          if (over) return; over = true; rage && rage.cancel(); vig.classList.remove("rage");
-          info.textContent = tr(win ? "보스 처치! 🏆" : "보스가 도망갔다… 💨");
-          if (win) {
-            stamp("K.O.!", "var(--unique)", true); snd("stamp"); fireworks(3, ["#e0661b", "#f6c22b", "#ffffff"]); snd("cheer", { vol: .7 }); buzz([60, 40, 200]);
-            melody([[523, .12], [659, .12], [784, .12], [1047, .5]], { type: "square", vol: .08 }); cine.impact(.6);
-          } else { snd("pfft"); const [x, y] = btnCenter(); fxFloat(k, "ㅋㅋㅋ 약해~", x, y - 90, { size: 28, color: "#ffd84a" }); }
-          k.at(1800, k.end);
-        };
-        const enrage = () => {
-          phase = 2; vig.classList.add("rage"); snd("quake", { vol: .8 }); shake(); cine.impact(.5);
-          const [x, y] = btnCenter(); fxFloat(k, "격노!", x, y - 110, { size: 40, color: "#ff5a3a", ms: 1200 });
-          rage = k.anim(btn, [{ translate: "-6px -8px" }, { translate: "6px -8px" }], { duration: 60, iterations: Infinity, direction: "alternate" });
-          setHint("보스가 격노했다!");
-        };
-        const hit = () => {
-          if (over) return;
-          const crit = Math.random() < .12, dmg = Math.round(crit ? rand(9, 14) : rand(2.5, 5));
-          hp = Math.max(0, hp - dmg); bar.style.width = hp + "%";
-          sfx.press(); if (crit) { snd("thud", { vol: .5 }); shake(); }
-          const [x, y] = btnCenter();
-          fxFloat(k, crit ? "CRITICAL! -" + dmg : "-" + dmg, x + rand(-70, 70), y + rand(-80, -20), { color: crit ? "#ffd84a" : "#fff", size: crit ? 30 : 22, rise: 70 });
-          burst(x + rand(-30, 30), y - 30, crit ? ["#ffd84a", "#ffffff"] : ["#ffffff", "#ff9a1f"], crit ? 14 : 6, [2, 6], 3, [14, 26]);
-          btn.animate([{ scale: "1" }, { scale: ".88" }, { scale: "1" }], { duration: 110 });
-          if (hp <= 40 && phase === 1) enrage();
-          if (hp <= 0) finish(true);
-        };
-        btn.addEventListener("click", hit); k.on(() => btn.removeEventListener("click", hit));
-        k.every(1000, () => { if (over) return; left--; info.textContent = trf("버튼을 연타하라! 남은 시간 {n}초", { n: left }); if (left <= 0) finish(false); });
-      });
-    }, 40000) },
+    detail: "보스가 나타났다. 보스의 정체는 버튼이었다. 뿔이 나고, 눈을 뜨고, 맞을수록 금이 가고, 후반엔 격노까지 했다. 자기 자신과 싸운 버튼, 그리고 그걸 도운 당신. 이 싸움은 승패와 상관없이 전설로 남는다.",
+    prep: () => bossPrep(), run: () => showRun(bossShow, 40000) },   // js/shows-unique.js
 
   { id: "quiz",    emoji: "❓", name: "버튼 퀴즈",       desc: "정답을 맞혀라",
     detail: "버튼이 퀴즈쇼를 열었다. 조명이 켜지고, 제한시간이 흐르고, 점수가 매겨졌다. 정답을 맞혔든 틀렸든, 버튼과 지적인 대화를 나눈 최초의 인류가 당신이다. 노벨상 위원회의 연락을 기다려라.",
@@ -330,45 +249,8 @@ addEvents("unique", [
     prep: () => blackholePrep(), run: () => showRun(blackholeShow) },   // js/shows.js
 
   { id: "invasion", emoji: "👽", name: "외계인 침공",    desc: "그들이 왔다",
-    detail: "외계인들이 왔다. 레이저를 난사하고, 모선이 내려와 버튼을 납치해 갔다. 지구 정복이 목적이었지만 버튼을 보고 마음을 바꿨다. 잠시 뒤 버튼은 돌려받았고, 별점 4점짜리 후기가 남아 있었다. '먹을 만했음.'",
-    run: () => showRun((k) => {
-      stamp("유니크", "var(--unique)"); snd("stamp");
-      const W = innerWidth, H = innerHeight, [bx, by] = btnCenter();
-      fxDim(k, .28, { color: "0,40,14", ms: 700 });
-      // 1막: 함대가 레이저를 쏨
-      for (let i = 0; i < 5; i++) k.add(flyBy("🛸", rand(1800, 2800), { y: rand(5, 36), size: rand(40, 70), dir: i % 2 ? -1 : 1, delay: i * 250 }));
-      for (let i = 0; i < 9; i++) k.at(500 + i * 260, () => {
-        const x0 = rand(0, W), y0 = rand(40, H * .3), x1 = rand(30, W - 30), y1 = rand(H * .45, H - 30), len = Math.hypot(x1 - x0, y1 - y0);
-        const l = k.div("fx-laser", "", { left: x0 + "px", top: y0 + "px", width: len + "px", rotate: Math.atan2(y1 - y0, x1 - x0) + "rad" });
-        l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 }).finished.then(() => l.remove(), () => l.remove());
-        burst(x1, y1, ["#ff4d4d", "#ffffff", "#ffd84a"], 10, [2, 7], 4, [16, 32]); tone(1900, .16, { type: "sawtooth", vol: .05, slide: .12 }); noise(.08, { vol: .12, hp: 3000 });
-      });
-      k.at(300, () => typeText("📡 지구의 버튼에게\n우리는 평화를 사랑한다"));
-      // 2막: 모선 강림 + 납치
-      const ship = k.div("fx-mother", "🛸");
-      k.anim(ship, [{ translate: "-50% -35vh" }, { translate: "-50% 0" }], { duration: 1100, delay: 2800, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "both" });
-      k.at(2800, () => { cine.rumble(2, .5); tone(90, 3, { type: "sawtooth", vol: .06, slide: .8 }); });
-      const shipBottom = H * .04 + Math.min(150, H * .2);
-      k.at(4000, () => {
-        const beam = k.div("fx-tractor", "", { top: shipBottom + "px", height: Math.max(80, by + 60 - shipBottom) + "px" });
-        k.anim(beam, [{ opacity: .5 }, { opacity: 1 }], { duration: 120, iterations: Infinity, direction: "alternate" });
-        k.anim(ship, [{ rotate: "-3deg" }, { rotate: "3deg" }], { duration: 400, iterations: Infinity, direction: "alternate" });
-        noiseF(2, { type: "bandpass", freq: 600, to: 2400, vol: .12 }); tone(220, 1.6, { type: "sine", vol: .07, slide: 3 }); setHint("…빨려 올라간다");
-        k.anim(btn, [{ translate: "0 -8px", rotate: "0deg", scale: "1" }, { translate: `0 ${-(by - shipBottom) * .6}px`, rotate: "300deg", scale: ".7", offset: .6 }, { translate: `0 ${-(by - shipBottom) - 10}px`, rotate: "720deg", scale: ".15" }],
-          { duration: 1600, easing: "ease-in", fill: "forwards" });
-        k.at(1600, () => { btn.style.visibility = "hidden"; k.on(() => { btn.style.visibility = ""; }); beam.remove(); snd("squeak", { vol: .7 }); setHint("…버튼이 사라졌다"); shake(); });
-      });
-      k.at(5800, () => { snd("glint", { vol: .5 }); k.anim(ship, [{ translate: "-50% 0" }, { translate: "160vw -12vh" }], { duration: 1000, easing: "ease-in", fill: "forwards" }); tone(300, 1, { type: "sine", vol: .06, slide: 4 }); });
-      // 3막: 돌려줌 + 별점
-      k.at(7200, () => {
-        btn.style.visibility = ""; setHint("…");
-        k.anim(btn, [{ translate: `${W * .3 - bx}px ${-by - 40}px`, rotate: "0deg", scale: ".6", opacity: 1 }, { translate: "0 -8px", rotate: "540deg", scale: "1", offset: .75, easing: "ease-in" },
-          { translate: "0 -60px", rotate: "560deg", scale: "1.1 .9", offset: .88, easing: "ease-out" }, { translate: "0 -8px", rotate: "720deg", scale: "1" }], { duration: 1100, fill: "forwards" });
-        snd("whistle_fall", { vol: .6 }); snd("thud", { at: 800, vol: .9 }); k.at(820, () => { shake(); cine.impact(.5); });
-      });
-      k.at(8400, () => { fxFloat(k, "⭐⭐⭐⭐", bx, by - 90, { size: 46, ms: 2200, rise: 50 }); setHint("👽 별점 4점 \"먹을 만했음\""); snd("glint", { vol: .6 }); snd("cheer", { vol: .3 }); });
-      k.at(10200, k.end);
-    }, 40000) },
+    detail: "외계인들이 왔다. 하늘을 덮는 모선이 내려와 버튼을 납치해 갔다. 지구 정복이 목적이었지만 버튼을 한 입 먹어 보고 마음을 바꿨다. 버튼은 돌려받았고, 한 입 자국과 별점 4점짜리 후기가 남아 있었다. '먹을 만했음.'",
+    prep: () => invasionPrep(), run: () => showRun(invasionShow) },   // js/shows-unique.js
 
   { id: "timestop", emoji: "⏸️", name: "시간 정지",      desc: "떨어지던 것들이 공중에서 멈췄다",
     detail: "시간이 멈췄다. 떨어지던 이모지들이 공중에 그대로 떠 있었다. 이 3초 동안 전 세계 사람들은 움직이지 않았다. 당신만 빼고. 그런데 그 시간에 한 일이 이모지 터뜨리기였다. 시간이 다시 흐르자 이모지들은 아무 일 없었다는 듯 떨어졌다.",

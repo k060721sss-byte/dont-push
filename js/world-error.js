@@ -147,8 +147,17 @@ function wePage(scale, { noBtn = false } = {}) {   // noBtn: 버튼만 빼고 (�
       const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (!r.width) continue;
       g.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; g.fillStyle = c.color; g.globalAlpha = +c.opacity; g.textBaseline = "alphabetic"; g.textAlign = "left";
       if ("letterSpacing" in g) g.letterSpacing = c.letterSpacing === "normal" ? "0px" : c.letterSpacing;
-      const txt = n.nodeValue.trim(), m = g.measureText(txt), asc = m.fontBoundingBoxAscent || r.height * .8, des = m.fontBoundingBoxDescent || r.height * .2;
-      g.fillText(txt, r.left, r.top + (r.height - asc - des) / 2 + asc); g.globalAlpha = 1;
+      // 좁은 화면에서 줄이 바뀐 글자는 줄마다 따로 그림
+      const lines = [];
+      if (rg.getClientRects().length > 1) for (let i = 0; i < n.nodeValue.length; i++) {
+        rg.setStart(n, i); rg.setEnd(n, i + 1); const q = rg.getBoundingClientRect(), last = lines[lines.length - 1]; if (!q.width) continue;
+        if (last && Math.abs(last.r.top - q.top) < 2) last.t += n.nodeValue[i]; else lines.push({ t: n.nodeValue[i], r: q });
+      } else lines.push({ t: n.nodeValue.trim(), r });
+      for (const { t, r } of lines) {
+        const m = g.measureText(t), asc = m.fontBoundingBoxAscent || r.height * .8, des = m.fontBoundingBoxDescent || r.height * .2;
+        g.fillText(t, r.left, r.top + (r.height - asc - des) / 2 + asc);
+      }
+      g.globalAlpha = 1;
     }
   }
   return cv;
