@@ -1,5 +1,5 @@
-// 신화 3 · 지구 전원 버튼 (30초). WebGL로 직접 그림 (외부 라이브러리 없음)
-// 필요: tools.js, audio.js, sounds.js, cinematics.js(cineKit, PHONE, flash)  ·  부르는 곳: events/mythic.js
+// 신화 · 지구 전원 버튼 (30초). WebGL로 직접 그림
+// 필요: myth-gl.js(그리기 엔진), cinematics.js(cineKit)  ·  부르는 곳: events/mythic.js
 //
 //  0.0 뚜껑: 어둠 속 버튼, 잠금 3개가 풀림 → 버튼이 아래로 떨어짐
 //  3.4 추락: 버튼 밑 수직 통로로 지구 중심까지
@@ -10,28 +10,9 @@
 // 소리는 assets/sfx/myth/earth_on.mp3 한 파일에 전부 들어 있음 (30초, 위 시각에 맞춰 만듦).
 // 시각을 바꾸면 소리와 어긋나므로 같이 고칠 것 → 만드는 스크립트: tools/earth-on-sound.py
 
-const EO = { gl: null, canvas: null, progs: null, tex: null, map: null };
-const EO_SND = "my_earth_on";
-
-/* ---------- 셰이더 ---------- */
-// 공통: uC = 화면 중심(uv), uv = 짧은 변 기준 -1~1
-const EO_HEAD = `
-precision highp float;
-uniform vec2 uRes, uC; uniform float uT, uFlash, uFov;
-float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
-float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
-float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*n2(p); p=p*2.03+17.; a*=.5; } return s; }
-vec2 screen(){ return (2.*gl_FragCoord.xy-uRes)/min(uRes.x,uRes.y)-uC; }
-vec4 finish(vec3 c,float a){
-  c+=uFlash*vec3(1.,.86,.64); c=1.-exp(-c*1.25);
-  c+=(h2(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022;            // 필름 알갱이 (그라데이션 띠도 없애줌)
-  return vec4(clamp(c,0.,1.)*a,a); }
-`;
-
+/* ---------- 셰이더 (공통 부분은 myth-gl.js의 MG_HEAD) ---------- */
 // 통로: 원통을 수식으로 바로 계산 (광선 행진 없음 → 폰에서도 가벼움)
-const EO_SHAFT = EO_HEAD + `
+const EO_SHAFT = MG_HEAD + `
 uniform float uZ,uV,uP,uRoll,uBeam,uLid,uEnd; uniform vec2 uOff,uTilt;
 void main(){
   vec2 uv=screen(); float cr=cos(uRoll),sr=sin(uRoll); uv=mat2(cr,-sr,sr,cr)*uv;
@@ -91,7 +72,7 @@ void main(){
 `;
 
 // 심장: 구 + 두께 있는 고리 5개 (전부 수식 교차)
-const EO_CORE = EO_HEAD + `
+const EO_CORE = MG_HEAD + `
 uniform vec3 uCam; uniform float uCore,uHeat,uWave; uniform mat3 uRot[5]; uniform float uLit[5];
 void main(){
   vec2 uv=screen(); vec3 o=uCam,f=normalize(-o),r=normalize(cross(vec3(0,1,0),f)),u=cross(f,r);
@@ -138,7 +119,7 @@ void main(){
 `;
 
 // 지구: uKor = 한국 방향. uWave = 불이 번진 각도(0~π)
-const EO_EARTH = EO_HEAD + `
+const EO_EARTH = MG_HEAD + `
 uniform sampler2D uMap; uniform vec3 uCam,uUp,uKor,uE1,uE2,uSun; uniform float uWave,uSunI,uBeamL,uBeamI,uRingR,uGap,uEarth,uRingI,uLock; uniform vec3 uRN[3];
 vec2 ll(vec3 n){ return vec2(atan(n.x,n.z)/6.28318+.5,.5-asin(clamp(n.y,-1.,1.))/3.14159); }
 void main(){
@@ -194,83 +175,20 @@ void main(){
   gl_FragColor=finish(col,1.); if(uEarth<1.) gl_FragColor=vec4(gl_FragColor.rgb,a); }
 `;
 
+const EO = mgEngine("지구 전원 버튼", "earth_on", { shaft: EO_SHAFT, core: EO_CORE, earth: EO_EARTH });
+let eoMap = null;   // 지구 지도 (그림을 받아 두는 Promise)
+
 /* ---------- 준비: 룰렛이 도는 동안 미리 (소리·지도 받기, 셰이더 만들기) ---------- */
 function earthOnPrep() {
-  if (!KNOWN.has(EO_SND)) {
-    KNOWN.add(EO_SND);
-    if (!WEB_OK) { const a = new Audio(sfxUrl(EO_SND)); a.preload = "auto"; a.load(); SFX[EO_SND] = a; }
-  }
-  bufLoad(EO_SND);
-  if (!EO.map) EO.map = new Promise((ok) => {
+  EO.prep();
+  if (!eoMap) eoMap = new Promise((ok) => {
     const s = document.createElement("script"); s.src = "assets/myth/earth-map.js";
     s.onload = () => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = window.EARTH_MAP; };
-    s.onerror = () => { EO.map = null; ok(null); };
+    s.onerror = () => { eoMap = null; ok(null); };
     document.head.appendChild(s);
   });
-  if (!EO.gl) try { eoBuild(); } catch (e) { console.warn("[지구 전원 버튼] WebGL 준비 실패", e); EO.gl = null; }
-}
-function eoBuild() {
-  const cv = document.createElement("canvas"); cv.className = "eo-canvas";
-  const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: "high-performance" });
-  if (!gl) return;
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const vs = sh(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }");
-  const make = (src) => {
-    const fs = sh(gl.FRAGMENT_SHADER, src), p = gl.createProgram();
-    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p);
-    return { p, fs, loc: {} };
-  };
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  EO.progs = { shaft: make(EO_SHAFT), core: make(EO_CORE), earth: make(EO_EARTH) };
-  EO.canvas = cv; EO.gl = gl; EO.tex = null;
-  cv.addEventListener("webglcontextlost", () => { EO.gl = null; });   // 다음에 다시 만듦
-}
-// 연출 시작 직전: 컴파일이 끝났는지 확인 + 한 번씩 그려서 첫 프레임 멈칫을 없앰
-function eoReady(map) {
-  const gl = EO.gl; if (!gl || !map) return false;
-  for (const k in EO.progs) {
-    const P = EO.progs[k];
-    if (!gl.getProgramParameter(P.p, gl.LINK_STATUS)) { console.warn("[지구 전원 버튼] 셰이더", k, gl.getShaderInfoLog(P.fs) || gl.getProgramInfoLog(P.p)); return false; }
-  }
-  if (!EO.tex) {
-    EO.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, EO.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, map);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  }
-  EO.canvas.width = EO.canvas.height = 8;
-  for (const k in EO.progs) eoDraw(k, {});
-  return true;
-}
-function eoDraw(name, U) {
-  const gl = EO.gl, P = EO.progs[name], cv = EO.canvas;
-  gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P.p);
-  U = { uRes: [cv.width, cv.height], uC: [0, 0], uFlash: 0, ...U };
-  for (const k in U) {
-    if (!(k in P.loc)) P.loc[k] = gl.getUniformLocation(P.p, k);
-    const l = P.loc[k], v = U[k]; if (!l) continue;
-    if (typeof v === "number") gl.uniform1f(l, v);
-    else if (k === "uRot") gl.uniformMatrix3fv(l, false, v);
-    else if (k === "uLit") gl.uniform1fv(l, v);
-    else if (k === "uRN") gl.uniform3fv(l, v);
-    else if (v.length === 2) gl.uniform2fv(l, v); else gl.uniform3fv(l, v);
-  }
-  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
-/* ---------- 계산 도구 ---------- */
-const eoCl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const eoSm = (a, b, x) => { x = eoCl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-const eoMix = (a, b, t) => a + (b - a) * t;
-const eoV = {
-  add: (a, b, k = 1) => a.map((x, i) => x + b[i] * k),
-  mul: (a, k) => a.map((x) => x * k),
-  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
-  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-  norm: (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); },
-};
 // x축으로 ax, y축으로 ay 돌린 행렬 (열 우선)
 function eoRot(ax, ay) {
   const a = Math.cos(ax), b = Math.sin(ax), c = Math.cos(ay), d = Math.sin(ay);
@@ -280,15 +198,10 @@ function eoRot(ax, ay) {
 /* ---------- 연출 ---------- */
 function mythEarthOn() {
   earthOnPrep();
-  const k0 = cineKit(); k0.div("m-black");
-  // 소리·지도가 덜 왔으면 검은 화면에서 최대 2.5초만 기다림
-  const wait = (p) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => later(() => r(null), 2500))]);
-  return Promise.all([wait(EO.map), wait(sfxLoading[EO_SND])]).then(([map]) => new Promise((res) => {
-    let ok = false;
-    try { ok = eoReady(map); } catch (e) { console.warn("[지구 전원 버튼]", e); }
-    k0.clean();
-    eoPlay(ok, res);
-  }));
+  return EO.start(eoMap, (map) => {
+    if (!map) return false;
+    if (!EO.tex.uMap) EO.texture("uMap", map, { gray: true, repeat: true });
+  }, eoPlay);
 }
 function eoPlay(webgl, res) {
   const k = cineKit(), { at } = k;
@@ -298,7 +211,7 @@ function eoPlay(webgl, res) {
   k.s("earth_on");
 
   /* 1막: 어둠 속 버튼 + 잠금 3개 */
-  const dark = k.div("eo-dark");
+  const dark = k.div("mg-dark");
   dark.style.setProperty("--x", bx + "px"); dark.style.setProperty("--y", by + "px"); dark.style.setProperty("--r", br * 1.03 + "px");
   dark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out" });
   const lock = k.div("eo-lock", `<svg viewBox="-100 -100 200 200">${[0, 1, 2].map((i) =>
@@ -317,7 +230,7 @@ function eoPlay(webgl, res) {
 
   /* 화면 그리기 (WebGL이 안 되는 기기는 소리·자막·번쩍임만) */
   const meter = k.div("eo-meter"); meter.hidden = true;
-  if (webgl) eoRun(k.add(EO.canvas), now, { bx, by, br, meter });
+  if (webgl) eoRun(k, now, { bx, by, br, meter });
   else { const g = k.div("eo-plain"); g.style.opacity = 0; at(3400, () => g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, fill: "forwards" })); }
 
   at(10600, () => { meter.hidden = true; buzz([200]); });
@@ -340,94 +253,77 @@ function eoPlay(webgl, res) {
   at(28500, () => dark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1100, easing: "ease-in", fill: "forwards" }));
   at(29450, () => { btn.classList.add("lit"); buzz([40]); btn.animate([{ scale: "1" }, { scale: "1.1 .86" }, { scale: ".96 1.05" }, { scale: "1" }], { duration: 380, delay: 60, easing: "ease-out" }); });
   at(30000, () => {
-    cancelAnimationFrame(EO.raf); k.clean(); btn.classList.remove("eo-on", "lit"); res();
+    EO.stop(); k.clean(); btn.classList.remove("eo-on", "lit"); res();
   });
 }
 
-function eoRun(cv, now, { bx, by, br, meter }) {
-  // 해상도: 픽셀 수 상한으로 시작 → 프레임이 밀리면 단계적으로 낮춤 (움직이는 장면이라 눈에 잘 안 띔)
-  let budget = PHONE ? 6.5e5 : 1.5e6, ema = 16, lastT = 0, slow = 0;
-  const size = () => {
-    const s = Math.min(Math.min(devicePixelRatio, 2), Math.sqrt(budget / (innerWidth * innerHeight)));
-    cv.width = Math.round(innerWidth * s); cv.height = Math.round(innerHeight * s);
-  };
-  size();
-  const FOV = .9, m = () => Math.min(innerWidth, innerHeight) / 2;
-  const toUv = (x, y) => [(x - innerWidth / 2) / m(), -(y - innerHeight / 2) / m()];
-  const c0 = toUv(bx, by), rb = br / m(), H = .93 / (rb * FOV);   // 통로 입구가 버튼 크기와 딱 겹치는 거리
+function eoRun(k, now, { bx, by, br, meter }) {
+  const FOV = .9, c0 = mgUv(bx, by), rb = br / mgHalf(), H = .93 / (rb * FOV);   // 통로 입구가 버튼 크기와 딱 겹치는 거리
   // 한국(37.5N 127.5E) 기준 방향
   const la = 37.5 * Math.PI / 180, lo = (127.5) * Math.PI / 180;
   const geo = (lat, lon) => [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
-  const kor = geo(la, lo), east = eoV.norm(eoV.cross([0, 1, 0], kor)), north = eoV.cross(kor, east);
+  const kor = geo(la, lo), east = mgV.norm(mgV.cross([0, 1, 0], kor)), north = mgV.cross(kor, east);
   const locks = [15.3, 14.75, 14.15, 13.5, 12.8];                 // 바깥 고리부터 맞물림
   const land = innerWidth > innerHeight;
   let last = "";
 
-  const frame = () => {
-    if (!cv.isConnected || !EO.gl) return;
-    const t = now(); let U, scene;
-    if (t < 3.4) { EO.raf = requestAnimationFrame(frame); lastT = t; return; }
+  EO.run(k, now, (t, cv) => {
+    let U, scene;
+    if (t < 3.4) return null;
 
     if (t < 10.6) {                                                                     // 추락
-      const s = t - 3.4, F = Math.max(0, s - .25), z = -H + F * F * 1.1 + .62 * Math.pow(F, 2.85), v = 2.2 * F + 1.77 * Math.pow(F, 1.85), p = eoCl(s / 7.2);
-      const off = eoSm(.3, 1.6, s), sw = eoSm(1.5, 4, s);
+      const s = t - 3.4, F = Math.max(0, s - .25), z = -H + F * F * 1.1 + .62 * Math.pow(F, 2.85), v = 2.2 * F + 1.77 * Math.pow(F, 1.85), p = mgCl(s / 7.2);
+      const off = mgSm(.3, 1.6, s), sw = mgSm(1.5, 4, s);
       scene = "shaft";
-      U = { uC: eoV.mul(c0, 1 - off), uZ: z, uV: v, uP: p, uFov: eoMix(FOV, 1.25, eoSm(2, 7, s)), uRoll: .5 * sw * Math.sin(s * .55) + s * .06 * sw,
-        uOff: [.22 * sw * Math.sin(s * 1.3), .18 * sw * Math.cos(s * 1.05)], uBeam: 0, uLid: z + H + .02 + 3.2 * eoSm(0, 2.2, s) + F * .8 + Math.pow(F, 3) * .10,
-        uTilt: [.5 * Math.sin(s * 1.7) * eoCl(s * .5), .45 * Math.sin(s * 2.3) * eoCl(s * .4)], uEnd: Math.pow(eoCl((s - 5.2) / 2), 3), uFlash: Math.pow(eoSm(6.95, 7.2, s), 2) * 2 };
-      const km = 6371 * Math.pow(eoCl((s - .4) / 6.6), 3);
+      U = { uC: mgV.mul(c0, 1 - off), uZ: z, uV: v, uP: p, uFov: mgMix(FOV, 1.25, mgSm(2, 7, s)), uRoll: .5 * sw * Math.sin(s * .55) + s * .06 * sw,
+        uOff: [.22 * sw * Math.sin(s * 1.3), .18 * sw * Math.cos(s * 1.05)], uBeam: 0, uLid: z + H + .02 + 3.2 * mgSm(0, 2.2, s) + F * .8 + Math.pow(F, 3) * .10,
+        uTilt: [.5 * Math.sin(s * 1.7) * mgCl(s * .5), .45 * Math.sin(s * 2.3) * mgCl(s * .4)], uEnd: Math.pow(mgCl((s - 5.2) / 2), 3), uFlash: Math.pow(mgSm(6.95, 7.2, s), 2) * 2 };
+      const km = 6371 * Math.pow(mgCl((s - .4) / 6.6), 3);
       const txt = s < .5 ? "" : km < 1 ? `-${Math.round(km * 1000)} m` : `-${Math.round(km).toLocaleString()} km`;
       if (txt !== last) { meter.hidden = !txt; meter.textContent = last = txt; }
     } else if (t < 17) {                                                                // 심장
-      const s = t - 10.6, off = eoSm(15.95, 16.3, t), D = eoMix(land ? 5.6 : 5.2, land ? 9.6 : 7, eoSm(.8, 4.7, s)) - .9 * eoSm(4.7, 5.4, s) + 30 * Math.pow(1 - eoCl(s / 1.7), 4);
-      const yaw = eoMix(.9, 0, eoSm(.5, 4.8, s)), pit = eoMix(.42, 0, eoSm(.5, 4.8, s));
+      const s = t - 10.6, off = mgSm(15.95, 16.3, t), D = mgMix(land ? 5.6 : 5.2, land ? 9.6 : 7, mgSm(.8, 4.7, s)) - .9 * mgSm(4.7, 5.4, s) + 30 * Math.pow(1 - mgCl(s / 1.7), 4);
+      const yaw = mgMix(.9, 0, mgSm(.5, 4.8, s)), pit = mgMix(.42, 0, mgSm(.5, 4.8, s));
       const rot = [], lit = []; let wave = 0, kick = 0;
       for (let i = 0; i < 5; i++) {
-        const L = locks[i], q = 1 - Math.pow(eoCl((t - (L - .75)) / .75), 3), dir = i % 2 ? 1 : -1;   // 맞물리기 직전에 확 빨라짐
+        const L = locks[i], q = 1 - Math.pow(mgCl((t - (L - .75)) / .75), 3), dir = i % 2 ? 1 : -1;   // 맞물리기 직전에 확 빨라짐
         rot.push(...eoRot(q * (dir * (1.15 + i * .13) + s * .16 * dir), q * (.75 * Math.sin(i * 2.1 + 1) + s * .22)));
-        lit.push(t > L ? eoCl((t - L) / .45) * (1 - off) : 0);
+        lit.push(t > L ? mgCl((t - L) / .45) * (1 - off) : 0);
         if (t > L && t - L < 1) { wave = (t - L) * 2.6 + .05; kick = Math.exp(-(t - L) * 9); }
       }
       const beat = Math.exp(-((t * 1.35) % 1) * 5), n = locks.filter((L) => t > L).length;
       scene = "core";
       U = { uCam: [Math.sin(yaw) * Math.cos(pit) * D, Math.sin(pit) * D, -Math.cos(yaw) * Math.cos(pit) * D], uFov: .9, uRot: rot, uLit: lit, uWave: off > 0 ? 0 : wave,
-        uCore: (.62 + .07 * n + beat * .10 + kick * .12) * (1 - off), uHeat: eoCl(n / 5 * .9 + kick * .1), uC: [kick * .012 * Math.sin(t * 90), kick * .015 * Math.cos(t * 80) + (land ? .1 : .05)],
+        uCore: (.62 + .07 * n + beat * .10 + kick * .12) * (1 - off), uHeat: mgCl(n / 5 * .9 + kick * .1), uC: [kick * .012 * Math.sin(t * 90), kick * .015 * Math.cos(t * 80) + (land ? .1 : .05)],
         uFlash: Math.max(0, 1 - s / .4) ** 3 * 3 };
       if (t > 16.32) { U.uCore = 0; U.uFlash = -.4; }                                   // 완전한 어둠
     } else if (t < 18.9) {                                                              // 점화: 거꾸로 솟구침
       const s = t - 17, v = 18 + 62 * s;
       scene = "shaft";
-      U = { uZ: 40 + 18 * s + 31 * s * s, uV: v, uP: 1 - s * .3, uFov: 1.15 + .35 * eoSm(0, 1.6, s), uRoll: -s * .55, uOff: [.42 * Math.cos(s * 1.1), -.42 * Math.sin(s * 1.1) - .05],
-        uBeam: eoCl(s / .12), uLid: 0, uTilt: [0, 0], uEnd: Math.pow(eoCl((s - 1.1) / .8), 3), uFlash: 3 * Math.exp(-s * 7) + 3 * Math.pow(eoSm(1.6, 1.9, s), 2),
+      U = { uZ: 40 + 18 * s + 31 * s * s, uV: v, uP: 1 - s * .3, uFov: 1.15 + .35 * mgSm(0, 1.6, s), uRoll: -s * .55, uOff: [.42 * Math.cos(s * 1.1), -.42 * Math.sin(s * 1.1) - .05],
+        uBeam: mgCl(s / .12), uLid: 0, uTilt: [0, 0], uEnd: Math.pow(mgCl((s - 1.1) / .8), 3), uFlash: 3 * Math.exp(-s * 7) + 3 * Math.pow(mgSm(1.6, 1.9, s), 2),
         uC: [.045 * Math.exp(-s * 1.2) * Math.sin(t * 71), .045 * Math.exp(-s * 1.2) * Math.cos(t * 63)] };
     } else {                                                                            // 지구
-      const s = t - 18.9, e = eoSm(-.8, 5.9, s) * .85 + .15 * eoCl(s / 5.9), D1 = land ? 6.4 : 3.95, D = eoMix(1.62, D1, e), th = eoMix(.42, 1.0, eoSm(0, 6, s)), brg = eoMix(4.55, 5.2, eoSm(0, 9, s));
-      const tan = eoV.add(eoV.mul(north, Math.cos(brg)), east, Math.sin(brg));
-      const cam = eoV.mul(eoV.add(eoV.mul(kor, Math.cos(th)), tan, Math.sin(th)), D), vw = eoV.norm(cam);
-      const up = eoV.norm(eoV.add(kor, vw, -eoV.dot(kor, vw))), rt = eoV.cross(up, vw);   // 화면 위·오른쪽
+      const s = t - 18.9, e = mgSm(-.8, 5.9, s) * .85 + .15 * mgCl(s / 5.9), D1 = land ? 6.4 : 3.95, D = mgMix(1.62, D1, e), th = mgMix(.42, 1.0, mgSm(0, 6, s)), brg = mgMix(4.55, 5.2, mgSm(0, 9, s));
+      const tan = mgV.add(mgV.mul(north, Math.cos(brg)), east, Math.sin(brg));
+      const cam = mgV.mul(mgV.add(mgV.mul(kor, Math.cos(th)), tan, Math.sin(th)), D), vw = mgV.norm(cam);
+      const up = mgV.norm(mgV.add(kor, vw, -mgV.dot(kor, vw))), rt = mgV.cross(up, vw);   // 화면 위·오른쪽
       // 고리 3개: 제각각 돌다가 24.9초에 화면을 보며 한 줄로
-      const rn = [], lk = eoCl((t - 23.9) / 1), q = 1 - lk * lk * lk;
+      const rn = [], lk = mgCl((t - 23.9) / 1), q = 1 - lk * lk * lk;
       for (let i = 0; i < 3; i++) { const a = [1.15, -.95, 1.35][i] * q + (t - 22) * .35 * q * (i - 1), b2 = [.5, 1.05, -.8][i] * q;
-        rn.push(...eoV.norm(eoV.add(eoV.add(eoV.mul(vw, Math.cos(a) * Math.cos(b2)), up, Math.sin(a)), rt, Math.cos(a) * Math.sin(b2)))); }
+        rn.push(...mgV.norm(mgV.add(mgV.add(mgV.mul(vw, Math.cos(a) * Math.cos(b2)), up, Math.sin(a)), rt, Math.cos(a) * Math.sin(b2)))); }
       const lock = t > 24.9 ? 1 : 0, hit = lock ? Math.exp(-(t - 24.9) * 3.5) : 0;
-      const fade = eoSm(27.9, 28.7, t), g = eoSm(28.4, 29.5, t), back = g * g;                   // 기호가 작아지며 버튼 위로
-      const F2 = .5, ringUv = 1.5 / (D1 * F2), z = eoMix(1, (br * .742) / m() / ringUv, back);
-      const c1 = [0, land ? .11 : .10], c = [eoMix(c1[0] * eoSm(0, 4, s), c0[0], back), eoMix(eoMix(land ? -.45 : 0, c1[1], eoSm(0, 4, s)), c0[1], back)];
-      const sd = eoV.norm(eoV.add(eoV.add(eoV.mul(vw, -.80), rt, .62), up, -.12));
+      const fade = mgSm(27.9, 28.7, t), g = mgSm(28.4, 29.5, t), back = g * g;                   // 기호가 작아지며 버튼 위로
+      const F2 = .5, ringUv = 1.5 / (D1 * F2), z = mgMix(1, (br * .742) / mgHalf() / ringUv, back);
+      const c1 = [0, land ? .11 : .10], c = [mgMix(c1[0] * mgSm(0, 4, s), c0[0], back), mgMix(mgMix(land ? -.45 : 0, c1[1], mgSm(0, 4, s)), c0[1], back)];
+      const sd = mgV.norm(mgV.add(mgV.add(mgV.mul(vw, -.80), rt, .62), up, -.12));
       scene = "earth";
-      U = { uC: c, uFov: F2 / z, uCam: cam, uUp: up, uKor: kor, uE1: north, uE2: east, uSun: sd, uSunI: eoSm(22.4, 25.5, t),
-        uWave: 3.25 * Math.pow(eoCl((t - 19.3) / 5.2), 1.55), uBeamL: t < 24.9 ? 60 : eoMix(.66, 60, Math.exp(-(t - 24.9) * 9)), uBeamI: eoMix(1, .62, lock) + hit * .5,
-        uRingR: 1.5 * eoMix(1.35, 1, eoSm(22.2, 23.6, t)), uGap: lock ? .38 * (1 - Math.exp(-(t - 24.9) * 9)) : 0, uRingI: eoSm(22.2, 23.2, t) * (.7 + .3 * lock + hit), uLock: lock ? 1 - Math.exp(-(t - 24.9) * 10) : 0,
+      U = { uC: c, uFov: F2 / z, uCam: cam, uUp: up, uKor: kor, uE1: north, uE2: east, uSun: sd, uSunI: mgSm(22.4, 25.5, t),
+        uWave: 3.25 * Math.pow(mgCl((t - 19.3) / 5.2), 1.55), uBeamL: t < 24.9 ? 60 : mgMix(.66, 60, Math.exp(-(t - 24.9) * 9)), uBeamI: mgMix(1, .62, lock) + hit * .5,
+        uRingR: 1.5 * mgMix(1.35, 1, mgSm(22.2, 23.6, t)), uGap: lock ? .38 * (1 - Math.exp(-(t - 24.9) * 9)) : 0, uRingI: mgSm(22.2, 23.2, t) * (.7 + .3 * lock + hit), uLock: lock ? 1 - Math.exp(-(t - 24.9) * 10) : 0,
         uRN: rn, uEarth: 1 - fade, uFlash: 4 * Math.exp(-s * 8) + hit * .35 };
-      cv.style.opacity = 1 - eoSm(29.44, 29.52, t);
+      cv.style.opacity = 1 - mgSm(29.44, 29.52, t);
     }
-    U.uT = t % 60;
-    eoDraw(scene, U);
-
-    const dt = (t - lastT) * 1000; lastT = t;
-    if (dt < 250) ema += (dt - ema) * .1;
-    if (ema > 24 && ++slow > 12 && budget > 1.6e5) { budget *= .62; slow = 0; ema = 16; size(); }
-    EO.raf = requestAnimationFrame(frame);
-  };
-  EO.raf = requestAnimationFrame(frame);
+    return [[scene, U]];
+  });
 }
