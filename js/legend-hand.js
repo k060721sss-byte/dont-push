@@ -48,36 +48,55 @@ void main(){ vec2 uv=screen(); float a=puff((uv-vec2(-.10,-.05))/(.60+uB1*.50),1
   // 2막: 작은 버튼 위로 내려오는 거대한 손가락
   wide: LEGEND_HAND_SDF + `
 uniform vec3 uCam,uTgt; uniform float uBtn,uDust,uFade;
+// 가리키는 손 전체: 검지(마디마다 굽음) + 손톱 + 접힌 손가락 셋 + 엄지 + 손등 + 손목. HS = 손 크기
+// 손가락 하나만 보이면 다른 것으로 오해받을 수 있어서, 손톱과 접힌 손가락이 화면에 꼭 같이 보이게 둘 것
+const float HS=.52;
+float fist(vec3 q){ float d=1e3; 
+  for(int i=0;i<3;i++){ float k=float(i),x=-.92-k*.86,r=.45-.035*k,y=3.55+k*.10; vec3 a=vec3(x,y,.10),b=vec3(x+.04,y-.95+k*.10,-1.02),c=vec3(x+.06,y+.10,-1.62),e=vec3(x+.08,y+.62,-.95);
+    float f=smin(cone(q,a,b,r+.08,r+.01),cone(q,b,c,r,r-.05),.12); f=smin(f,cone(q,c,e,r-.05,r-.10),.08); d=smin(d,f,.07); }
+  vec3 p=abs(q-vec3(-.95,4.75,-.12))-vec3(1.22,.95,.22); float palm=length(max(p,0.))+min(max(p.x,max(p.y,p.z)),0.)-.42; d=smin(d,palm,.30);
+  float th=smin(cone(q,vec3(.45,5.2,-.45),vec3(.80,4.05,-1.05),.62,.47),cone(q,vec3(.80,4.05,-1.05),vec3(.10,3.05,-1.50),.45,.36),.16); d=smin(d,th,.14);
+  return smin(d,cone(q,vec3(-.95,5.4,-.1),vec3(-.95,17.,.6),1.0,1.6),.6); }
+float index(vec3 q){ float d=cone(q,vec3(0.,.02,0.),vec3(0.,.98,.13),.345,.375); vec3 e=vec3(.345,.44,.33),w=q-vec3(0.,.16,-.08); float k0=length(w/e),k1=length(w/(e*e)); d=smin(d,k0*(k0-1.)/k1,.14);
+  d=smin(d,cone(q,vec3(0.,1.02,.14),vec3(0.,2.08,.42),.375,.42),.10); d=smin(d,length(q-vec3(0.,2.12,.47))-.45,.12); d=smin(d,cone(q,vec3(0.,2.12,.42),vec3(-.04,3.62,.02),.42,.54),.12);
+  d+=.020*exp(-pow((q.y-1.0)*16.,2.))*smoothstep(.2,-.2,q.z)+.026*exp(-pow((q.y-2.0)*13.,2.))*smoothstep(.5,0.,q.z);                                        // 마디 접히는 자리
+  d+=smoothstep(.35,.6,q.z)*(.010*sin(q.y*42.)*exp(-pow((q.y-2.12)*4.,2.))+.007*sin(q.y*50.)*exp(-pow((q.y-1.0)*6.,2.))); return d; }          // 마디 등 주름
+float nail(vec3 q){ vec3 w=q-vec3(0.,-.03,.275); w.z+=w.y*.10; vec3 e=vec3(.275,.46,.105); float k0=length(w/e),k1=length(w/(e*e)); return k0*(k0-1.)/k1; }
+float hand(vec3 p){ vec3 q=loc(p)/HS; float a=length(q-vec3(0.,1.6,.1))-2.65,b=cone(q,vec3(-.95,3.6,-.4),vec3(-.95,17.,.5),2.75,2.3);      // 멀리 있을 땐 둘러싼 도형까지의 거리만 (폰 부담 줄이기)
+  float d=a>.5?a:min(index(q),nail(q)); return (b>.5?min(d,b):smin(d,fist(q),.16))*HS; }
 float bt(vec3 p,out float m){ float r=length(p.xz); vec2 q=abs(vec2(r,p.y-.030))-vec2(.150,.030)+.012; float h=length(max(q,0.))+min(max(q.x,q.y),0.)-.012;
   q=abs(vec2(r,p.y-.070+r*r*1.3))-vec2(.105,.040)+.018; float c=length(max(q,0.))+min(max(q.x,q.y),0.)-.018; m=c<h?1.:2.; return min(c,h); }
 vec3 sky(vec3 d){ vec3 c=mix(vec3(.030,.050,.075),vec3(.006,.010,.018),smoothstep(-.05,.8,d.y)); float s=max(dot(d,normalize(vec3(-.35,.33,-1.))),0.);
   vec2 cp=vec2(atan(d.x,-d.z)*2.2,d.y*3.6)+vec2(uT*.03,0.); float n=fbm(cp*1.6+fbm(cp*1.3)*1.8); n=smoothstep(.25,.75,n)*1.25; c+=vec3(.20,.34,.48)*(pow(s,5.)*.55+pow(s,40.)*.5)*(.12+n); return c; }
-vec3 lit(vec3 p,vec3 d,float t,float sh){ vec3 q=loc(p),nl=fingN(q,max(.002,.0008*t)),nn; float lod=0.; float rd=ridge(q,nl,nn,lod);
-  mat3 M=mat3(cross(uA,uZd),uA,uZd); vec3 n=M*nn,v=-d; vec3 bl=vec3(0.,.14,0.)-p; float bd=dot(bl,bl); 
-  vec3 c=skin(q,n,v,normalize(bl),vec3(1.,.16,.07)*uBtn*.62/(bd+.10),rd);                       // 버튼의 붉은 빛
-  c+=skin(q,n,v,normalize(vec3(-.55,.42,-.9)),vec3(.40,.68,.98)*2.3,rd);                        // 뒤에서 오는 푸른 빛
-  c+=skin(q,n,v,normalize(vec3(.75,-.10,.65)),vec3(.50,.44,.42)*.34,rd);
-  c+=skin(q,n,v,normalize(vec3(-.95,.25,.30)),vec3(.24,.42,.62)*.85,rd);                       // 옆에서 형태를 살리는 빛
-  float fr=pow(1.-max(dot(n,v),0.),3.); c+=vec3(.25,.42,.60)*fr*.30; return c; }
+vec3 lit(vec3 p,vec3 d,float t,float sh){ vec3 q=loc(p)/HS; float e=max(.0012,.0006*t); vec2 k=vec2(1.,-1.); vec3 n=normalize(k.xyy*hand(p+k.xyy*e)+k.yyx*hand(p+k.yyx*e)+k.yxy*hand(p+k.yxy*e)+k.xxx*hand(p+k.xxx*e));
+  mat3 M=mat3(cross(uA,uZd),uA,uZd); vec3 v=-d,nn; float isN=step(nail(q),min(index(q),.02)+.004)*step(q.y,.6);
+  float rd=.86; if(q.y<.62&&isN<.5&&length(q.xy)<1.2){ rd=ridge(q,n*M,nn,0.); n=M*nn; } else if(isN<.5){ rd=.80+.12*n2(q.xy*9.+q.z*7.); }
+  vec3 tint=mix(vec3(1.),vec3(1.28,1.12,1.10),isN); if(isN>.5){ tint=mix(tint,vec3(1.45,1.50,1.42),smoothstep(-.33,-.37,q.y)); rd=1.; tint*=1.-.45*smoothstep(.34,.42,q.y); }        // 손톱 끝은 하얗게, 뿌리는 어둡게
+  float ao=clamp(.30+hand(p+n*.16)/.16*.70,0.,1.);
+  vec3 bl=vec3(0.,.14,0.)-p; float bd=dot(bl,bl); vec3 c=skin(q,n,v,normalize(bl),vec3(1.,.20,.09)*uBtn*.55/(bd+.12),rd);          // 버튼의 붉은 빛
+  c+=skin(q,n,v,normalize(vec3(-.70,.50,.50)),vec3(.72,.80,.92)*.80,rd);                                                          // 앞에서 비추는 달빛 (손 모양이 또렷하게)
+  c+=skin(q,n,v,normalize(vec3(.55,.40,-.75)),vec3(.36,.62,.95)*1.5,rd); c+=vec3(.80,.55,.45)*vec3(.050,.060,.078);
+  c=c*tint*ao; if(isN>.5) c+=vec3(.7,.82,1.)*pow(max(dot(reflect(d,n),normalize(vec3(-.55,.55,.62))),0.),24.)*.55;
+  return c+vec3(.22,.38,.56)*pow(1.-max(dot(n,v),0.),3.)*.26*ao; }
 void main(){ vec2 uv=screen(); vec3 f=normalize(uTgt-uCam),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f),o=uCam,d=normalize(f+(uv.x*r+uv.y*u)*uFov); float px=2./min(uRes.x,uRes.y)*uFov;
   float tf=d.y<0.?-o.y/d.y:1e4,t=.02,m=0.,mm; 
-  for(int i=0;i<70;i++){ vec3 p=o+d*t; float a=fing(loc(p))*.88,b=bt(p,mm); float s=min(a,b); if(s<max(.0006,px*t*.5)){ m=a<b?3.:mm; break; } t+=s; if(t>min(tf,16.)) break; }
+  for(int i=0;i<70;i++){ vec3 p=o+d*t; float a=hand(p)*.88,b=bt(p,mm); float s=min(a,b); if(s<max(.0006,px*t*.5)){ m=a<b?3.:mm; break; } t+=s; if(t>min(tf,16.)) break; }
   vec3 col; float T=t;
-  if(m<.5&&tf<60.){ T=tf; vec3 p=o+d*tf; float sh=1.; vec3 q=loc(p+vec3(0.,.02,0.)); float ao=clamp(fing(q)/1.5,0.,1.); ao=ao*ao*(3.-2.*ao);
+  if(m<.5&&tf<60.){ T=tf; vec3 p=o+d*tf; float sh=1.; float ao=clamp(hand(p+vec3(0.,.02,0.))/1.1,0.,1.); ao=ao*ao*(3.-2.*ao);
     float R=length(p.xz); vec2 g=abs(fract(p.xz*3.2)-.5); float line=smoothstep(.485-px*tf*2.,.497,max(g.x,g.y))*exp(-tf*.35);
     float gr=fbm(p.xz*9.)*.5+.5*n2(p.xz*60.); col=vec3(.030,.038,.046)*(.6+.7*gr)*(.15+.85*ao)+vec3(.05,.06,.07)*line*(.2+.8*ao);
     col+=vec3(1.,.13,.05)*uBtn*(.020/(R*R+.02))*(.6+.6*gr)*.5;
     vec3 n=normalize(vec3((n2(p.xz*24.)-.5)*.05,1.,(n2(p.xz*24.+9.)-.5)*.05)),rr=reflect(d,n); float s=.03; vec3 rc=sky(rr); 
-    for(int i=0;i<34;i++){ vec3 w=p+rr*s; float a=fing(loc(w))*.9,b=bt(w,mm); if(min(a,b)<.004){ rc=a<b?lit(w,rr,s+tf,1.):(mm<1.5?vec3(1.,.10,.04)*uBtn*.9:vec3(.01)); break; } s+=min(a,b); if(s>9.) break; }
+    for(int i=0;i<34;i++){ vec3 w=p+rr*s; float a=hand(w)*.9,b=bt(w,mm); if(min(a,b)<.004){ rc=a<b?lit(w,rr,s+tf,1.):(mm<1.5?vec3(1.,.10,.04)*uBtn*.9:vec3(.01)); break; } s+=min(a,b); if(s>9.) break; }
     float fr=.10+.75*pow(1.-max(dot(n,-d),0.),4.); col+=rc*fr*(.75+.4*gr);
   } else if(m>2.5) col=lit(o+d*t,d,t,1.);
   else if(m>.5){ vec3 p=o+d*t; vec2 e=vec2(.0015,0.); float z; vec3 n=normalize(vec3(bt(p+e.xyy,z)-bt(p-e.xyy,z),bt(p+e.yxy,z)-bt(p-e.yxy,z),bt(p+e.yyx,z)-bt(p-e.yyx,z)));
-    vec3 v=-d,rr=reflect(d,n); float fr=pow(1.-max(dot(n,v),0.),4.); float ao=clamp(fing(loc(p+vec3(0.,.02,0.)))/.8,.12,1.);
+    vec3 v=-d,rr=reflect(d,n); float fr=pow(1.-max(dot(n,v),0.),4.); float ao=clamp(hand(p+vec3(0.,.02,0.))/.8,.12,1.);
     if(m<1.5) col=vec3(.75,.045,.018)*(.22+.55*uBtn+.4*max(n.y,0.)*ao)+vec3(.8,.9,1.)*(pow(max(dot(rr,normalize(vec3(-.35,.5,-.8))),0.),30.)*.8+fr*.25)*ao;
     else col=vec3(.014,.015,.017)+sky(rr)*(.12+fr)*ao+vec3(1.,.12,.05)*uBtn*.10*smoothstep(.16,.10,length(p.xz)); }
   else col=sky(d);
   // 구름과 안개: 높을수록 짙어서 손가락이 구름을 뚫고 나오는 것처럼 보임
-  vec3 P=o+d*min(T,12.); float cl=fbm(P.xz*.55+vec2(uT*.10,0.)+P.y*.3); float h=smoothstep(1.9,5.2,P.y+cl*1.8-.6);
+  vec3 P=o+d*min(T,12.); float cl=fbm(P.xz*.55+vec2(uT*.10,0.)+P.y*.3); float h=smoothstep(3.3,6.4,P.y+cl*1.8-.6);
   vec3 fc=sky(d)*1.25+vec3(.035,.055,.075)*cl; col=mix(col,fc,clamp(h,0.,1.)*.94); col=mix(col,sky(d),1.-exp(-T*T*.006));
   // 버튼 불빛이 공기 중에 번짐
   float bb=dot(vec3(0.,.12,0.)-o,d); float bd=length(o+d*bb-vec3(0.,.12,0.)); if(bb<T+.2) col+=vec3(1.,.12,.05)*uBtn*.006/(bd*bd+.012);
@@ -101,12 +120,12 @@ void main(){ vec2 uv=screen(); vec2 cp=uv-uHit; vec4 sh=shards(cp*uFov); float c
   if(uShow>0.){ vec3 q0=loc(vec3(g0.xy,0.)); float c0=fing(q0);
     float edge=.0; if(c0<0.){                                                     // 유리에 눌린 부분: 지문이 하얗게 또렷
       float t=texture2D(uPrint,ptc(q0)).r; float dep=clamp(-c0/.16,0.,1.); float red=exp(-dep*7.); 
-      vec3 k=mix(vec3(.50,.17,.11),vec3(.98,.74,.62),t*(.35+.65*dep)); k=mix(k,vec3(.80,.22,.14)*(.5+.5*t),red*.75); col=k*(.42+.55*uLight)*(1.-.25*length(g0.xy)); col+=vec3(.5,.6,.65)*t*dep*.10; }
+      vec3 k=mix(vec3(.50,.17,.11),vec3(.98,.74,.62),t*(.35+.65*dep)); k=mix(k,vec3(.80,.22,.14)*(.5+.5*t),red*.75); col=k*(.42+.55*uLight)*(1.-.25*length(g0.xy)); col+=vec3(.5,.6,.65)*t*dep*.10; col*=smoothstep(.78,.30,q0.y); }   // 손끝만 빛을 받고 아래 마디는 어둠에 묻힘 (기둥처럼 보이지 않게)
     else { float t=2.2/d.z,m=0.; for(int i=0;i<60;i++){ float s=fing(loc(o+d*t))*.9; if(s<max(.0008,px*t*.4)){ m=1.;break; } t+=s; if(t>14.) break; }
       if(m>.5){ vec3 p=o+d*t,q=loc(p),nl=fingN(q,.002),nn; float rd=ridge(q,nl,nn,0.); vec3 n=mat3(cross(uA,uZd),uA,uZd)*nn,v=-d;
         float near=exp(-p.z*1.05); vec3 c=skin(q,n,v,normalize(vec3(.15,.25,-1.)),vec3(1.,.93,.88)*(.95*near*uLight+.02),rd);
         c+=skin(q,n,v,normalize(vec3(-.8,.5,.35)),vec3(.35,.60,.90)*.95,rd)+skin(q,n,v,normalize(vec3(.9,-.2,.4)),vec3(.9,.30,.16)*.30,rd);
-        col=mix(c,vec3(.006,.010,.016),1.-exp(-max(p.z-.2,0.)*.34)); }
+        col=mix(c,vec3(.006,.010,.016),1.-exp(-max(p.z-.2,0.)*.34)); col=mix(vec3(.004,.006,.010),col,smoothstep(.78,.30,q.y)); }
       col*=1.-.45*exp(-max(c0,0.)*16.)*uFlat; } }
   // 유리에 남은 지문
   float pa=0.; if(uPrintA>0.){ vec2 q=vec2(-pp.x,-pp.y)-vec2(0.,.02); vec2 tc=vec2(.5+q.x/1.12,.5+q.y/1.12); float el=length(q/vec2(.375,.47)); float body=smoothstep(1.03,.80,el+(fbm(q*7.)-.45)*.30)*(.72+.5*fbm(q*5.+3.));
@@ -187,7 +206,7 @@ function handScene(now, { bx, by, br }) {
   const c0 = [(bx - innerWidth / 2) / m, -(by - innerHeight / 2) / m];
   const norm = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); };
   // 내려오는 손가락의 방향: uA=손목 쪽, uZd=손등 쪽
-  const A = norm([.42, .86, .30]), Zd = norm([-A[0] * A[1], 1 - A[1] * A[1], -A[2] * A[1]]);
+  const A = norm([.40, .88, -.14]), B = [-.86, 0, .51], dp = A[0] * B[0] + A[2] * B[2], Zd = norm(B.map((v, i) => v - A[i] * dp));   // 옆모습: 손톱·접힌 손가락이 같이 보이게
   const tilt = 34 * Math.PI / 180, GA = [0, -Math.cos(tilt), Math.sin(tilt)], GZ = [0, Math.sin(tilt), Math.cos(tilt)];
   const beat = (t) => [6.6, 7.7, 8.6, 9.3, 9.8].reduce((a, b) => a + (t > b ? Math.exp(-(t - b) * 6) : 0), 0);
   LEGEND_HAND.run(now, (t) => {
@@ -195,10 +214,10 @@ function handScene(now, { bx, by, br }) {
       return ["fog", { uC: c0, uB1: lgKey(t, [[.6, 0], [1.6, 1], [2.4, .72], [4.2, .5]]), uB2: lgKey(t, [[2.4, 0], [3.4, 1], [4.4, .95]]), uDark: lgKey(t, [[0, 0], [.9, .52], [3.4, .68], [4.4, 1]]) }];
     }
     if (t < 10.9) {                                                                    // 강하
-      const gap = t < 9.9 ? lgKey(t, [[4.4, 3.6], [6.2, 2.0], [8.2, .85], [9.9, .10]]) : .10 - .012 * lgSm(9.9, 10.9, t);
+      const gap = t < 9.9 ? lgKey(t, [[4.4, 2.6], [6.2, 1.55], [8.2, .70], [9.9, .07]]) : .10 - .012 * lgSm(9.9, 10.9, t);
       const s = lgSm(4.4, 9.9, t), p = beat(t);
-      const cam = wide ? [lgMix(-.9, -.34, s), lgMix(.16, .20, s), lgMix(2.7, 1.30, s)] : [lgMix(-.8, -.36, s), lgMix(.16, .20, s), lgMix(3.7, 1.75, s)];
-      return ["wide", { uCam: [cam[0], cam[1], cam[2]], uTgt: [lgMix(.30, .06, s), lgMix(wide ? 1.5 : 1.9, wide ? .36 : .52, s), 0], uFov: wide ? .72 : .62, uPos: [0, .110 + gap + .50, .10], uA: A, uZd: Zd,
+      const cam = wide ? [lgMix(-.7, -.30, s), lgMix(.30, .26, s), lgMix(4.4, 2.7, s)] : [lgMix(-.5, -.25, s), lgMix(.35, .30, s), lgMix(5.0, 2.9, s)];
+      return ["wide", { uCam: [cam[0], cam[1], cam[2]], uTgt: [lgMix(.45, wide ? .30 : .38, s), lgMix(wide ? 1.7 : 2.0, wide ? .92 : 1.05, s), 0], uFov: wide ? .72 : .62, uPos: [-.03, .110 + gap + .205, 0], uA: A, uZd: Zd,
         uBtn: lgKey(t, [[4.4, .7], [9.9, 1.0]]) * (t > 9.95 ? 1 - .75 * lgSm(9.95, 10.5, t) : 1) + p * .35, uDust: lgSm(7, 9.9, t), uFade: lgSm(4.4, 5.3, t) * (t > 10.82 ? 0 : 1), uExp: 1.55, uC: [Math.sin(t * 60) * p * .004, Math.cos(t * 53) * p * .004] }];
     }
     // 유리 안쪽
@@ -207,7 +226,7 @@ function handScene(now, { bx, by, br }) {
     const ps = lgMix(lgMix(1, wide ? 1.12 : 1.22, an), (br / m) * 1.45, back);
     const pc = [lgMix(0, c0[0], back), lgMix(lgMix(0, .06, an), c0[1], back)];
     return ["glass", {
-      uFov: lgMix(lgMix(wide ? .80 : .92, wide ? .74 : .86, lgSm(0, 2.6, s)) - .07 * hit, 1, lgSm(13.6, 15, t)), uC: [hit * .05 * Math.sin(t * 77), hit * .05 * Math.cos(t * 69)], uShow: t < 15.1 ? 1 : 0, uHit: [0, 0], uA: GA, uZd: GZ, uPos: [0, -.02 - out * .5, .505 - press + 5.5 * out * out], uFlat: 1 - out,
+      uFov: lgMix(lgMix(wide ? .56 : .40, wide ? .52 : .36, lgSm(0, 2.6, s)) - .04 * hit, 1, lgSm(13.6, 15, t)), uC: [hit * .05 * Math.sin(t * 77), hit * .05 * Math.cos(t * 69)], uShow: t < 15.1 ? 1 : 0, uHit: [0, 0], uA: GA, uZd: GZ, uPos: [0, -.02 - out * .5, .505 - press + 5.5 * out * out], uFlat: 1 - out,
       uLight: lgKey(t, [[10.9, 1.35], [11.4, 1.0], [13.6, .92], [14.8, .5]]), uCrack: s < .02 ? 0 : .3 + 2.6 * (1 - Math.exp(-s * 9)) + .25 * lgSm(11.9, 12.1, t) + .3 * lgSm(12.9, 13.1, t),
       uCrackA: lgKey(t, [[14.6, 1], [15.4, .30], [18.6, .30], [19.5, .8]]), uPrintA: lgSm(13.6, 14.3, t) * lgKey(t, [[17.36, 1], [17.52, .16], [18.6, .16], [19.2, 1]]), uPS: ps, uPC: pc,
       uScan: t < 15.0 ? -1 : t < 16.1 ? lgMix(-.02, 1.05, (t - 15) / 1.1) : 2, uMin: lgCl((t - 15.4) / .9), uDup: t < 16.1 ? 1.4 : 1.4 * Math.pow(1 - lgSm(16.1, 17.3, t), 2), uDupA: lgSm(16.1, 16.4, t),
