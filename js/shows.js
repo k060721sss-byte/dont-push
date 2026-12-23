@@ -307,3 +307,71 @@ function fireworksShow(k) {
   k.at(7450, () => setHint("하늘에도 적혀 있었다"));
   k.at(FW_END * 1000, k.end);
 }
+
+/* =========================================================
+   🧩 shows-epic.js·shows-unique.js가 같이 쓰는 셰이더 조각
+   ========================================================= */
+// 화면 그림(uPage), 패널 자리(uPan·uSh), 버튼 자리(uBt = 중심·반지름). lit() = 어두운 방에서 빛 하나를 받은 패널
+const SH_COMMON = MG_HEAD + `
+uniform sampler2D uPage; uniform vec4 uPan; uniform vec3 uBt; uniform float uSh;
+vec2 tx(vec2 p){ vec2 u=p*min(uRes.x,uRes.y)/uRes*.5+.5; return vec2(u.x,1.-u.y); }
+vec3 page(vec2 p){ return texture2D(uPage,clamp(tx(p),0.,1.)).rgb; }
+float pmask(vec2 p){ vec2 c=(uPan.xy+uPan.zw)*.5,s=vec2(uSh,-uSh)*.5,h=(uPan.zw-uPan.xy-uSh)*.5; vec2 a=abs(p-c+s),b=abs(p-c-s); return max(step(a.x,h.x)*step(a.y,h.y),step(b.x,h.x)*step(b.y,h.y)); }
+vec3 bump(vec2 p){ vec2 q=(p-uBt.xy)/uBt.z; float d=step(dot(q,q),1.); return normalize(vec3(q*d*.85,1.05-d*.35*length(q))); }
+vec3 lamp(vec2 p,vec3 n,vec3 lp,vec3 lc){ vec3 L=vec3(lp.xy-p,lp.z); float d2=dot(L,L); L/=sqrt(d2); float g=step(length(p-uBt.xy),uBt.z); return lc*(max(dot(n,L),0.)*1.2/(1.+d2)); }
+float gloss(vec2 p,vec3 n,vec3 lp){ vec3 L=normalize(vec3(lp.xy-p,lp.z)); return pow(max(dot(reflect(vec3(0.,0.,-1.),n),L),0.),26.)*step(length(p-uBt.xy),uBt.z); }
+`;
+// 3D 버튼: 까만 받침 + 빨간 덮개. 앞면은 진짜 버튼 그림을 입힘. uM = 회전, uP3 = 화면 위치·크기
+const SH_BUTTON3 = `
+uniform sampler2D uFull; uniform mat3 uM; uniform vec3 uP3; uniform float uBare,uBite;
+float sdBtn(vec3 p){ float r=length(p.xy); vec2 a=abs(vec2(r,p.z+.30))-vec2(.92,.10); float b=length(max(a,0.))+min(max(a.x,a.y),0.)-.05;
+  vec2 c=abs(vec2(r,p.z-.02-.10*(1.-r*r)))-vec2(.86,.16); float d=min(b,length(max(c,0.))+min(max(c.x,c.y),0.)-.13);
+  if(uBite>0.){ vec2 k=p.xy-vec2(.86,.62); float a=atan(k.y,k.x); d=max(d,(.60+.045*abs(sin(a*7.)))*uBite-length(k)); } return d; }
+#ifdef HORNS
+// 보스전: 뿔, 화난 눈, 이빨 난 입, 용암 금 (js/shows-unique.js)
+uniform float uDmg,uWake,uJaw,uHit,uDie,uKO; uniform vec2 uLk;
+float seg(vec3 p,vec3 a,vec3 b,float r1,float r2){ vec3 d=b-a; float h=clamp(dot(p-a,d)/dot(d,d),0.,1.); return length(p-a-d*h)-mix(r1,r2,h); }
+float horn(vec3 p){ p.x=abs(p.x); float w=max(uWake,.001); p=(p-vec3(.60,.62,-.05))/w; float d=min(seg(p,vec3(-.1,-.1,0.),vec3(.30,.30,.05),.22,.165),min(seg(p,vec3(.30,.30,.05),vec3(.42,.70,.14),.165,.095),seg(p,vec3(.42,.70,.14),vec3(.26,1.06,.30),.095,.008))); return d*w+(1.-step(.02,uWake)); }
+float sdAll(vec3 p){ return min(sdBtn(p),horn(p)); }
+vec2 lava(vec2 p){ vec2 i=floor(p),f=fract(p); float a=9.,b=9.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(float(x),float(y)); vec2 r=o+.5+(vec2(h2(i+o+3.),h2(i+o+9.))-.5)*.85-f; float d=dot(r,r); if(d<a){ b=a; a=d; } else if(d<b) b=d; } return vec2(sqrt(b)-sqrt(a),0.); }
+#else
+float sdAll(vec3 p){ return sdBtn(p); }
+#endif
+vec3 nBtn(vec3 p){ vec2 e=vec2(.004,-.004); return normalize(e.xyy*sdAll(p+e.xyy)+e.yyx*sdAll(p+e.yyx)+e.yxy*sdAll(p+e.yxy)+e.xxx*sdAll(p+e.xxx)); }
+// L = 빛 방향(화면 기준), lc = 빛 색, am = 둘레 빛. 돌려주는 값의 a = 가려짐
+vec4 btn3(vec2 uv,vec3 L,vec3 lc,vec3 am){ vec2 q=(uv-uP3.xy)/uP3.z; 
+#ifdef HORNS
+  if(dot(q,q)>4.4) return vec4(0.);
+#else
+  if(dot(q,q)>1.9) return vec4(0.);
+#endif
+ 
+  vec3 o=vec3(q*1.0,3.)*uM,d=normalize(vec3(q*.05,-1.))*uM; float t=1.4; float s=1.; for(int i=0;i<34;i++){ s=sdAll(o+d*t); if(s<.003||t>5.) break; t+=s*.92; }
+  if(s>.03) return vec4(0.); vec3 p=o+d*t,n=nBtn(p); float red=step(-.19,p.z); float fr=smoothstep(.55,.85,n.z)*red*(1.-uBare);
+  vec3 c=mix(vec3(.022),vec3(.62,.035,.015),red); vec3 tex=texture2D(uFull,tx(uBt.xy+p.xy*uBt.z*.985)).rgb; c=mix(c,tex*tex,fr); vec3 em=vec3(0.);
+#ifdef HORNS
+  float hn=step(horn(p),sdBtn(p)); vec2 f=p.xy; vec3 plain=vec3(.50,.022,.012); c=mix(c,plain,fr*smoothstep(.1,.5,uWake)); c=mix(c,mix(vec3(.30,.24,.17),vec3(.05,.035,.03),smoothstep(1.5,.75,length(p.xy)))*(.75+.35*sin(length(p.xy-vec2(sign(p.x)*.6,.6))*44.)),hn);
+  float dead=1.; if(uDie>0.){ float bn=fbm(p.xy*2.6+4.)*.75+.25*length(p.xy)*.6; float th=uDie*1.05; if(bn<th-.02) return vec4(0.); em+=vec3(2.6,1.0,.25)*smoothstep(th+.10,th,bn); }
+  float ew=smoothstep(.3,.9,uWake); vec2 lk=uLk; vec2 e=vec2(abs(f.x)-.36,f.y-.17); float brow=.075+.52*e.x; float ey=max(length(e/vec2(.25,.19))-1.,(e.y-brow*ew)*6.); if(uKO>.5) ey=min(abs(e.x-e.y),abs(e.x+e.y))*7.-.32+step(.17,length(e))*9.; float eo=smoothstep(.06,-.06,ey)*ew*(1.-hn)*step(0.,n.z);
+  float ring=smoothstep(.55,.0,ey)*ew*(1.-hn); c*=1.-.75*ring*step(0.,n.z); em+=eo*mix(vec3(1.7,1.05,.22),vec3(2.4,.55,.10),smoothstep(-1.,0.,ey)); vec2 pu=vec2(f.x-sign(f.x)*.33-lk.x,f.y-.14-lk.y); if(uKO<.5) em*=1.-eo*smoothstep(.055,.035,length(pu*vec2(1.7,.8)));
+  // 입
+  float my=-.36+.55*f.x*f.x,mh=.03+.15*uJaw; float zu=abs(fract(f.x*4.+.5)-.5)*2.,zl=abs(fract(f.x*4.)-.5)*2.; float up=my+mh-zu*mh*.85,lo=my-mh+zl*mh*.85; float mi=smoothstep(0.,.02,min(up-f.y,f.y-lo))*smoothstep(.52,.46,abs(f.x))*ew*step(0.,n.z)*(1.-hn); float mo=smoothstep(.05,0.,abs(f.y-my)-mh)*smoothstep(.58,.50,abs(f.x))*ew*step(0.,n.z)*(1.-hn); c=mix(c,vec3(.75,.66,.48),mo*step(.2,uJaw)); c*=1.-.6*mo*(1.-step(.2,uJaw)); c*=1.-mi; em+=mi*vec3(1.6,.42,.06)*(.6+.6*n2(f*9.-vec2(0.,uT*3.)));
+  // 용암 금
+  if(uDmg>.01){ float v=lava(p.xy*2.7+vec2(0.,p.z*1.3)).x; float gate=smoothstep(1.-uDmg,1.02-uDmg*.9,n2(p.xy*2.1+11.)*.75+.25*n2(p.xy*5.)+.12); float w=.02+.085*uDmg; float k=smoothstep(w,w*.25,v)*gate*(1.-eo)*(1.-mi); c*=1.-.8*smoothstep(w*2.4,w,v)*gate; em+=k*vec3(2.2,.62,.09)*(.7+.5*sin(uT*7.+p.x*5.)*.5+uHit); }
+  em+=c*uHit*2.2;
+#endif
+  vec3 nw=uM*n,h=normalize(L+vec3(0.,0.,1.)); float df=max(dot(nw,L),0.),sp=pow(max(dot(nw,h),0.),48.); float rim=pow(1.-max(nw.z,0.),3.);
+  c=c*(am+lc*df)+lc*sp*.55*(.35+.65*red)+(am*.6+lc*.10)*rim+em; return vec4(c,smoothstep(.03,.006,s)); }
+`;
+// 3D 회전 행렬 (x → y → z 순서, WebGL 열 우선)
+function shRot(x, y, z) {
+  const [a, b, c, d, e, f] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
+  return [c * e, c * f, -d, b * d * e - a * f, b * d * f + a * e, b * c, a * d * e + b * f, a * d * f - b * e, a * c];
+}
+// 화면 자리 값 묶음
+function shPlace() {
+  const m = mgHalf(), r = panel.getBoundingClientRect(), a = mgUv(r.left, r.bottom + 8), b = mgUv(r.right + 8, r.top), B = mgBtn(), c = mgUv(B.x, B.y);
+  return { U: { uPan: [...a, ...b], uSh: 8 / m, uBt: [c[0], c[1], (B.r - .5) / m] }, B, b: c, br: (B.r - .5) / m, hx: innerWidth / 2 / m, hy: innerHeight / 2 / m, land: innerWidth > innerHeight };
+}
+const shPeak = (t, c, w) => Math.exp(-Math.pow((t - c) / w, 2));
+const shCap = (k, text, y, ms = 900, size = 40) => fxFloat(k, text, innerWidth / 2, innerHeight * y, { size: Math.min(size, innerWidth * .1), ms, rise: 14 });

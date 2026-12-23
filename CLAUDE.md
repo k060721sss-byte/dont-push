@@ -31,6 +31,9 @@
 | `js/legend-hand.js` | 전설 '화면 밖의 손가락' 20.4초 (`legendHand`, 준비 `legendHandPrep`). 지문 그림 `assets/legend/print.js`(만들기 `tools/legend-print.py`) |
 | | 두 전설의 소리는 `assets/sfx/myth/legend_gold.mp3`, `legend_hand.mp3` 한 파일씩. 시각을 바꾸면 `tools/legend-sound.py`도 같이 고쳐 다시 만들 것 |
 | `js/shows.js` | 에픽·유니크 등장 연출(`gradeIntro`: 룰렛 직후 보라색 빛 0.5초 / 주황색 금 1초), WebGL로 그리는 이벤트(`blackholeShow`, `fireworksShow`). 틀은 `showGL(k, 엔진, 준비, 그리기)`, 엔진은 `mgEngine(이름, null, 장면)`. 첫·마지막 프레임은 진짜 화면과 같아야 함 |
+| | 공용 셰이더 조각도 여기: `SH_COMMON`(화면 그림·패널 자리·조명), `SH_BUTTON3`(3D 버튼, `#define HORNS`면 보스 모습), 자리 값 `shPlace()`, 자막 `shCap()` |
+| `js/shows-epic.js` | 에픽 유성우 `meteorShow`, 우주 유영 `spaceShow`, 공룡 등장 `dinoShow` |
+| `js/shows-unique.js` | 유니크 외계인 침공 `invasionShow`, 화면 깨짐 `glassShow`, 보스전 `bossShow` |
 | `js/main.js` | 저장(`save`), 뽑기(`rollGrade`), 버튼 누르기 흐름, 결과 줄, 마일스톤, 도감 |
 | `js/board.js` | 랭킹판 (Supabase): 닉네임·누른 횟수·도감 수 올리기, 순위, 다른 기기에서 이어하기 링크 |
 | `js/share.js` | 도감 자랑 카드: 도감 현황을 이미지로 그려 공유(폰)·저장(PC) |
@@ -38,7 +41,7 @@
 | `assets/` | 사진·음원 파일 (`assets/sfx/` = Earshot 효과음) |
 
 스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님). 파일끼리 전역 이름을 같이 쓴다.
-- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `main` → `board` → `share` → `achievements`.
+- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `shows-epic` → `shows-unique` → `main` → `board` → `share` → `achievements`.
   파일을 읽는 순간 바로 실행되는 코드(맨 바깥 줄)는 **앞에서 불러온 파일**의 것만 쓸 수 있다. 함수 안에서는 어느 파일 것이든 써도 된다.
 - 같은 이름을 두 파일에서 `const`/`let`/`function`으로 만들면 사이트 전체가 멈춘다. 새 이름을 만들기 전에 검색할 것.
 - `index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.

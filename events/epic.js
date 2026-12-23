@@ -84,16 +84,8 @@ addEvents("epic", [
     }) },
 
   { id: "shower",  emoji: "🌠", name: "유성우",         desc: "별이 비처럼 쏟아진다",
-    detail: "유성우가 쏟아졌다. 소원을 열 개 넘게 빌 수 있는 기회였다. 다 빌었나? 하나라도 이뤄지면 이 버튼 덕분인 걸로 하자. 마지막의 큰 별은 소원 접수 마감을 알리는 종소리였다.",
-    run: () => showRun((k) => {
-      fxSky(k, { n: 50, bg: "linear-gradient(rgba(4,6,22,.8), rgba(14,26,62,.6))" });
-      let n = 0;
-      for (let i = 0; i < 13; i++) { const at = 500 + i * 230 + rand(-60, 60); fxMeteor(k, at); k.at(at + 250, () => setHint(trf("🌠 소원 {n}개 빌었다", { n: ++n }))); }
-      fxMeteor(k, 3700, { big: true });
-      k.at(3750, () => snd("glint", { vol: .8 }));
-      k.at(4650, () => { fxRing(k, ...btnCenter(), "#bfe3ff", 900); shake(); cine.impact(.5); revealNow(); stamp("에픽!", "var(--epic)"); snd("stamp"); setHint(trf("소원 {n}개… 너무 욕심 아니야?", { n: n + 1 })); });
-      k.at(6000, k.end);
-    }) },
+    detail: "유성우가 쏟아졌다. 소원을 스무 개쯤 빌 수 있는 기회였다. 그런데 제일 큰 별똥별이 소원을 직접 접수하러 왔다. 버튼에 꽂혔다. 천문학자들은 이것을 '배달 사고'라고 부른다.",
+    prep: () => meteorPrep(), run: () => showRun(meteorShow) },   // js/shows-epic.js
 
   { id: "propose", emoji: "💍", name: "청혼",           desc: "버튼이 무릎을 꿇었다",
     detail: "버튼이 청혼했다. 조명이 꺼지고, 반지 상자가 열리고, 버튼은 한쪽 무릎을 꿇었다(무릎은 없다). 거절 버튼은 도망치도록 설계되어 있다. 이 청혼의 성공률은 100%다.",
@@ -173,29 +165,8 @@ addEvents("epic", [
     }) },
 
   { id: "dino",    emoji: "🦖", name: "공룡 등장",      desc: "쿵… 쿵… 쿵…",
-    detail: "공룡이 나타났다. 6,600만 년 전 멸종한 줄 알았지만, 이 버튼 뒤에 숨어 있었다. 포효하고, 킁킁거리고, 에취 한 번에 버튼을 날려버린 뒤 민망해서 돌아갔다. 알레르기였다.",
-    run: () => showRun((k) => {
-      const W = innerWidth, [bx] = btnCenter(), tx = Math.max(W * .42, Math.min(bx + 70, W - 170));   // 공룡이 서는 자리
-      const d = k.div("fx-dino", "🦖");
-      k.anim(d, [{ translate: `${W + 30}px 0` }, { translate: `${tx}px 0` }], { duration: 2400, delay: 400, easing: "linear", fill: "both" });
-      k.anim(d, [{ marginBottom: "0px" }, { marginBottom: "12px" }, { marginBottom: "0px" }], { duration: 400, delay: 400, iterations: 6 });
-      cine.rumble(2.6, .5); document.body.classList.add("tremor"); k.on(() => document.body.classList.remove("tremor")); k.at(900, () => document.body.classList.remove("tremor"));
-      for (let i = 0; i < 5; i++) k.at(700 + i * 480, () => { snd("thud", { vol: .8, rate: .85 }); shake(); btn.animate([{ translate: "0 -8px" }, { translate: "0 -26px" }, { translate: "0 -8px" }], { duration: 300 }); });
-      k.at(2900, () => { revealNow(); stamp("RAWR!", "var(--epic)", true); snd("stamp"); tone(110, 1.1, { type: "sawtooth", vol: .16, slide: .55 }); tone(165, 1, { type: "sawtooth", vol: .08, slide: .5 }); noiseF(1.1, { type: "bandpass", freq: 700, to: 250, vol: .4 }); cine.impact(.6); shake();
-        k.anim(d, [{ scale: "1" }, { scale: "1.35" }, { scale: "1.2" }, { scale: "1.35" }, { scale: "1" }], { duration: 1100 });
-        btnFace(k, "scared"); k.anim(btn, [{ translate: "-5px -8px" }, { translate: "5px -8px" }], { duration: 70, iterations: 14, direction: "alternate" }); });
-      k.at(4200, () => { fxSay(k, d, "킁킁…"); noiseF(.35, { type: "bandpass", freq: 300, to: 1500, vol: .25 }); noiseF(.35, { type: "bandpass", freq: 300, to: 1500, vol: .25, at: .5 }); });
-      k.at(5000, () => { fxSay(k, d, "에…에…"); k.anim(d, [{ scale: "1" }, { scale: "1.15" }], { duration: 900, fill: "forwards" }); });
-      k.at(5900, () => {                                                                                   // 에에에취!
-        snd("sneeze", { vol: .9 }); noiseF(.6, { type: "lowpass", freq: 3000, to: 300, vol: .4 }); shake(); cine.impact(.5);
-        k.anim(d, [{ scale: "1.15" }, { scale: "1.45" }, { scale: "1" }], { duration: 400 });
-        for (let i = 0; i < 5; i++) k.anim(k.div("fx-wind", "💨", { left: tx + "px", top: 34 + i * 8 + "vh" }), [{ translate: "0 0", opacity: 1 }, { translate: `${-tx - 120}px ${rand(-30, 30)}px`, opacity: 0 }], { duration: 750, delay: i * 40, easing: "ease-out", fill: "both" });
-        const blow = k.anim(btn, [{ translate: "0 -8px", rotate: "0deg" }, { translate: "-70vw -60px", rotate: "-540deg", offset: .35 }, { translate: "-70vw -8px", rotate: "-540deg", offset: .45 }, { translate: "0 -8px", rotate: "0deg" }], { duration: 1500, easing: "ease-out" });
-        k.at(1400, () => { snd("pfft", { vol: .6 }); btn.classList.remove("scared"); btn.classList.add("sad"); speak("…알레르기래", 1600); });
-      });
-      k.at(7600, () => { fxSay(k, d, "…미안"); k.anim(d, [{ translate: `${tx}px 0` }, { translate: `${W + 30}px 0` }], { duration: 1500, easing: "ease-in", fill: "forwards" }); for (let i = 0; i < 3; i++) k.at(i * 450, () => snd("thud", { vol: .5 - i * .1, rate: .9 })); });
-      k.at(9300, k.end);
-    }) },
+    detail: "공룡이 나타났다. 6,600만 년 전 멸종한 줄 알았지만, 이 버튼 뒤에 숨어 있었다. 화면만 한 눈으로 당신을 노려보고, 킁킁거리고, 에취 한 번에 모든 걸 콧물로 덮은 뒤 사과했다. 알레르기였다.",
+    prep: () => dinoPrep(), run: () => showRun(dinoShow) },   // js/shows-epic.js
 
   { id: "timewarp", emoji: "⏳", name: "시간 역행",     desc: "과거로 돌아간다",
     detail: "시간이 거꾸로 흘렀다. 시계가 미친 듯이 반대로 돌고, 세상은 옛날 비디오테이프처럼 지지직거렸다. 하지만 버튼 누른 횟수는 돌아가지 않았다. 과거는 바꿀 수 있어도 기록은 못 바꾼다.",
@@ -237,19 +208,8 @@ addEvents("epic", [
     }) },
 
   { id: "space",   emoji: "🌌", name: "우주 유영",      desc: "무중력 상태",
-    detail: "패널이 우주로 떠올랐다. 별이 흘러가고, 행성이 지나가고, 우주비행사가 손을 흔들었다. 무중력 상태에서 버튼을 누르면 당신이 뒤로 밀려난다. 다행히 여기는 지구다. 아마도.",
-    run: () => showRun((k) => {
-      const sky = fxSky(k, { n: 60, z: 0, drift: true, bg: "radial-gradient(#1b1440, #05030f)" });
-      sky.insertAdjacentHTML("beforeend", `<span class="fx-planet a">🪐</span><span class="fx-planet b">🌕</span>`);
-      stamp("에픽!", "var(--epic)"); snd("stamp");
-      tone(110, 4.2, { type: "sine", vol: .06, hold: true }); tone(165, 4.2, { type: "sine", vol: .04, hold: true }); noiseF(1.2, { type: "lowpass", freq: 400, to: 1800, vol: .12 });
-      k.anim(panel, [{ translate: "0 0", rotate: "0deg" }, { translate: "10px -34px", rotate: "-6deg", offset: .3 }, { translate: "-12px 14px", rotate: "5deg", offset: .65 }, { translate: "6px -20px", rotate: "-3deg", offset: .85 }, { translate: "0 0", rotate: "0deg" }], { duration: 4600, easing: "ease-in-out" });
-      document.querySelectorAll("#topbar > *").forEach((el, i) => k.anim(el, [{ translate: "0 0", rotate: "0deg" }, { translate: `${rand(-20, 20)}px ${rand(14, 40)}px`, rotate: `${rand(-8, 8)}deg`, offset: .5 }, { translate: "0 0", rotate: "0deg" }], { duration: 4200 + i * 300, easing: "ease-in-out" }));
-      const man = k.add(flyBy("🧑‍🚀", 4400, { y: 62, size: 64, delay: 400 })); k.anim(man, [{ rotate: "0deg" }, { rotate: "360deg" }], { duration: 4400 });
-      k.at(1300, () => tone(1400, .15, { type: "sine", vol: .05 })); k.at(3000, () => tone(1400, .15, { type: "sine", vol: .05 }));
-      k.at(1800, () => setHint("…버튼이 둥둥 떠다닌다"));
-      k.at(4800, k.end);
-    }) },
+    detail: "불이 꺼졌다 켜지자 우주선 안이었다. 버튼은 받침에서 빠져나와 창가를 구경했다. 우주 예산은 0원, 비행 시간은 5초. 중력이 돌아오자 버튼은 정확히 제자리에 꽂혔다. 멀미만 남았다.",
+    prep: () => spacePrep(), run: () => showRun(spaceShow) },   // js/shows-epic.js
 ]);
 
 // 말풍선 + 글자 수만큼 "뽀로롱" 웅얼거림 (버튼이 입을 뻐끔거림). 말풍선이 떠 있는 시간(ms)을 돌려줌
@@ -262,11 +222,4 @@ function talk(text) {
   const n = Math.min(14, Math.ceil(text.length / 1.5));
   for (let i = 0; i < n; i++) snd("babble", { at: i * 75, vol: .45, rate: rand(.85, 1.3) });
   return ms;
-}
-// 화면 속 물체(이모지) 머리 위에 뜨는 말풍선 (공룡 대사 등)
-function fxSay(k, target, text, ms = 1300) {
-  text = tr(text);
-  const r = target.getBoundingClientRect();
-  const b = k.div("fx-say", text, { left: r.left + r.width / 2 + "px", top: Math.max(70, r.top - 6) + "px" });
-  k.at(ms, () => b.remove());
 }

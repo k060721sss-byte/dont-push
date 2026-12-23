@@ -211,7 +211,7 @@ Object.assign(EN, {
   "생일 축하합니다~": "Happy birthday to you~",
   "킁킁…": "*sniff sniff*", "에…에…": "Ah… ah…", "…알레르기래": "…it's allergies", "…미안": "…sorry",
   "…기분만 과거로 갔다": "…only your feelings went back in time",
-  "…버튼이 둥둥 떠다닌다": "…the button drifts along",
+
 
   // 유니크
   "어느 게 진짜일까?": "Which one's real?",
@@ -246,7 +246,7 @@ Object.assign(EN, {
   "정답!": "Correct!", "시간 초과": "Time's up", "땡!": "Nope!",
   "…찍은 거지? 😤": "…you guessed, didn't you? 😤", "버튼이 실망했다 😞": "The button is disappointed 😞", "아쉽다! 다음엔 만점 😮": "So close! Perfect score next time 😮", "만점!! 버튼 박사 🏆": "PERFECT!! Button PhD 🏆",
   "…끌려간다": "…getting pulled in", "…뱉어졌다": "…spat out",
-  "📡 지구의 버튼에게\n우리는 평화를 사랑한다": "📡 To the button of Earth\nwe come in peace",
+
   "…빨려 올라간다": "…being beamed up", "…버튼이 사라졌다": "…the button is gone",
   "👽 별점 4점 \"먹을 만했음\"": "👽 4 stars \"Edible\"",
   "ㅡ 시간이 멈췄다 ㅡ 이모지를 터뜨려보자": "— time stopped — go pop some emoji", "…다시 흐른다": "…time resumes",
@@ -276,4 +276,8 @@ Object.assign(EN, {
   "버튼인 줄 알았겠지만": "You thought it was a button", "뚜껑이었다": "It was a lid",
   "지구는 아직": "Earth has never", "켜진 적이 없다": "been turned on",
   "지구, 켜짐": "EARTH: ON", "전기요금은 당신 앞으로 청구됩니다": "The electric bill is in your name",
+  "소원: 아프지 않게 해주세요": "Wish: please don't hurt", "…소원 접수됐대": "…wish received",
+  "중력: 꺼짐": "GRAVITY: OFF", "중력: 켜짐": "GRAVITY: ON", "…멀미 나": "…I feel sick",
+  "와그작": "CRUNCH", "…음?": "…hm?", "외계인 후기": "Alien Review", "\"먹을 만했음\"": "\"Edible\"", "…한 입 먹혔어": "…they took a bite",
+  "수리 완료": "REPAIRED", "…내가 왜 그랬지": "…what came over me",
 });
