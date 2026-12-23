@@ -33,7 +33,7 @@ Object.assign(EN, {
   "너도 눌러봐 →": "Your turn →",
   // ---- 화면 고정 글자 (index.html) ----
   "누르지 마시오 · 5분만": "Do Not Push · 5분만",
-  "누르지 말라는 버튼. 누를 때마다 뭔가 터진다. 전설·신화 등급까지 모아보는 공식 딴짓, 5분만.": "A button that says don't. Every press sets something off. Collect up to Legendary and Mythic. Official procrastination by 5분만.",
+  "누르지 말라는 버튼. 누를 때마다 뭔가 터진다. 전설·신화 등급까지 모아보는 쓸데없는 웹게임, 5분만.": "A button that says don't. Every press sets something off. Collect up to Legendary and Mythic. A useless web game by 5분만.",
   "누른": "Total",
   "횟수": "Presses",
   "소리 켜기/끄기": "Sound on/off",
