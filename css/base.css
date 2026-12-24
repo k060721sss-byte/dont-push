@@ -60,12 +60,22 @@ body {
 #topbar .counter { margin-right: auto; }
 .home-link { text-decoration: none; white-space: nowrap; }
 .no-home .home-link, .no-home .gate-home { display: none; }   /* PC에서 5분만을 거쳐 온 사람 (index.html 맨 위) */
-@media (max-width: 400px) {   /* 흔한 폰 폭(375·390)에서 상단바 글자가 여러 줄로 꺾이지 않게 */
+#topbar .box-btn, #topbar .lbl { white-space: nowrap; }
+@media (max-width: 440px) {   /* 흔한 폰 폭(375~430)에서 상단바가 넘치지 않게. 도감 숫자가 세 자리여도 */
   #topbar { padding: 12px 10px; gap: 6px; }
   #topbar .digits span { width: 18px; height: 28px; font-size: 15px; }
   #topbar .top-right { gap: 6px; }
   #topbar .box-btn { font-size: 14px; padding: 6px 9px; }
   #topbar .box-btn.icon { padding: 6px 7px; }
+}
+@media (max-width: 359px) {   /* 아주 좁은 폰 (320) */
+  #topbar { padding: 12px 8px; gap: 5px; }
+  #topbar .counter { gap: 5px; }
+  #topbar .digits { gap: 1px; }
+  #topbar .digits span { width: 15px; font-size: 13px; }
+  #topbar .top-right { gap: 5px; }
+  #topbar .box-btn { font-size: 13px; letter-spacing: 0; padding: 6px; }
+  #topbar .box-btn.icon { padding: 6px 5px; }
 }
 @media (max-width: 519px) {
   #topbar .home-link { position: absolute; left: 10px; top: calc(100% - 6px); font-size: 13px; padding: 4px 8px; box-shadow: 2px 2px 0 var(--ink); }
@@ -154,7 +164,7 @@ body {
   min-height: 3em; margin: 0 16px 12px;
 }
 #readout b { color: var(--c); }
-#readout .new { color: var(--red); font-size: 14px; }
+#readout .new { color: var(--red); font-size: 14px; white-space: nowrap; }
 #readout .miss { display: block; font-size: 14px; opacity: .7; }
 
 /* 낮은 화면(폴드 펼침 가로 등): 여백 줄이기 */
@@ -166,6 +176,19 @@ body {
   #btn { --size: min(54.6vw, 221px, 29.9vh); --size: min(54.6vw, 221px, 29.9svh); }
   #readout { min-height: 2.6em; margin-bottom: 8px; }
 }
+/* 폰을 눕혔을 때: 왼쪽에 버튼, 오른쪽에 이름표·결과 (세로로 쌓으면 결과 줄이 화면 밖으로 잘림) */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .panel { width: min(86vw, 540px); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto auto 1fr; padding-bottom: 14px; }
+  .panel > .tape:not(.bottom) { grid-column: 1 / -1; }
+  .btn-wrap { grid-column: 1; grid-row: 2 / 6; padding: 20px 8px 20px 34px; }
+  .plate-label { grid-area: 2 / 2; align-self: end; margin: 0 auto; }
+  .serial { grid-area: 3 / 2; margin-bottom: 12px; }
+  #hint { grid-area: 4 / 2; margin: 0 26px 6px 12px; }
+  #readout { grid-area: 5 / 2; margin: 0 26px 0 12px; }
+  .housing { --hs: min(240px, calc(100vh - 150px)); --hs: min(240px, calc(100svh - 150px)); }
+  #btn { --size: min(194px, calc((100vh - 150px) * .808)); --size: min(194px, calc((100svh - 150px) * .808)); }   /* 버튼은 housing 밖에 복제되기도 해서 --hs를 쓰지 않음 */
+}
+@media (orientation: landscape) and (max-height: 320px) and (min-width: 560px) { .serial { display: none; } .plate-label { margin-bottom: 8px; } }
 
 
 /* ---------- 모달 공통 ---------- */
