@@ -55,7 +55,7 @@ function dtButton(g, x, y, r, o = {}) {
 function dtHand(g, x, y, s, ang, kind) {
   g.save(); g.translate(x, y); g.rotate(ang); g.lineCap = g.lineJoin = "round";
   const two = kind === "v", F = two ? [[-.30, .10, -.04, 1.05], [.34, .12, .10, 1.05]] : kind ? [] : [[0, .16, 0, 1.15]], sh = kind ? 0 : .20, lw = s * .055;   // sh: 가리킬 땐 검지가 손 바깥쪽
-  g.fillStyle = "#1f5fd6"; g.strokeStyle = INK_C; g.lineWidth = lw; g.beginPath(); g.roundRect(-s * .36, s * 1.72, s * .84, s * 2, s * .1); g.fill(); g.stroke(); g.fillStyle = "#fffdf6"; g.beginPath(); g.roundRect(-s * .42, s * 1.60, s * .96, s * .26, s * .12); g.fill(); g.stroke();
+  g.fillStyle = "#1f5fd6"; g.strokeStyle = INK_C; g.lineWidth = lw; g.beginPath(); g.roundRect(-s * .36, s * 1.72, s * .84, s * 12, s * .1); g.fill(); g.stroke(); g.fillStyle = "#fffdf6"; g.beginPath(); g.roundRect(-s * .42, s * 1.60, s * .96, s * .26, s * .12); g.fill(); g.stroke();
   for (const [e, c] of [[lw * 2, INK_C], [0, "#fff"]]) {
     g.strokeStyle = g.fillStyle = c; g.lineWidth = s * .30 + e; for (const [a, b, m, n] of F) { g.beginPath(); g.moveTo(a * s, b * s); g.lineTo(m * s, n * s); g.stroke(); }
     g.beginPath(); g.roundRect((sh - .32) * s - e / 2, s * .92 - e / 2, s * .76 + e, s * .74 + e, s * .26); g.fill();
@@ -104,7 +104,7 @@ function dtStreet(W, H, d = 1) {
     const ay = gy - h * .34, aw = w * .92, ax = x + (w - aw) / 2, n = 5; glow(g, x + w / 2, gy - h * .12, w * .8, h * .24, "255,180,80", .5); g.fillStyle = "#ffcf7a"; g.fillRect(ax + 5, ay + 8, aw - 10, h * .34 - 8); g.strokeRect(ax + 5, ay + 8, aw - 10, h * .34 - 8);   // 진열창 + 차양
     for (let m = 0; m < n; m++) { g.fillStyle = m % 2 ? "#fff8ea" : (side < 0 ? "#d63a2a" : "#2f8f46"); g.beginPath(); g.moveTo(ax + aw * m / n, ay - 4); g.lineTo(ax + aw * (m + 1) / n, ay - 4); g.lineTo(ax + aw * (m + 1) / n, ay + 12); g.arc(ax + aw * (m + .5) / n, ay + 12, aw / n / 2, 0, Math.PI); g.closePath(); g.fill(); g.lineWidth = 2; g.stroke(); g.lineWidth = 3; }
   }
-  q = g.createLinearGradient(0, gy, 0, H); q.addColorStop(0, "#c9cdf0"); q.addColorStop(.35, "#8d93c8"); q.addColorStop(1, "#3c4180"); g.fillStyle = q; g.beginPath(); g.moveTo(0, gy + 6); g.bezierCurveTo(W * .25, gy - 10, W * .7, gy + 14, W, gy); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill(); g.stroke();
+  q = g.createLinearGradient(0, gy, 0, H); q.addColorStop(0, "#c9cdf0"); q.addColorStop(.35, "#8d93c8"); q.addColorStop(1, "#3c4180"); g.fillStyle = q; g.beginPath(); g.moveTo(0, gy + 6); g.bezierCurveTo(W * .25, gy - 10, W * .7, gy + 14, W, gy); g.lineTo(W + 9, gy); g.lineTo(W + 9, H + 9); g.lineTo(-9, H + 9); g.lineTo(-9, gy + 6); g.closePath(); g.fill(); g.stroke();
   for (let i = 0; i < 8; i++) { g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 3; const x = (i * .37 % 1) * W, y = gy + H * (.07 + (i * .213 % 1) * .27); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + W * .06, y - 6, x + W * .12, y); g.stroke(); }
   return c;
 }
@@ -114,7 +114,7 @@ function dtCut(g, x, y, w, h, i) {
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y);
   const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, DT_BG[i][0]); q.addColorStop(1, DT_BG[i][1]); g.fillStyle = q; g.fillRect(0, 0, w, h);
   g.fillStyle = "rgba(255,255,255,.28)"; for (let m = 0; m < 7; m++) { g.beginPath(); g.moveTo(w * m / 6 - w * .03, 0); g.quadraticCurveTo(w * m / 6 + w * .03, h * .5, w * m / 6 - w * .04, h); g.lineTo(w * m / 6 + w * .03, h); g.quadraticCurveTo(w * m / 6 + w * .08, h * .5, w * m / 6 + w * .02, 0); g.fill(); }
-  const u = Math.min(w, h);
+  const bw = w, bh = h; w = Math.min(w, h * .955); h = Math.min(h, w * 1.05); g.translate((bw - w) / 2, (bh - h) / 2); const u = Math.min(w, h);   // 화면 전체로 그릴 땐 가운데에 네컷 비율로
   if (i === 0) { dtButton(g, w * .42, h * .64, u * .235, { tilt: -.08 }); dtHand(g, w * .82, h * .42, u * .20, .12, "v"); }                                                 // 브이
   if (i === 1) { dtButton(g, w * .43, h * .64, u * .24, { face: "shut", blush: 1, tilt: -.16, sq: .35 }); dtHand(g, w * .655, h * .635, u * .21, -1.12); }                   // 볼 콕
   if (i === 2) { dtButton(g, w * .40, h * .66, u * .235, { face: "love", blush: 1, tilt: .07 });  dtHeart(g, w * .14, h * .22, u * .05, "#ff8fb0", -.3); dtHeart(g, w * .62, h * .13, u * .04, "#ff8fb0", .2); dtHand(g, w * .80, h * .34, u * .22, .06, "hold"); dtHeart(g, w * .795, h * .42, u * .14, "#ff4f7e", .10); }
@@ -123,9 +123,17 @@ function dtCut(g, x, y, w, h, i) {
 }
 
 /* ---------- 이벤트 ---------- */
+// 오르골 소리로 징글벨 (1857년 곡, 저작권 없음). 불이 켜지면(warm) 한 겹 더 두꺼워짐
+const DT_TUNE = [[659, 1], [659, 1], [659, 2], [659, 1], [659, 1], [659, 2], [659, 1], [784, 1], [523, 1.5], [587, .5], [659, 4], [698, 1], [698, 1], [698, 1.5], [698, .5], [698, 1], [659, 1], [659, 1], [659, .5], [659, .5], [784, 1], [784, 1], [698, 1], [587, 1], [523, 4]];
+function dtTune(k, warm) {
+  const beat = 290, bars = [[262, 330], [262, 330], [262, 330], [262, 330], [175, 440], [262, 330], [196, 494], [262, 330]];   // 반주: 마디마다 [낮은음, 화음], 4박씩
+  const play = (i) => { const [f, n] = DT_TUNE[i % DT_TUNE.length]; tone(f * 2, .9, { type: "sine", vol: .08 }); tone(f * 4, .35, { type: "sine", vol: .022 }); if (warm()) tone(f, .8, { type: "triangle", vol: .035 }); k.at(n * beat, () => play(i + 1)); };
+  const pad = (i) => { const [lo, hi] = bars[(i >> 2) % 8]; tone(i % 2 ? hi : lo, .7, { type: "triangle", vol: i % 2 ? .03 : .05 }); if (i % 2) tone(392, .6, { type: "sine", vol: .025 }); k.at(beat, () => pad(i + 1)); };
+  k.at(250, () => { play(0); pad(0); });
+}
 const dtNear = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 function dateShow(k) {
-  const S = { t: 0, face: "happy", look: [0, 0], blush: 0, bl: 0, talkUntil: 0, lit: -1, press: -9, flash: -9, wait: false, wig: -9, hearts: [] };
+  const S = { t: 0, face: "happy", look: [0, 0], blush: 0, bl: 0, talkUntil: 0, lit: -1, press: -9, flash: -9, cut: -1, wait: false, wig: -9, hearts: [] };
   const geo = (W, H) => { const r = Math.min(W * .215, H * .125); return { x: W / 2, y: H * .60, r }; };
   let street = null, sw = 0, sh = 0;
   const flakes = Array.from({ length: PHONE ? 60 : 90 }, (_, i) => ({ x: dtRnd(i, 3), y: dtRnd(i, 4), r: 1.2 + (i * 7 % 10) / 4.5, v: .035 + (i * 13 % 10) * .006, p: i }));
@@ -147,6 +155,7 @@ function dateShow(k) {
     dtButton(g, x, y + Math.sin(t * 2.2) * r * .02, r, { face: S.face, look: S.look, blush: S.bl, talk, tilt: wig + Math.sin(t * 1.3) * .025, sq, blink: (t % 3.3) > 3.18 });
     for (const h of S.hearts) { const a = t - h.t; if (a < 0 || a > 2.2) continue; g.globalAlpha = Math.min(1, a * 6) * (1 - dtNear(1.4, 2.2, a)); dtHeart(g, x + h.x * r + Math.sin(a * 3 + h.x * 5) * r * .12, y - r * (1.0 + a * 1.15), r * h.s * dtNear(-.1, .25, a), h.c, Math.sin(a * 2 + h.x) * .3); g.globalAlpha = 1; }
     snow(g, t, W, H, true);
+    if (S.cut >= 0) dtCut(g, 0, 0, W, H, S.cut);   // 찰칵 할 때마다 찍힌 사진이 화면 가득
     if (S.flash > 0 && t - S.flash < .4) { g.fillStyle = `rgba(255,255,255,${.95 * (1 - (t - S.flash) / .4)})`; g.fillRect(0, 0, W, H); }
   });
   k.anim(cv, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, fill: "both" });
@@ -159,7 +168,7 @@ function dateShow(k) {
   const track = (n) => { try { typeof gtag === "function" && gtag("event", n); } catch (e) {} };
   // 1막: 오늘 뭐 해?
   noiseF(3, { type: "lowpass", freq: 500, to: 260, vol: .05 }); track("date_start");
-  k.at(300, () => melody([[784, .28], [988, .28], [1175, .28], [1568, .7]], { type: "sine", vol: .06 }));
+  dtTune(k, () => S.lit >= 0);
   k.at(900, () => say("오늘 뭐 해?", "happy"));
   k.at(1500, () => {
     opts.innerHTML = `<button class="a">${tr("약속 없음")}</button><button class="b">${tr("바쁨")}</button>`; opts.hidden = false; k.anim(opts, [{ opacity: 0, translate: "-50% 20px" }, { opacity: 1, translate: "-50% 0" }], { duration: 260, easing: "ease-out" });
@@ -187,7 +196,7 @@ function dateShow(k) {
     for (let i = 0; i < 9; i++) S.hearts.push({ t: S.t + .15 + i * .17, x: ((i * .618) % 1 - .5) * 2.1, s: .16 + (i * 3 % 5) * .035, c: ["#ff4f7e", "#ff8fb0", "#ffd84a"][i % 3] });
     k.at(1700, () => { say("…따뜻하다", "shy"); revealNow(); });
     k.at(3400, () => say("사진 찍자. 하나, 둘", "happy"));
-    [4500, 4950, 5400, 5850].forEach((ms, i) => k.at(ms, () => { bub.hidden = true; S.flash = S.t; S.face = ["happy", "shut", "love", "happy"][i]; S.wig = S.t; noise(.05, { vol: .35, hp: 2500 }); noise(.07, { vol: .25, hp: 1500, at: .08 }); }));
+    [4500, 4950, 5400, 5850].forEach((ms, i) => k.at(ms, () => { bub.hidden = true; S.flash = S.t; S.cut = i; noise(.05, { vol: .6, hp: 2500 }); noise(.08, { vol: .45, hp: 1500, at: .08 }); }));
     k.at(6300, () => { datePhotoOpen(); track("date_done"); });
     k.at(6700, k.end);
   }
