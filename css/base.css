@@ -56,6 +56,19 @@ body {
 }
 .box-btn:active { translate: 3px 3px; box-shadow: 0 0 0 var(--ink); }
 .top-right { display: flex; gap: 8px; }
+/* 5분만 홈으로: 넓으면 맨 왼쪽, 좁은 폰에서는 누른 횟수 아래 줄 */
+#topbar .counter { margin-right: auto; }
+.home-link { text-decoration: none; white-space: nowrap; }
+@media (max-width: 400px) {   /* 흔한 폰 폭(375·390)에서 상단바 글자가 여러 줄로 꺾이지 않게 */
+  #topbar { padding: 12px 10px; gap: 6px; }
+  #topbar .digits span { width: 18px; height: 28px; font-size: 15px; }
+  #topbar .top-right { gap: 6px; }
+  #topbar .box-btn { font-size: 14px; padding: 6px 9px; }
+  #topbar .box-btn.icon { padding: 6px 7px; }
+}
+@media (max-width: 519px) {
+  #topbar .home-link { position: absolute; left: 10px; top: calc(100% - 6px); font-size: 13px; padding: 4px 8px; box-shadow: 2px 2px 0 var(--ink); }
+}
 .box-btn.icon { padding: 7px 10px; }
 .digits { perspective: 200px; }
 .digits span.flip { animation: flip .32s cubic-bezier(.3,1.6,.5,1); }
@@ -345,9 +358,6 @@ body {
 #boardList li.gap { text-align: center; border: 0; background: none; padding: 0; margin: 0 0 6px; }
 .board-foot { text-align: right; font-family: var(--mono); font-size: 12px; opacity: .6; margin-top: 8px; }
 @media (max-width: 360px) {
-  #topbar { padding: 12px 10px; gap: 6px; }
-  .digits span { width: 18px; height: 28px; font-size: 15px; }
-  .top-right { gap: 6px; }
   .box-btn { font-size: 14px; padding: 6px 9px; }
   .box-btn.icon { padding: 6px 7px; }
 }
@@ -374,6 +384,7 @@ body {
 #gate .go { width: 100%; margin-top: 4px; background: var(--red); color: #fff; font-size: 18px; padding: 10px; }
 #gateSkip { display: block; margin: 12px auto 0; }
 #gateSkip[hidden] { display: none; }
+.gate-home { display: block; width: fit-content; margin: 12px auto 0; }
 
 /* 내 기록 링크 */
 #boardMove { display: block; margin: 6px 0 0; padding: 0; }
