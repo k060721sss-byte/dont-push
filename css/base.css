@@ -59,6 +59,7 @@ body {
 /* 5분만 홈으로: 넓으면 맨 왼쪽, 좁은 폰에서는 누른 횟수 아래 줄 */
 #topbar .counter { margin-right: auto; }
 .home-link { text-decoration: none; white-space: nowrap; }
+.no-home .home-link, .no-home .gate-home { display: none; }   /* PC에서 5분만을 거쳐 온 사람 (index.html 맨 위) */
 @media (max-width: 400px) {   /* 흔한 폰 폭(375·390)에서 상단바 글자가 여러 줄로 꺾이지 않게 */
   #topbar { padding: 12px 10px; gap: 6px; }
   #topbar .digits span { width: 18px; height: 28px; font-size: 15px; }
