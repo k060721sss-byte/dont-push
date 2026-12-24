@@ -9,9 +9,9 @@ const dtRnd = (i, q) => { const v = Math.sin(i * 127.1 + q * 311.7) * 43758.5453
 const DT_PAL = ["#ffd84a", "#ff5a4a", "#5ac8ff", "#ff8fc0", "#8df08a"];
 
 /* ---------- 그림 ---------- */
-// 버튼 얼굴. (x, y) = 가운데, r = 빨간 부분 반지름. o: face happy·shy·coy(눈 피함)·oh·shut·tight·love, hide 목도리로 입 가림(0~1), cap 모자로 눈 가림(0~1), look 눈동자 방향, blush, talk, tilt, sq 눌림(0~1), hat, scarf
+// 버튼 얼굴. (x, y) = 가운데, r = 빨간 부분 반지름. o: face happy·shy·coy(눈 피함)·oh·smug·shut·tight·love, hide 목도리로 입 가림(0~1), look 눈동자 방향, blush, talk, tilt, sq 눌림(0~1), hat, scarf
 function dtButton(g, x, y, r, o = {}) {
-  const { face = "happy", look = [0, 0], blush = 0, talk = 0, tilt = 0, sq = 0, hide = 0, cap = 0, hat = true, scarf = true } = o, lw = Math.max(2, r * .035);
+  const { face = "happy", look = [0, 0], blush = 0, talk = 0, tilt = 0, sq = 0, hide = 0, hat = true, scarf = true } = o, lw = Math.max(2, r * .035);
   g.save(); g.translate(x, y + r * .10 * sq); g.rotate(tilt); g.scale(1 + sq * .07, 1 - sq * .12);
   g.lineJoin = g.lineCap = "round"; g.strokeStyle = INK_C; g.lineWidth = lw;
   const disc = (cy, q, c) => { g.fillStyle = c; g.beginPath(); g.arc(0, cy, q, 0, 7); g.fill(); };
@@ -32,10 +32,12 @@ function dtButton(g, x, y, r, o = {}) {
     else if (face === "love") { const q = r * .15; g.moveTo(ex, ey + q); g.bezierCurveTo(ex - q * 1.7, ey - q * .1, ex - q * .8, ey - q * 1.2, ex, ey - q * .35); g.bezierCurveTo(ex + q * .8, ey - q * 1.2, ex + q * 1.7, ey - q * .1, ex, ey + q); g.fillStyle = "#ffd1e2"; g.fill(); g.stroke(); g.fillStyle = INK_C; }
     else { const b = o.blink ? .12 : 1; g.ellipse(ex, ey, r * .08, r * (face === "oh" || face === "coy" ? .15 : .13) * b, 0, 0, 7); g.fill();
       if (!o.blink) { g.fillStyle = "#fff"; g.beginPath(); g.arc(ex + look[0] * r * .02 - r * .02, ey - r * .055, r * .028, 0, 7); g.fill(); g.fillStyle = INK_C; }
+      if (face === "smug") { g.fillStyle = "#e03a1e"; g.fillRect(ex - r * .12, ey - r * .16, r * .24, r * .13); g.beginPath(); g.moveTo(ex - r * .11, ey - r * .03); g.lineTo(ex + r * .11, ey - r * .03); g.moveTo(ex - r * .11, ey - r * (e < 0 ? .30 : .22)); g.lineTo(ex + r * .11, ey - r * (e < 0 ? .30 : .20)); g.stroke(); g.fillStyle = INK_C; }   // 반쯤 감은 눈, 한쪽 눈썹만 올림
       if (face === "coy" && look[1] > .8) { g.beginPath(); g.moveTo(ex - e * r * .10, ey - r * .27); g.lineTo(ex + e * r * .10, ey - r * .20); g.stroke(); } }   // 시무룩할 때만 처진 눈썹
   }
   g.fillStyle = "#7a1608"; g.beginPath();
   if (face === "oh") { g.ellipse(lx, r * .24 + ly, r * .09, r * (.08 + .07 * talk), 0, 0, 7); g.fill(); g.stroke(); }
+  else if (face === "smug") { g.moveTo(-r * .18, r * .24); g.quadraticCurveTo(r * .05, r * .32, r * .22, r * .14); g.stroke(); }
   else if (face === "tight") { g.ellipse(0, r * .20, r * .045, r * .04, 0, 0, 7); g.stroke(); }
   else if (face === "coy" && look[1] <= .8) { g.arc(lx * .8, r * .17, r * (.075 + .03 * talk), .15, Math.PI - .15); g.stroke(); }   // 조그맣게 웃음
   else if (face === "coy") { const m = r * .095, q = r * (.045 + .05 * talk); g.moveTo(-m + lx, r * .22); g.quadraticCurveTo(-m * .5 + lx, r * .22 - q, lx, r * .22); g.quadraticCurveTo(m * .5 + lx, r * .22 + q, m + lx, r * .22); g.stroke(); }   // 우물쭈물 물결 입
@@ -54,15 +56,11 @@ function dtButton(g, x, y, r, o = {}) {
     for (let i = 0; i < 7; i++) { const a = .42 + i * .36; if (Math.abs(a - 1.02) < .2) continue; g.beginPath(); g.arc(0, r * .02, r * 1.12, a, a + .10); g.stroke(); }
     g.lineCap = "round"; g.fillStyle = "#37a552"; g.strokeStyle = INK_C; g.lineWidth = lw; g.beginPath(); g.ellipse(r * .60, r * .97, r * .20, r * .17, -.5, 0, 7); g.fill(); g.stroke();
   }
-  if (hat) {     // 산타 모자. cap이 1이면 눈까지 푹 눌러씀
-    const q = g.createLinearGradient(-r * .6, -r * 1.2, r * .7, -r * 1.6), brim = (g2) => { g2.beginPath(); for (let i = 0; i <= 16; i++) { const a = (i / 8 - 1) * (.62 + .56 * cap); g2.lineTo(r * 1.12 * Math.sin(a), r * (-1.10 + .97 * cap + (1 - Math.cos(a)) * 1.12 * (1 - .75 * cap))); } };
-    q.addColorStop(0, "#d42536"); q.addColorStop(1, "#8f0f1c"); g.save(); g.rotate(.13 * (1 - cap * .5)); g.fillStyle = q; g.strokeStyle = INK_C; g.lineWidth = lw;
-    if (cap > .02) { g.save(); brim(g); g.lineTo(r * 1.5, -r * 1.6); g.lineTo(-r * 1.5, -r * 1.6); g.closePath(); g.clip(); g.beginPath(); g.arc(0, r * .02, r * 1.25, 0, 7); g.fill(); g.stroke(); g.restore(); }
-    g.beginPath(); g.moveTo(-r * .64, -r * .98); g.bezierCurveTo(-r * .50, -r * 1.62, -r * .02, -r * 1.98, r * .42, -r * 1.86); g.bezierCurveTo(r * .78, -r * 1.76, r * .96, -r * 1.52, r * 1.02, -r * 1.30); g.bezierCurveTo(r * .82, -r * 1.42, r * .66, -r * 1.40, r * .64, -r * .98); if (cap < .02) g.closePath(); g.fill(); g.stroke();
-    if (cap > .02) { g.beginPath(); g.moveTo(-r * .60, -r * 1.02); g.lineTo(r * .60, -r * 1.02); g.lineWidth = r * .16; g.strokeStyle = q; g.stroke(); g.strokeStyle = INK_C; g.lineWidth = lw; }
+  if (hat) {     // 산타 모자
+    g.save(); g.rotate(.13); const q = g.createLinearGradient(-r * .6, -r * 1.2, r * .7, -r * 1.6); q.addColorStop(0, "#d42536"); q.addColorStop(1, "#8f0f1c");
+    g.fillStyle = q; g.strokeStyle = INK_C; g.lineWidth = lw; g.beginPath(); g.moveTo(-r * .64, -r * .98); g.bezierCurveTo(-r * .50, -r * 1.62, -r * .02, -r * 1.98, r * .42, -r * 1.86); g.bezierCurveTo(r * .78, -r * 1.76, r * .96, -r * 1.52, r * 1.02, -r * 1.30); g.bezierCurveTo(r * .82, -r * 1.42, r * .66, -r * 1.40, r * .64, -r * .98); g.closePath(); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(r * .30, -r * 1.62); g.quadraticCurveTo(r * .50, -r * 1.56, r * .62, -r * 1.36); g.stroke();
-    for (const [w, c] of [[r * .25 + lw * 2, INK_C], [r * .25, "#fffdf6"]]) { g.lineWidth = w; g.strokeStyle = c; brim(g); g.stroke(); }
-    g.fillStyle = "#fffdf6"; g.strokeStyle = INK_C; g.lineWidth = lw; g.beginPath(); g.arc(r * 1.03, -r * 1.22, r * .16, 0, 7); g.fill(); g.stroke(); g.restore();
+    band(r * 1.12, r * .25, -Math.PI / 2 - .62, -Math.PI / 2 + .62, "#fffdf6"); g.fillStyle = "#fffdf6"; g.strokeStyle = INK_C; g.lineWidth = lw; g.beginPath(); g.arc(r * 1.03, -r * 1.22, r * .16, 0, 7); g.fill(); g.stroke(); g.restore();
   }
   g.restore();
 }
@@ -132,7 +130,7 @@ function dtCut(g, x, y, w, h, i) {
   const bw = w, bh = h; w = Math.min(w, h * .955); h = Math.min(h, w * 1.05); g.translate((bw - w) / 2, (bh - h) / 2); const u = Math.min(w, h);   // 화면 전체로 그릴 땐 가운데에 네컷 비율로
   if (i === 0) { dtButton(g, w * .42, h * .64, u * .235, { face: "coy", look: [-1, .3], blush: 1, tilt: -.10 }); dtHand(g, w * .82, h * .42, u * .20, .12, "v"); }                          // 카메라를 못 봄
   if (i === 1) { dtButton(g, w * .43, h * .64, u * .24, { face: "shut", blush: 1, tilt: -.16, sq: .35 }); dtHand(g, w * .655, h * .635, u * .21, -1.12); }                                    // 볼 콕
-  if (i === 2) { dtButton(g, w * .40, h * .66, u * .235, { face: "shy", blush: 1, cap: 1, tilt: .07 }); dtHeart(g, w * .14, h * .22, u * .05, "#ff8fb0", -.3); dtHeart(g, w * .62, h * .13, u * .04, "#ff8fb0", .2); dtHand(g, w * .80, h * .34, u * .22, .06, "hold"); dtHeart(g, w * .795, h * .42, u * .14, "#ff4f7e", .10); }   // 하트를 주니까 모자로 숨음
+  if (i === 2) { dtButton(g, w * .40, h * .66, u * .235, { face: "love", blush: 1, tilt: .12 }); dtHeart(g, w * .14, h * .22, u * .05, "#ff8fb0", -.3); dtHeart(g, w * .62, h * .13, u * .04, "#ff8fb0", .2); dtHand(g, w * .80, h * .34, u * .22, .06, "hold"); dtHeart(g, w * .795, h * .42, u * .14, "#ff4f7e", .10); }   // 하트를 받고 어쩔 줄 모름
   if (i === 3) { dtButton(g, w * .56, h * .80, u * .40, { face: "shy", blush: 1, hide: 1, tilt: .10 }); dtHand(g, w * .10, h * .46, u * .20, -.10, "v"); }                                     // 목도리로 숨음
   g.restore();
 }
@@ -156,7 +154,7 @@ function dtSign(g, x, y, s, down) {
 }
 const dtNear = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 function dateShow(k) {
-  const S = { t: 0, face: "happy", look: [0, 0], blush: 0, bl: 0, talkUntil: 0, lit: -1, press: -9, flash: -9, cut: -1, wait: false, wig: -9, hearts: [], sink: 0, sinkTo: 0, hide: 0, hideTo: 0, lean: 0, leanTo: 0, shake: 0, cap: 0, capTo: 0, fall: -1, puff: -9 };   // sink 눈 속으로 숨음(0~1)
+  const S = { t: 0, face: "happy", look: [0, 0], blush: 0, bl: 0, talkUntil: 0, lit: -1, press: -9, flash: -9, cut: -1, wait: false, wig: -9, hearts: [], sink: 0, sinkTo: 0, hide: 0, hideTo: 0, lean: 0, leanTo: 0, shake: 0, sway: 0, fall: -1, puff: -9 };   // sink 눈 속으로 숨음(0~1)
   const geo = (W, H) => { const r = Math.min(W * .215, H * .125); return { x: W / 2, y: H * .60, r }; };
   let street = null, sw = 0, sh = 0;
   const flakes = Array.from({ length: PHONE ? 60 : 90 }, (_, i) => ({ x: dtRnd(i, 3), y: dtRnd(i, 4), r: 1.2 + (i * 7 % 10) / 4.5, v: .035 + (i * 13 % 10) * .006, p: i }));
@@ -171,13 +169,13 @@ function dateShow(k) {
     // 전구 줄
     for (const [y0, sag, off] of [[.045, .045, 0], [.10, .055, .5]]) { const f = (u) => H * (y0 + sag * 4 * u * (1 - u)); g.strokeStyle = "#0b0d1e"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, f(0)); for (let i = 1; i <= 16; i++) g.lineTo(W * i / 16, f(i / 16)); g.stroke(); for (let i = 0; i < 9; i++) { const u = (i + off) / 8.5, bx = W * u, by = f(Math.min(1, u)) + 6, a = .45 + .55 * lit * (.7 + .3 * Math.sin(t * 6 + i * 2)); glow(g, bx, by, 20, 20, "255,205,110", a * .8); g.fillStyle = "#ffe6a0"; g.beginPath(); g.arc(bx, by, 4.5, 0, 7); g.fill(); } }
     // 눈더미 위의 버튼
-    S.bl += ((S.blushTo || 0) - S.bl) * .08; for (const q of ["sink", "hide", "cap", "lean"]) S[q] += (S[q + "To"] - S[q]) * .13; bub.style.top = y - r * (2.12 - S.sink * 1.25) + "px"; const p = t - S.press, sq = p < .5 ? Math.max(0, Math.sin(Math.min(1, p / .12) * Math.PI / 2)) * Math.max(0, 1 - Math.max(0, p - .12) / .3) : 0, talk = t < S.talkUntil ? .5 + .5 * Math.sin(t * 34) : 0, wig = t - S.wig < .7 ? Math.sin((t - S.wig) * 26) * .10 * (1 - (t - S.wig) / .7) : 0;
+    S.bl += ((S.blushTo || 0) - S.bl) * .08; for (const q of ["sink", "hide", "lean"]) S[q] += (S[q + "To"] - S[q]) * .13; bub.style.top = y - r * (2.12 - S.sink * 1.25) + "px"; const p = t - S.press, sq = p < .5 ? Math.max(0, Math.sin(Math.min(1, p / .12) * Math.PI / 2)) * Math.max(0, 1 - Math.max(0, p - .12) / .3) : 0, talk = t < S.talkUntil ? .5 + .5 * Math.sin(t * 34) : 0, wig = t - S.wig < .7 ? Math.sin((t - S.wig) * 26) * .10 * (1 - (t - S.wig) / .7) : 0;
     g.fillStyle = "rgba(20,22,60,.45)"; g.beginPath(); g.ellipse(x, y + r * 1.36, r * 1.5, r * .24, 0, 0, 7); g.fill();
     g.fillStyle = lit ? "#fff3dc" : "#dfe4fb"; g.strokeStyle = INK_C; g.lineWidth = 3; g.beginPath(); g.moveTo(x - r * 1.9, y + r * 1.52); g.bezierCurveTo(x - r * 1.5, y + r * .98, x - r * .7, y + r * 1.02, x, y + r * 1.02); g.bezierCurveTo(x + r * .8, y + r * 1.0, x + r * 1.5, y + r * 1.0, x + r * 1.95, y + r * 1.52); g.quadraticCurveTo(x, y + r * 1.78, x - r * 1.9, y + r * 1.52); g.fill(); g.stroke();
     if (S.wait) { const q = (t * 1.1) % 1; g.strokeStyle = `rgba(255,255,255,${.9 * (1 - q)})`; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r * (1.25 + q * .45), 0, 7); g.stroke(); }
-    const deep = Math.min(1, Math.max(0, S.sink) * 5), fid = S.wait ? Math.sin(t * 5) * .035 : Math.sin(t * 2.6) * .06, shk = S.shake ? Math.sin(t * 60) * r * .012 : 0;   // fid: 몸을 배배 꼼, lean: 옆으로 몸을 뺌
+    const deep = Math.min(1, Math.max(0, S.sink) * 5), fid = S.wait ? Math.sin(t * 5) * .035 : Math.sin(t * 2.6) * .06 * (1 - S.sway) + Math.sin((t - S.lit) * 7) * .15 * S.sway, shk = S.shake ? Math.sin(t * 60) * r * .012 : 0;   // fid: 몸을 배배 꼼, lean: 옆으로 몸을 뺌, sway: 애교 부리며 부비부비
     g.save(); if (deep > .01) { g.beginPath(); g.rect(0, 0, W, y + r * (1.95 - .62 * deep)); g.clip(); }
-    dtButton(g, x + fid * r * .7 + S.lean * r * .30 + shk, y + r * 1.6 * S.sink + Math.sin(t * 2.2) * r * .02, r, { face: S.face, look: S.look, blush: S.bl, talk, tilt: wig + fid + S.lean * .20, sq, hide: S.hide, cap: S.cap, blink: (t % 3.3) > 3.18 }); g.restore();
+    dtButton(g, x + fid * r * .7 + S.lean * r * .30 + shk, y + r * 1.6 * S.sink + Math.sin(t * 2.2) * r * .02, r, { face: S.face, look: S.look, blush: S.bl, talk, tilt: wig + fid + S.lean * .20, sq, hide: S.hide, blink: (t % 3.3) > 3.18 }); g.restore();
     if (deep > .01) { const Y = y + r * (1.62 - .60 * deep); g.fillStyle = lit ? "#fff3dc" : "#dfe4fb"; g.strokeStyle = INK_C; g.lineWidth = 3; g.beginPath(); g.moveTo(x - r * 1.9, y + r * 1.52); g.bezierCurveTo(x - r * 1.7, Y, x - r * 1.2, Y - r * .02, x - r * .5, Y + r * .04); g.bezierCurveTo(x, Y + r * .10, x + r * .4, Y - r * .02, x + r * .9, Y); g.bezierCurveTo(x + r * 1.5, Y, x + r * 1.75, y + r * 1.3, x + r * 1.95, y + r * 1.52); g.quadraticCurveTo(x, y + r * 1.78, x - r * 1.9, y + r * 1.52); g.fill(); g.stroke(); }   // 앞쪽 눈더미
     const fa = S.fall < 0 ? 0 : dtNear(0, .55, t - S.fall), px = x - r * 1.40, py = y + r * 1.66; if (fa < 1) dtSign(g, px, py, r * .98, fa);   // 눌러달라고 할 땐 팻말을 눈 속에 슬쩍 숨김
     g.fillStyle = lit ? "#fff3dc" : "#dfe4fb"; g.strokeStyle = INK_C; g.lineWidth = 2.5; g.beginPath(); g.ellipse(px, py + r * .02, r * .24, r * .10, 0, Math.PI, 0); g.fill(); g.stroke();
@@ -192,7 +190,7 @@ function dateShow(k) {
   place();
   const say = (text, face, o = {}) => {
     text = tr(text); bub.textContent = text; bub.hidden = false; bub.getAnimations().forEach((a) => a.cancel()); k.anim(bub, [{ scale: ".3", opacity: 0 }, { scale: "1.06", opacity: 1, offset: .7 }, { scale: "1", opacity: 1 }], { duration: 260, easing: "ease-out" });
-    if (face) S.face = face; S.look = o.look || [0, 0]; S.blushTo = o.blush ?? .8; S.sinkTo = o.sink || 0; S.hideTo = o.hide || 0; S.capTo = o.cap || 0; S.leanTo = o.lean || 0; S.shake = 0; if (S.blushTo >= 1) S.puff = S.t; S.talkUntil = S.t + Math.min(1.1, .25 + text.length * .06); snd("babble", { vol: o.vol || .3, rate: rand(1.3, 1.5) });
+    if (face) S.face = face; S.look = o.look || [0, 0]; S.blushTo = o.blush ?? .8; S.sinkTo = o.sink || 0; S.hideTo = o.hide || 0; S.leanTo = o.lean || 0; S.shake = 0; if (S.blushTo >= 1) S.puff = S.t; S.talkUntil = S.t + Math.min(1.1, .25 + text.length * .06); snd("babble", { vol: o.vol || .3, rate: o.loud ? rand(.95, 1.05) : rand(1.3, 1.5) });
   };
   const track = (n) => { try { typeof gtag === "function" && gtag("event", n); } catch (e) {} };
   const peek = (x, ms) => k.at(ms, () => { S.look = [x, .3]; });   // 눈치 보기
@@ -207,15 +205,14 @@ function dateShow(k) {
     let done = false; const ans = (f) => { if (done) return; done = true; clearTimeout(idle); opts.hidden = true; f(); };
     const idle = k.at(8000, () => ans(() => { say("…좋다는 걸로 알게", "shy", { hide: 1, blush: 1 }); k.at(2000, hold); }));
     opts.querySelector(".a").onclick = () => { snd("bubble", { vol: .5 }); ans(() => { say("지, 진짜…?", "happy", { blush: 1 }); S.wig = S.t; k.at(1000, () => { S.face = "shy"; S.hideTo = 1; }); k.at(2000, hold); }); };
-    opts.querySelector(".b").onclick = () => { snd("bubble", { vol: .5 }); ans(() => { say("아… 응…", "coy", { look: [0, 1], sink: .95, blush: .3 }); snd("scratch", { vol: .25 }); k.at(1300, () => { say("…바쁜데 버튼은 왜 눌렀어?", "coy", { sink: .46, look: [-1, .2], blush: 1 }); peek(1, 700); }); k.at(3300, hold); }); };
+    opts.querySelector(".b").onclick = () => { snd("bubble", { vol: .5 }); ans(() => { say("바쁜 사람이 이런 버튼을 눌러?", "smug", { blush: .35, lean: .35, loud: true }); S.wig = S.t; k.at(2000, hold); }); };   // 이때만 당돌하게 쑥 나옴
   });
   // 2막: 손이 없는 버튼
   function hold() {
-    say("손… 잡아도 돼?", "coy", { look: [-1, .3], hide: .8, lean: -1, blush: 1 }); peek(1, 700); peek(-1, 1100);
-    k.at(1500, () => { say("…아", "oh", { look: [-1, .7], blush: .5 }); snd("scratch", { vol: .35 }); }); k.at(2050, () => { S.look = [1, .7]; });
-    k.at(2700, () => say("나 손이 없네…", "coy", { cap: 1, sink: .12, blush: 1, look: [0, 1] }));   // 민망해서 모자를 눌러씀
-    k.at(4300, () => {
-      say("그럼… 살짝만 눌러줘", "coy", { look: [-1, .4], hide: .45, blush: 1 }); k.at(800, () => { if (S.wait) { S.face = "tight"; S.hideTo = 0; S.shake = 1; } }); S.wait = true; k.at(450, () => { S.fall = S.t; }); k.at(500, () => noiseF(.4, { type: "lowpass", freq: 900, to: 300, vol: .12 })); hit.hidden = false; let done = false;
+    say("손 잡을래?", "coy", { look: [-1, .4], lean: -.5, blush: 1 }); peek(.9, 650); peek(-1, 1100);
+    k.at(1600, () => { say("아… 나 손이 없네", "oh", { look: [-1, .7], blush: .6 }); snd("scratch", { vol: .35 }); }); peek(1, 2150); k.at(2700, () => { S.face = "coy"; S.look = [-1, .5]; S.blushTo = 1; });
+    k.at(3500, () => {
+      say("그럼 살짝만 눌러줘", "coy", { look: [-1, .4], hide: .45, blush: 1 }); k.at(800, () => { if (S.wait) { S.face = "tight"; S.hideTo = 0; S.shake = 1; } }); S.wait = true; k.at(450, () => { S.fall = S.t; }); k.at(500, () => noiseF(.4, { type: "lowpass", freq: 900, to: 300, vol: .12 })); hit.hidden = false; let done = false;
       const push = (real) => { if (done) return; done = true; clearTimeout(n1); clearTimeout(n2); hit.hidden = true; S.wait = false; S.shake = 0; if (real) { S.press = S.puff = S.t; S.face = "shut"; sfx.press(); buzz([20, 60, 30]); } k.at(real ? 420 : 900, lights); };
       const n1 = k.at(7000, () => { say("…나만 부끄러워?", "coy", { hide: 1, blush: 1, look: [-1, 0] }); S.wig = S.t; }), n2 = k.at(13000, () => { say("괘, 괜찮아. 마음만 받을게", "shy", { blush: 1 }); push(false); });
       hit.onpointerdown = (e) => { e.preventDefault(); push(true); }; hit.onclick = () => push(true);
@@ -223,11 +220,11 @@ function dateShow(k) {
   }
   // 3막: 불이 켜지고, 네컷 사진
   function lights() {
-    bub.hidden = true; S.face = "love"; S.blushTo = 1; S.hideTo = S.capTo = S.sinkTo = S.leanTo = 0; S.lit = S.t; snd("switch", { vol: .7 }); [523, 659, 784, 988, 1175, 1319, 1568, 2093].forEach((f, i) => tone(f, .7, { type: "sine", vol: .075, at: i * .15 }));
+    bub.hidden = true; S.face = "love"; S.blushTo = 1; S.hideTo = S.sinkTo = S.leanTo = 0; S.lit = S.t; snd("switch", { vol: .7 }); [523, 659, 784, 988, 1175, 1319, 1568, 2093].forEach((f, i) => tone(f, .7, { type: "sine", vol: .075, at: i * .15 }));
     k.at(1250, () => { snd("glint", { vol: .8 }); [523, 659, 784, 1047].forEach((f) => tone(f, 1.8, { type: "triangle", vol: .05 })); });
     for (let i = 0; i < 9; i++) S.hearts.push({ t: S.t + .15 + i * .17, x: ((i * .618) % 1 - .5) * 2.1, s: .16 + (i * 3 % 5) * .035, c: ["#ff4f7e", "#ff8fb0", "#ffd84a"][i % 3] });
-    k.at(1700, () => { say("…심장까지 눌렸어", "shy", { hide: 1, lean: -.6, blush: 1 }); revealNow(); });
-    k.at(3400, () => say("사, 사진 찍을래…?", "coy", { look: [1, .2], blush: 1 }));
+    k.at(500, () => { say("너무 따뜻해~ ♥", "shy", { blush: 1 }); S.sway = 1; revealNow(); });   // 애교
+    k.at(3400, () => { say("사, 사진 찍을래…?", "coy", { look: [1, .2], blush: 1 }); S.sway = 0; });
     [4500, 4950, 5400, 5850].forEach((ms, i) => k.at(ms, () => { bub.hidden = true; S.flash = S.t; S.cut = i; noise(.05, { vol: .6, hp: 2500 }); noise(.08, { vol: .45, hp: 1500, at: .08 }); }));
     k.at(6300, () => { datePhotoOpen(); track("date_done"); });
     k.at(6700, k.end);
