@@ -37,6 +37,7 @@
 | `js/shows-unique.js` | 유니크 외계인 침공 `invasionShow`, 화면 깨짐 `glassShow`, 보스전 `bossShow` |
 | `js/props.js` | 이모지 대신 쓰는 직접 그린 소품 `prop("apple")`(목록 `PROP_SVG`), 2D 캔버스 무대 `fxStage(k, z, 그리기)`, 조명 `litRoom`·`pool`·`beam`·`glow`, 꼬마 버튼 `buttonGuy` |
 | `js/shows-props.js` | 그 소품으로 꾸민 무대: 디스코·콘서트·무지개·생일·돈벼락·시간 역행·팡파레, 버튼 복제 탁자·시간 정지·중력·퀴즈쇼·3D 주사위. 진행(점수·클릭)은 `events/*.js`에 있음 |
+| `js/date.js`, `date/index.html` | 유니크 '버튼과 데이트'(`dateShow`)와 친구 초대 링크. `/date/`는 카톡·인스타 미리보기만 보여주고 `?date`로 넘김 → 안내판이 "애인 있으면 누르지 마시오"로 바뀌고 첫 누름이 룰렛 없이 바로 데이트(`playEvent`의 `quick`, 닉네임 창도 건너뜀). 끝나면 네컷 사진(`datePhotoDraw`)과 보내기 버튼. 미리보기 그림 `assets/date/og.jpg` |
 | `js/low-kit.js` | 고급·레어 공용 도구: `lowRun(연출, 잠금)`(다시 누르면 `lowStop`이 이전 연출을 바로 치움), 등장 고리 `lowPulse`, 자리 `lowBtn()`, 말풍선 `lowSay`, 쌓이는 공 `lowPhysics`, WebGL `lowGL`(엔진 `LOW` 하나를 같이 씀, 장면은 `LOW.scenes`) |
 | `js/shows-uncommon.js`, `js/shows-rare.js` | 고급 18종, 레어 17종 연출 (`low*` 함수). 스타일은 `css/low.css`. WebGL이 없으면 예전 간단한 효과로 대신함 |
 | `js/main.js` | 저장(`save`), 뽑기(`rollGrade`), 버튼 누르기 흐름, 결과 줄, 마일스톤, 도감 |
@@ -46,7 +47,7 @@
 | `assets/` | 사진·음원 파일 (`assets/sfx/` = Earshot 효과음) |
 
 스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님). 파일끼리 전역 이름을 같이 쓴다.
-- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `shows-epic` → `shows-unique` → `props` → `shows-props` → `low-kit` → `shows-uncommon` → `shows-rare` → `main` → `board` → `share` → `achievements`.
+- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `shows-epic` → `shows-unique` → `props` → `shows-props` → `date` → `low-kit` → `shows-uncommon` → `shows-rare` → `main` → `board` → `share` → `achievements`.
   파일을 읽는 순간 바로 실행되는 코드(맨 바깥 줄)는 **앞에서 불러온 파일**의 것만 쓸 수 있다. 함수 안에서는 어느 파일 것이든 써도 된다.
 - 같은 이름을 두 파일에서 `const`/`let`/`function`으로 만들면 사이트 전체가 멈춘다. 새 이름을 만들기 전에 검색할 것.
 - `index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.

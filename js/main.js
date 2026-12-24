@@ -111,13 +111,14 @@ btn.addEventListener("click", () => {
   pressFeel();
   renderCounter();
 
+  if (dateInvite) { dateInviteUsed(); playEvent(EVENTS.find((e) => e.id === "date"), true, true); return; }   // 초대 링크: 바로 데이트 (js/date.js)
   const grade = rollGrade();
   const ev = pick(EVENTS.filter((e) => e.grade === grade));
   playEvent(ev, true);
 });
 
-// 이벤트 하나를 룰렛·등장 연출부터 결과 공개까지 실행. record = 도감·마일스톤에 기록할지 (운영자 실행은 false)
-function playEvent(ev, record) {
+// 이벤트 하나를 룰렛·등장 연출부터 결과 공개까지 실행. record = 도감·마일스톤에 기록할지 (운영자 실행은 false). quick = 룰렛 없이 바로
+function playEvent(ev, record, quick) {
   const grade = ev.grade;
   lowStop();                // 아직 돌고 있는 고급·레어 연출은 바로 치움 (js/low-kit.js)
   if (ev.prep) ev.prep();   // 이벤트가 미리 준비할 게 있으면 (예: 효과음 불러오기) 룰렛 시작과 함께
@@ -128,7 +129,8 @@ function playEvent(ev, record) {
     const isNew = !save.found[ev.id];
     if (record) { save.found[ev.id] = true; persist(); }
     const miss = record && !ev.disguise && !TOP_GRADES.includes(grade) && Math.random() < NEAR_MISS_CHANCE;
-    if (record && typeof achResult === "function") achResult(ev, miss);   // 숨은 업적 (js/achievements.js)
+    const ach = () => { if (record && typeof achResult === "function") achResult(ev, miss); };
+    if (ev.id === "date") datePhotoThen = ach; else ach();   // 숨은 업적 (js/achievements.js). 데이트는 네컷 사진을 닫은 뒤에
     // 위장 이벤트는 룰렛만 그 등급처럼 돌고, 결과 공개는 run이 직접 함
     let told = false;
     const announce = () => {
@@ -153,6 +155,7 @@ function playEvent(ev, record) {
 
   const wait = (ev.disguise && ev.disguise.wait) || SUSPENSE[shown];
   busy = true;
+  if (quick) return reveal();
   if (!wait) { if (grade === "uncommon") lowPulse(grade); return reveal(); }
   setHint("두구두구…");
   ledSpin(wait)

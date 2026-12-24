@@ -260,6 +260,6 @@ if (BOARD_ON) {
   const fromLink = BOARD_SEND && boardFromLink();
   (fromLink || Promise.resolve(false)).then(() => {
     boardSubmit().then(boardChip);
-    if (!boardMe.nick && BOARD_SEND) boardGate();
+    if (!boardMe.nick && BOARD_SEND && !dateInvite) boardGate();   // 데이트 초대 링크면 닉네임은 다음에 (js/date.js)
   });
 }
