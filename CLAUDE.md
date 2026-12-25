@@ -44,10 +44,11 @@
 | `js/board.js` | 랭킹판 (Supabase): 닉네임·누른 횟수·도감 수 올리기, 순위, 다른 기기에서 이어하기 링크 |
 | `js/share.js` | 도감 자랑 카드: 도감 현황을 이미지로 그려 공유(폰)·저장(PC) |
 | `js/achievements.js` | 숨은 업적: 목록 `ACHS`(영어는 각 항목 `en:`), 달성 검사(`achResult`·`achGet`), 달성 배너, 도감의 업적 탭. 저장 키 `dont-push-ach` |
+| `js/account.js` | 5분만 구글 로그인 연동: 다른 기기 기록을 받아 오면(`acct:changed`) 저장값을 다시 읽어 화면 갱신. 로그인·합치기는 홈 레포의 `account.js`가 하며 `mystery-button-v1`·`dont-push-ach`·`dont-push-board`를 직접 읽고 씀 → 저장 모양을 바꾸면 거기도 고칠 것 |
 | `assets/` | 사진·음원 파일 (`assets/sfx/` = Earshot 효과음) |
 
 스크립트는 `<script src>`로 순서대로 불러오는 일반 스크립트(ES 모듈 아님). 파일끼리 전역 이름을 같이 쓴다.
-- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `shows-epic` → `shows-unique` → `props` → `shows-props` → `date` → `low-kit` → `shows-uncommon` → `shows-rare` → `main` → `board` → `share` → `achievements`.
+- 불러오는 순서: `config` → `events/*` → `tools` → `audio` → `sounds` → `leds` → `cinematics` → `myth-gl` → `bigbang` → `world-error` → `earth-on` → `legend-gl` → `legend-gold` → `legend-hand` → `shows` → `shows-epic` → `shows-unique` → `props` → `shows-props` → `date` → `low-kit` → `shows-uncommon` → `shows-rare` → `main` → `board` → `share` → `achievements` → `account`.
   파일을 읽는 순간 바로 실행되는 코드(맨 바깥 줄)는 **앞에서 불러온 파일**의 것만 쓸 수 있다. 함수 안에서는 어느 파일 것이든 써도 된다.
 - 같은 이름을 두 파일에서 `const`/`let`/`function`으로 만들면 사이트 전체가 멈춘다. 새 이름을 만들기 전에 검색할 것.
 - `index.html`을 더블클릭해서 `file://`로 열어도 동작해야 하므로 `import`/`fetch`로 로컬 파일을 읽지 말 것.
