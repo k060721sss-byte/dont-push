@@ -178,6 +178,12 @@ body.quake { animation: quake .5s steps(10) 1; }
 .ru-t { font-size: 18px; font-weight: 700; }
 .rank-up.first .ru-card { background: #1a1a1a; color: #f6c22b; box-shadow: 10px 10px 0 #d49a00; }
 .rank-up.first .ru-n b { color: #f6c22b; }
+/* 50~11위: 작은 한 줄 알림 (js/board.js boardNote) */
+.rank-note { position: fixed; left: 0; right: 0; top: 74px; z-index: 60; margin: 0 auto; width: max-content; max-width: calc(100vw - 24px); pointer-events: none;
+  background: var(--paper); border: 2.5px solid var(--ink); padding: 5px 12px; font-size: 14px; font-weight: 700; white-space: nowrap; animation: ruNote 2.4s ease forwards; }
+.rank-note s { opacity: .45; margin-left: 4px; }
+.rank-note b { color: var(--red); margin-left: 2px; }
+@keyframes ruNote { 0% { opacity: 0; transform: translateY(-10px); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes ruBg { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ruPop { 0% { scale: .2; opacity: 0; } 12% { scale: 1.08; opacity: 1; } 18%, 85% { scale: 1; opacity: 1; } 100% { scale: .9; opacity: 0; } }
 @keyframes ruNum { from { scale: 2.2; opacity: 0; } to { scale: 1; opacity: 1; } }
