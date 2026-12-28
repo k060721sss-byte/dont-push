@@ -94,7 +94,8 @@ function boardRegister(nick) {
   });
 }
 
-// 🏆 순위 감시: 화면엔 아무것도 안 띄우고, 순위가 오르면 크게 축하
+// 🏆 순위 감시: 순위가 오르면 오른 뒤의 순위에 맞춰 알림 (51위 아래 없음 / 50~11위 한 줄 / 10위 안 축하 / 1등 금색)
+const CHEER_TOP = 10, NOTE_TOP = 50;
 let boardRank = 0, boardChipT = 0, boardChipAt = 0;
 function boardChip() {
   boardChipT = 0; boardChipAt = Date.now();
@@ -102,9 +103,10 @@ function boardChip() {
   boardTop("presses").then((d) => {
     if (!d || !d.me) return;
     const rank = d.me.rank;
-    if (boardRank && rank < boardRank) {
+    if (boardRank && rank < boardRank && rank <= NOTE_TOP) {
       const passed = d.top.find((r) => r.rank > rank && !r.me);   // 방금 제친 사람 (바로 아래)
-      boardCheer(boardRank, rank, passed && passed.nick);
+      if (rank <= CHEER_TOP) boardCheer(boardRank, rank, passed && passed.nick);
+      else boardNote(boardRank, rank);
     }
     boardRank = rank;
   });
@@ -116,7 +118,19 @@ function boardChipLater(ms) {
   boardChipT = setTimeout(() => boardSubmit().then(boardChip), wait);
 }
 
-// 🎉 순위 상승 축하: 이벤트·인증서가 끝난 뒤에 화면 가득
+// 50~11위: 상단바 아래 작은 한 줄 (연출·업적 배너가 끝난 뒤에)
+function boardNote(from, to) {
+  if (busy || $("#legend").classList.contains("open") || document.querySelector(".ach-toast")) return later(() => boardNote(from, to), 500);
+  document.querySelectorAll(".rank-note").forEach((n) => n.remove());
+  const el = document.createElement("div");
+  el.className = "rank-note";
+  const n = (r) => trf("{n}위", { n: r.toLocaleString() });
+  el.innerHTML = `${tr("순위 상승!")} <s>${n(from)}</s> <b>${n(to)}</b>`;
+  document.body.appendChild(el);
+  later(() => el.remove(), 2400);
+}
+
+// 🎉 10위 안 순위 상승 축하: 이벤트·인증서가 끝난 뒤에 화면 가득
 function boardCheer(from, to, passed) {
   if (busy || $("#legend").classList.contains("open")) return later(() => boardCheer(from, to, passed), 500);
   const top = to === 1;
